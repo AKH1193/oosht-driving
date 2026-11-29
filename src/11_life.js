@@ -494,7 +494,7 @@ function lifeUpdate(dt){
   for(let i=W.pick.length-1;i>=0;i--){const k=W.pick[i];if((LIFE.taken.get(k.key)||-1)>GT)continue;const d=Math.hypot(k.x-P.x,k.y-P.y);if(d>(FOOT.on?1.4:2.6)||FOOT.ride)continue;
     if(k.kind==='health'&&LIFE.hp>=100)continue;if(k.kind==='armor'&&profile.armor>=100)continue;
     if(k.kind==='health'){LIFE.hp=Math.min(100,LIFE.hp+40);toast('+40 health','good','pk',900);}
-    else if(k.kind==='cash'){profile.wallet+=k.amt;session.fare+=k.amt;toast(`Picked up ₹${k.amt}`,'gold','pk',900);}
+    else if(k.kind==='cash'){profile.wallet+=k.amt;session.fare+=k.amt;cashSfx(k.amt);toast(`+₹${k.amt}`,'good','pk',900);}
     else if(k.kind==='armor'){profile.armor=Math.min(100,profile.armor+50);toast('+50 armour','good','pk',900);}
     else if(k.kind==='ammo'){profile.inv.ammo.pistol+=12;toast(profile.inv.pistol?'+12 pistol rounds':'Pistol rounds (buy a pistol at an arms dealer)','good','pk',1400);}
     else if(k.kind==='bat'){if(profile.inv.bat){continue;}profile.inv.bat=1;toast('Picked up a cricket bat','good','pk',900);}
@@ -545,8 +545,8 @@ function lifeRender(A,night,ex,ez){
   /* pickups: spinning holograms */
   for(const k of W.pick){if((LIFE.taken.get(k.key)||-1)>GT)continue;const d=Math.hypot(k.x-ex,k.y-ez);if(d>120)continue;
     const bob=.75+Math.sin(GT*3+k.x)*.12;M4.model(TM,k.x,bob,k.y,GT*2.2,0,0);
-    const col=k.kind==='health'?[.2,1,.4]:k.kind==='cash'?[.6,1,.4]:k.kind==='armor'?[.3,.5,1]:[1,.8,.3];
-    drawLit(PM[k.kind],TM,{emiAdd:col.map(v=>v*.35),noHL:true});DGr.bill(k.x,bob,k.y,1.3,col.map(v=>v*.55),CAM.right);DGr.bill(k.x,.05,k.y,.9,col.map(v=>v*.35),CAM.right);}
+    const col=k.kind==='health'?[.2,1,.4]:k.kind==='cash'?(k.amt>=500?[.35,1,.35]:k.amt>50?[.75,1,.45]:[1,.9,.5]):k.kind==='armor'?[.3,.5,1]:[1,.8,.3];
+    drawLit(k.kind==='cash'?cashMesh(k.amt):PM[k.kind],TM,{emiAdd:col.map(v=>v*(k.kind==='cash'?.12:.35)),noHL:true});DGr.bill(k.x,bob,k.y,k.kind==='cash'?(k.amt>=500?1.8:k.amt>50?1.1:.7):1.3,col.map(v=>v*.55),CAM.right);DGr.bill(k.x,.05,k.y,.9,col.map(v=>v*.35),CAM.right);}
   /* muzzle flashes, tracers, sparks, explosions */
   for(const f of LIFE.fx){
     if(f.k==='tracer'){const n=10;for(let i=0;i<=n;i++){const t=i/n;DGr.bill(f.a[0]+(f.b[0]-f.a[0])*t,f.a[1]+(f.b[1]-f.a[1])*t,f.a[2]+(f.b[2]-f.a[2])*t,.09,[1,.85,.5],CAM.right);}}

@@ -65,7 +65,7 @@ function introFilm(c,w,h,dpr,T){
      1) 0.0-4.0  black CRT card: AN ANIRUDH PRODUCTION / (ARK CREATIONS), fully faded out before anything else
      2) 4.0-9.0  slow skyline pan, one credit card at a time in the empty sky
      3) 9.0-14.0 WISE CITY logo reveal with the synth swell, then fade to black */
-  if(!MOV.started){MOV.started=true;MOV.cues=[[.35,'tick'],[.5,'tick'],[.65,'tick'],[.8,'tick'],[.95,'tick'],[1.1,'tick'],[1.25,'tick'],[1.45,'thud'],[1.9,'buzz'],[4.05,'music'],[9.3,'logo']];}
+  if(!MOV.started){MOV.started=true;MOV.cues=[[.35,'tick'],[.5,'tick'],[.65,'tick'],[.8,'tick'],[.95,'tick'],[1.1,'tick'],[1.25,'tick'],[1.45,'thud'],[1.9,'buzz'],[4.05,'music'],[11.3,'logo']];}
   while(MOV.cues.length&&MOV.cues[0][0]<=T){const k=MOV.cues.shift()[1];
     if(k==='tick'){Snd.tone&&Snd.tone([1800],.02,'square',.025);}
     else if(k==='thud'){introSound('boom');Hap.play([0,60,40,120],[0,200,0,120],true);}

@@ -14,6 +14,8 @@ People have proper faces (eyes, brows, nose, lips, ears), many hairstyles, moust
 
 Driving: BRAKE always stops in a straight line and turns into full emergency braking (ABS pulses, nose dip, skid marks) when held; HAND BRAKE locks the rear wheels for skids and slides. Settings > Steering sensitivity offers Gentle, Normal and Sharp. Crashes leave visible damage on the side that was hit: creased and popped bonnets, hanging bumpers, cracked windscreens, dented doors, smashed and flickering headlights, broken tail lights, steam, black smoke and fire; a full repair at the mechanic fixes it. Traffic you hit shows its dents too. Street trees have smooth canopies and painted trunk bases, and medians have clipped shrubs, saplings and bougainvillea.
 
+The HUD follows GTA Vice City mobile: clock, money, health, armour and wanted stars top right with the weapon box; a round radar bottom left; outline icon buttons for entering vehicles, fists, running and jumping, and in vehicles for camera, horn, exit, hand brake and the two pedals; a phone (top left) for Auto, Cab, Lift, Ask, Work, Missions and the Map. The city uses a bright pastel and neon palette. Cash drops show as coins, coloured rupee notes or banded ₹500 bricks with their own sounds. The intro has an original rock-metal track and a chrome-red logo reveal.
+
 At Kempegowda International Airport (drive out to Devanahalli, or take the ₹1,500 cab from the flight mission) airliners land and take off on the real runways. Walk up to a parked plane and pull the pilot out, or board an empty one, then fly it: GO and BRAKE set the throttle, the joystick banks and climbs, take off above about 230 km/h, and land on a runway and stop before getting out.
 
 ## On the road

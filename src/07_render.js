@@ -2,8 +2,8 @@
 const CH=200;
 const CHUNKS=new Map();
 const COL={
-  ground:[.48,.45,.38],park:[.33,.5,.26],wood:[.25,.42,.22],field:[.45,.55,.3],water:[.2,.36,.44],
-  walk:[.6,.58,.54],curb:[.75,.74,.7],
+  ground:[.62,.56,.44],park:[.36,.62,.28],wood:[.25,.5,.24],field:[.52,.66,.32],water:[.12,.62,.72],
+  walk:[.74,.7,.66],curb:[.86,.84,.8],
   road:{motorway:[.21,.22,.245],trunk:[.215,.225,.25],primary:[.22,.23,.255],secondary:[.24,.245,.265],tertiary:[.27,.272,.285],unclassified:[.32,.315,.31],residential:[.33,.325,.32],living_street:[.38,.37,.355],service:[.4,.39,.375]},
   paint:[.9,.88,.82],yellow:[.92,.75,.15],pot:[.12,.11,.1],potRim:[.3,.29,.27],puddle:[.32,.29,.22],
   trunk:[.36,.27,.2],
@@ -178,18 +178,18 @@ function buildChunk(cx,cy){
     const t0=jA?w.hw+9:2,t1=jB?s.len-w.hw-9:s.len-2;if(t1-t0<6)continue;const rnd=mulberry32(hash2(Math.round(s.ax*7),Math.round(s.ay*7)));
     for(let t=t0;t<t1;t+=3){const L=Math.min(3,t1-t),cx=s.ax+dx*(t+L/2),cy=s.ay+dy*(t+L/2);const k=Math.floor(t/3)%2;
       sol.save();sol.tr(cx,0,cy);sol.rotY(-h);sol.box(0,.09,0,1.2,.18,L,k?[.95,.78,.1]:[.12,.12,.12]);sol.box(0,.185,0,.9,.02,L,[.26,.2,.14]);sol.restore();}
-    for(let t=t0+2;t<t1-1;t+=4.5){const x=s.ax+dx*t,y=s.ay+dy*t,v=Math.floor(t/4.5)%3;medianPlant(sol,x,y,v,h,rnd);}}
+    for(let t=t0+3;t<t1-2;t+=11){const x=s.ax+dx*t,y=s.ay+dy*t,v=Math.floor(t/11)%3;medianPlant(sol,x,y,v,h,rnd);colAdd(x,y,v===1?.32:.5);}}
   /* trees and street lamps along the roads */
   const trees=[];
   for(const s of mine){const w=s.w;if(w.br)continue;const rk=RANK[w.cls];
     const dx=(s.bx-s.ax)/s.len,dy=(s.by-s.ay)/s.len,nx=-dy,ny=dx;
     const rnd=mulberry32(hash2(Math.round(s.ax*5),Math.round(s.by*5)));
-    const pTree={service:.15,living_street:.4,residential:.55,unclassified:.5,tertiary:.55,secondary:.5,primary:.45,trunk:.35,motorway:.2}[w.cls]||.4;
+    const pTree={service:.08,living_street:.22,residential:.28,unclassified:.25,tertiary:.28,secondary:.26,primary:.24,trunk:.2,motorway:.12}[w.cls]||.2;
     const jA=isJunction(w.nodes[s.i]),jB=isJunction(w.nodes[s.i+1]);
-    for(let t=4+rnd()*10;t<s.len-4;t+=14+rnd()*12){if((jA&&t<w.hw+8)||(jB&&t>s.len-w.hw-8))continue;
+    for(let t=4+rnd()*10;t<s.len-4;t+=20+rnd()*14){if((jA&&t<w.hw+8)||(jB&&t>s.len-w.hw-8))continue;
       for(const sd of[-1,1]){if(rnd()>pTree)continue;const off=w.hw+2.5+rnd()*.8;const x=s.ax+dx*t+nx*off*sd,y=s.ay+dy*t+ny*off*sd;
         if(inBuilding(x,y)||inBuilding(x+nx*sd*2,y+ny*sd*2))continue;if(nearSignal(x,y,4)||!roadClear(x,y,2.2))continue;
-        const sh=hash2(Math.round(x*10),Math.round(y*10));treeAt(sol,x,y,(sh%1000)/1000,sh);trees.push({x,y,_q:0});glowQuad(shad,x,y,3.4,[0,0,0],.03);}}
+        const sh=hash2(Math.round(x*10),Math.round(y*10));treeAt(sol,x,y,(sh%1000)/1000,sh);trees.push({x,y,r:.5,_q:0});glowQuad(shad,x,y,3.4,[0,0,0],.03);}}
     if(rk>=1&&w.cls!=='service'){const gap=rk>=3?30:38;let side=1;
       for(let t=gap*.5+rnd()*6;t<s.len-3;t+=gap){side=-side;const off=w.hw+1.0;const x=s.ax+dx*t+nx*off*side,y=s.ay+dy*t+ny*off*side;if(nearSignal(x,y,2)||!roadClear(x,y,.5))continue;
         lampAt(sol,x,y,-nx*side,-ny*side);glowQuad(glow,x-nx*side*1.6,y-ny*side*1.6,8.5,[1,.78,.5]);}}
@@ -234,12 +234,13 @@ function solar(date,lat,lon){
 const TODFIX={dawn:{el:-2,az:-1.7,haH:-6},noon:{el:78,az:.3,haH:0},evening:{el:6,az:1.6,haH:5.4},night:{el:-25,az:2.5,haH:9}};
 /* keyframes by sun elevation: sky top, horizon, ground ambient, sky ambient, sun colour */
 const TODK=[
-  [-14,{top:[.03,.05,.12],hor:[.12,.13,.22],sky:[.22,.24,.34],gnd:[.11,.11,.13],sun:[.3,.34,.48],fog:[.1,.12,.2]}],
-  [-5,{top:[.08,.1,.24],hor:[.42,.3,.4],sky:[.27,.27,.36],gnd:[.13,.12,.13],sun:[.36,.3,.38],fog:[.36,.28,.38]}],
-  [2,{top:[.2,.3,.55],hor:[.95,.6,.45],sky:[.36,.34,.42],gnd:[.18,.15,.14],sun:[.75,.45,.3],fog:[.82,.58,.48]}],
-  [10,{top:[.3,.52,.82],hor:[.98,.8,.6],sky:[.44,.44,.5],gnd:[.24,.21,.18],sun:[.95,.72,.5],fog:[.86,.78,.68]}],
-  [25,{top:[.25,.52,.88],hor:[.72,.84,.94],sky:[.46,.5,.58],gnd:[.27,.25,.22],sun:[.92,.88,.78],fog:[.72,.82,.9]}],
-  [60,{top:[.2,.5,.92],hor:[.78,.88,.96],sky:[.48,.52,.6],gnd:[.29,.27,.24],sun:[1,.96,.86],fog:[.78,.86,.92]}],
+  /* vivid palette: violet nights, magenta and orange dusks, deep blue tropical noons */
+  [-14,{top:[.06,.04,.2],hor:[.3,.14,.4],sky:[.34,.3,.52],gnd:[.17,.14,.22],sun:[.4,.4,.66],fog:[.2,.12,.34]}],
+  [-5,{top:[.16,.1,.4],hor:[.85,.32,.55],sky:[.42,.34,.52],gnd:[.22,.16,.22],sun:[.55,.38,.55],fog:[.6,.3,.52]}],
+  [2,{top:[.3,.3,.7],hor:[1,.5,.36],sky:[.52,.44,.52],gnd:[.27,.2,.18],sun:[1,.58,.36],fog:[.98,.6,.5]}],
+  [10,{top:[.22,.5,.95],hor:[1,.78,.55],sky:[.58,.56,.6],gnd:[.33,.28,.22],sun:[1.05,.82,.58],fog:[.95,.82,.7]}],
+  [25,{top:[.12,.48,1],hor:[.62,.86,1],sky:[.6,.64,.7],gnd:[.36,.32,.26],sun:[1.05,.98,.86],fog:[.68,.86,1]}],
+  [60,{top:[.08,.45,1],hor:[.66,.88,1],sky:[.62,.66,.72],gnd:[.38,.34,.28],sun:[1.1,1.04,.92],fog:[.72,.88,1]}],
 ];
 let TOD={el:40,phase:'day',label:'Day',night:0,sunDir:[0,1,0]};
 function computeTod(){

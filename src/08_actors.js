@@ -207,7 +207,7 @@ function updateAnimals(dt){
     const n=nearestSeg(a.x,a.y,8);a.onRoad=!!n.seg&&n.edge<0;
     if(dp>270)animals.splice(k,1);
   }
-  const lim={cow:settings.gfx==='fast'?6:10,dog:settings.gfx==='fast'?6:10,cat:4};
+  const lim={cow:settings.gfx==='fast'?2:4,dog:settings.gfx==='fast'?3:5,cat:2};
   for(const kd of['cow','dog','cat'])if(counts[kd]<lim[kd]){const a=spawnAnimal(kd);if(a){animals.push(a);if(kd==='dog'&&Math.random()<.4){const b=Object.assign({},a,{x:a.x+1.5,y:a.y+1,hx:a.x+1.5,hy:a.y+1,v:Math.floor(Math.random()*4),t:Math.random()*3});animals.push(b);}}break;}
 }
 

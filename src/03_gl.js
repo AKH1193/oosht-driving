@@ -54,6 +54,8 @@ void main(){
   if(uWet>0.0&&up>0.8){vec3 v=normalize(uCam-vW);float fr=pow(1.0-max(dot(v,n),0.0),4.0);c=mix(c,uSky*0.9+uFogCol*0.2,fr*0.55*uWet);
     vec3 h=normalize(v+uSunDir);c+=uSunCol*pow(max(dot(n,h),0.0),60.0)*0.6*uWet;}
   c+=vCol*vEmi*uEmiK+uEmiAdd;
+  /* grade: richer colour and a touch of lift, so the city reads bright and sunny */
+  float lum=dot(c,vec3(0.299,0.587,0.114));c=mix(vec3(lum),c,1.28)*1.07;c=c/(1.0+max(c-vec3(1.0),0.0)*0.6);
   float f=clamp((length(vW-uCam)-uFog.x)/(uFog.y-uFog.x),0.0,1.0);
   gl_FragColor=vec4(mix(c,uFogCol,f*f*(3.0-2.0*f)),uAlpha);
 }`;
