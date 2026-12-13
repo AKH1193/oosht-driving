@@ -4140,7 +4140,7 @@ function buildLifeWorld(){
     const hs=hash2(Math.round(s.ax*7+s.by*3),Math.round(s.ay*5-s.bx*2));const r=mulberry32(hs);
     if(r()<.07){const kr=r();const kind=kr<.45?'health':kr<.68?'cash':kr<.8?'armor':kr<.93?'ammo':'bat';const side=r()<.5?1:-1;const[x,y]=segPt(s,s.len*(.2+r()*.6),(s.w.hw+1.3)*side);
       if(!inBuilding(x,y))W.pick.push({key:'p'+hs,kind,x,y,amt:kind==='cash'?50+Math.floor(r()*35)*10:0});}
-    if(r()<.4){const n=1+(r()<.45?1:0);for(let i=0;i<n;i++){const side=r()<.5?1:-1;const[x,y]=segPt(s,s.len*(.1+r()*.8),(s.w.hw+1.8+r()*.7)*side);
+    if(r()<.12){const n=1;for(let i=0;i<n;i++){const side=r()<.5?1:-1;const[x,y]=segPt(s,s.len*(.1+r()*.8),(s.w.hw+1.8+r()*.7)*side);
       if(inBuilding(x,y)||nearSignal(x,y,8))continue;const key='q'+hs+'_'+i;const st=LIFE.propState.get(key);
       const o={key,kind:PROPKINDS[Math.floor(r()*PROPKINDS.length)],x,y,h:r()*TAU,z:0,vx:0,vy:0,vz:0,down:false,pitch:0};if(st)Object.assign(o,st);
       W.props.push(o);gAddBox(W.prG,o.x,o.y,o.x,o.y,o);}}
@@ -4933,10 +4933,10 @@ function cityChunk(sol,dec,mine,inC){
     if(poshS&&!w.br&&s.len>12){/* posh streets: granite planters with clipped shrubs and bollard lights */
       for(let t=6;t<s.len-4;t+=16)for(const sd of[-1,1]){const x=s.ax+dx*t+dy*(w.hw+1.5)*sd,y=s.ay+dy*t-dx*(w.hw+1.5)*sd;if(inBuilding(x,y)||nearSignal(x,y,4)||!roadClear(x,y,.4))continue;
         sol.box(x,.3,y,.9,.6,.9,[.42,.42,.44]);sol.box(x,.61,y,.94,.03,.94,[.55,.55,.57]);sol.box(x,.63,y,.8,.02,.8,[.24,.18,.12]);sol.ell(x,.98,y,.42,.36,.42,[.16,.42,.2],9,6);sol.ell(x,1.12,y,.3,.22,.3,[.2,.48,.23],8,5);colAdd(x,y,.62);const bx2=x+dx*4,by2=y+dy*4;colAdd(bx2,by2,.14);sol.cyl(bx2,.45,by2,.08,.9,'y',8,[.18,.18,.2]);sol.box(bx2,.93,by2,.14,.06,.14,[1,.95,.8],.9);}}
-    if(r()<.12&&!poshS){const t=s.len*(.2+r()*.6),sd=r()<.5?1:-1;const x=s.ax+dx*t+dy*(w.hw+1.3)*sd,y=s.ay+dy*t-dx*(w.hw+1.3)*sd;if(!inBuilding(x,y)&&roadClear(x,y,.4)){
+    if(false&&r()<.12&&!poshS){const t=s.len*(.2+r()*.6),sd=r()<.5?1:-1;const x=s.ax+dx*t+dy*(w.hw+1.3)*sd,y=s.ay+dy*t-dx*(w.hw+1.3)*sd;if(!inBuilding(x,y)&&roadClear(x,y,.4)){
       {const hk=W.props._hk||(W.props._hk=new Set());const key='heap'+Math.round(x*10)+'_'+Math.round(y*10);if(!hk.has(key)){hk.add(key);for(let k=0;k<7;k++){const a=r()*TAU,rr=r()*.8;const kk=key+'_'+k;const st=LIFE.propState.get(kk);const o={key:kk,kind:'bag',x:x+Math.cos(a)*rr,y:y+Math.sin(a)*rr,h:r()*TAU,z:0,vx:0,vy:0,vz:0,down:false,pitch:0,col:k%5};if(st)Object.assign(o,st);W.props.push(o);gAddBox(W.prG,o.x,o.y,o.x,o.y,o);}}}
       dec.quad([x-1.3,.04,y-1.1],[x+1.3,.04,y-1.1],[x+1.3,.04,y+1.1],[x-1.3,.04,y+1.1],[.24,.22,.18],[0,1,0]);}}
-    else if(r()<.1){const t=s.len*(.2+r()*.6),sd=r()<.5?1:-1;const x=s.ax+dx*t+dy*(w.hw+1.2)*sd,y=s.ay+dy*t-dx*(w.hw+1.2)*sd;if(!inBuilding(x,y)){sol.save();sol.tr(x,0,y);sol.rotY(-s.h);
+    else if(r()<.04){const t=s.len*(.2+r()*.6),sd=r()<.5?1:-1;const x=s.ax+dx*t+dy*(w.hw+1.2)*sd,y=s.ay+dy*t-dx*(w.hw+1.2)*sd;if(!inBuilding(x,y)){sol.save();sol.tr(x,0,y);sol.rotY(-s.h);
       sol.box(-.4,.5,0,.7,1,.6,[.15,.45,.2]);sol.box(.4,.5,0,.7,1,.6,[.2,.35,.7]);sol.box(-.4,1.03,0,.74,.06,.64,[.1,.3,.15]);sol.box(.4,1.03,0,.74,.06,.64,[.12,.22,.5]);sol.restore();}}
   }
   for(const b of W.busStops||[]){if(!inC(b.x,b.y))continue;{const fx=Math.sin(b.h),fy=-Math.cos(b.h),nx=-Math.cos(b.h)*b.side,ny=-Math.sin(b.h)*b.side;for(const k of[-1.6,0,1.6])colAdd(b.x+fx*k+nx*.9,b.y+fy*k+ny*.9,.45);}}
@@ -8192,6 +8192,70 @@ function chromeLogo(c,w,h,t,dpr){const px=Math.round(Math.min(h*.3,w*.15));const
   return false;};}
 /* the original cue list fires a boom at 9.3 s; the flip-through now owns the logo hit */
 Object.assign(window.__oosht||{},{Snd,musPlay:(a,b)=>musPlay(a,b),INTRO_THEME,MUS,FLIP,introFilm:(a,b,c,d,e)=>introFilm(a,b,c,d,e)});
+
+/* ================= WISE CITY: never frozen. Fixes the "stuck after a fall or a stop" bug and keeps people out of walls.
+   Root cause: a crash that knocked Tony's health to 0 opened the hospital, and in the same instant the thrown-off-the-bike
+   (or vehicle wrecked) code put him back on foot and switched the game back to play. He was left standing, technically dead,
+   with 0 health, and a dead Tony ignores the joystick. Now the hospital always wins, and several other traps are closed ================= */
+
+/* ---------- 1. death always reaches the hospital ---------- */
+{const _gfA=goFoot;goFoot=function(why,keep){const r=_gfA(why,keep);if(LIFE.dead){state='hosp';show('hospScr');}return r;};}
+function aliveCheck(){
+  if(!Number.isFinite(LIFE.hp))LIFE.hp=100;if(!Number.isFinite(profile.armor))profile.armor=0;
+  if(state==='play'){
+    if(LIFE.dead){state='hosp';try{releaseAll();}catch(e){}show('hospScr');return;}
+    if(LIFE.hp<=0){LIFE.hp=0;hospital('crash');return;}}
+  if(!Number.isFinite(P.x)||!Number.isFinite(P.y)){P.x=ALIVE.lx;P.y=ALIVE.ly;P.s=0;P.vx=P.vy=0;}
+  else if(state==='play'&&!inBuilding(P.x,P.y)){ALIVE.lx=P.x;ALIVE.ly=P.y;}
+  if(!Number.isFinite(LIFE.downT)||LIFE.downT>3)LIFE.downT=0;}
+const ALIVE={lx:0,ly:0};
+setInterval(()=>{try{aliveCheck();}catch(e){}},250);
+{const _luA=lifeUpdate;lifeUpdate=function(dt){_luA(dt);try{aliveCheck();}catch(e){}};}
+
+/* ---------- 2. Tony can always step out of a tree, pole, planter, bollard or parked car he ended up overlapping ---------- */
+function footDepen(){
+  if(!FOOT.on||FOOT.ride||INT.on||METRO.ride||(P.elev||0)>.5||LIFE.z>.3)return;
+  if(typeof ROOF!=='undefined'&&ROOF.a)return;if(typeof VAULT!=='undefined'&&VAULT.on)return;
+  const q=[];gQuery(W.tG,P.x,P.y,2.5,q);
+  for(const t of q){if(t.pole&&PDOWN.has(t.pole.key))continue;const R=(t.r||.3)+.23;const dx=P.x-t.x,dy=P.y-t.y,d=Math.hypot(dx,dy);
+    if(d<R){const nx=d>1e-3?dx/d:Math.sin(P.h+Math.PI),ny=d>1e-3?dy/d:-Math.cos(P.h+Math.PI);const x=t.x+nx*(R+.01),y=t.y+ny*(R+.01);if(!inBuilding(x,y)){P.x=x;P.y=y;}}}
+  const pq=[];gQuery(W.pvG||new Map(),P.x,P.y,4,pq);for(const v of pq)if(!CITY.taken.has(v.key))vehPush(v.x,v.y,v.h,v.len,v.wid);
+  if(inBuilding(P.x,P.y)){const o=pushOutOf(P.x,P.y);P.x=o[0];P.y=o[1];}}
+{const _ufA=updateFoot;updateFoot=function(dt){_ufA(dt);try{footDepen();M4.model(P.M,P.x,LIFE.z+(P.elev||0),P.y,-P.h,0,0);}catch(e){}};}
+
+/* ---------- 3. getting out puts Tony on open ground: beside the door, the other side, behind, in front, then anywhere near ---------- */
+{const _exA=exitVehicle;exitVehicle=function(){const wasFoot=FOOT.on;_exA();if(wasFoot||!FOOT.on)return;
+  if(footFree(P.x,P.y))return;const pk=FOOT.parked;if(!pk){unstick();return;}
+  const pm=playerModel(pk.type);const L=(pm.len||4)/2,Wd=(pm.wid||1.8)/2;const fx=Math.sin(pk.h),fy=-Math.cos(pk.h),rx=Math.cos(pk.h),ry=Math.sin(pk.h);
+  for(const[u,w]of[[0,-(Wd+.7)],[0,Wd+.7],[-(L+.8),0],[L+.8,0],[0,-(Wd+1.4)],[0,Wd+1.4],[-(L+1.5),-(Wd+.5)],[-(L+1.5),Wd+.5]]){
+    const x=pk.x+fx*u+rx*w,y=pk.y+fy*u+ry*w;if(footFree(x,y)){P.x=x;P.y=y;M4.model(P.M,P.x,0,P.y,-P.h,0,0);return;}}
+  unstick();};}
+/* thrown off a bike: land on open ground, never inside a tree, pole or wall */
+{const _crA=crash;crash=function(rel,what,ra){const wasFoot=FOOT.on;_crA(rel,what,ra);if(!wasFoot&&FOOT.on&&!footFree(P.x,P.y))unstick();};}
+
+/* ---------- 4. the stuck rescue reacts sooner and always ends with Tony able to walk ---------- */
+const STK2={t:0,x:0,y:0,n:0};
+{const _ufB=updateFoot;updateFoot=function(dt){_ufB(dt);
+  if(!FOOT.on||FOOT.ride||INT.on||LIFE.dead||METRO.ride||state!=='play'||(typeof SIT!=='undefined'&&SIT.on)||LIFE.downT>0||(typeof VAULT!=='undefined'&&VAULT.on)){STK2.t=0;return;}
+  const push=Math.hypot(input.jx||0,input.jy||0)>.3||input.gas;if(!push){STK2.t=0;return;}
+  if(STK2.t===0){STK2.x=P.x;STK2.y=P.y;}STK2.t+=dt;
+  if(STK2.t>1.2){const net=Math.hypot(P.x-STK2.x,P.y-STK2.y);STK2.t=0;if(net<.4){STK2.n++;LIFE.z=0;LIFE.vz=0;P.elev=0;try{if(ROOF.a)roofDown(false);}catch(e){}
+      if(STK2.n>=2){getUnstuck();STK2.n=0;}else unstick();}else STK2.n=0;}};}
+
+/* ---------- 5. pedestrians never walk inside buildings ---------- */
+{const _upA=updatePeds;updatePeds=function(dt){_upA(dt);
+  for(let k=peds.length-1;k>=0;k--){const p=peds[k];if(p.state==='down'||!Number.isFinite(p.x))continue;if(!inBuilding(p.x,p.y))continue;
+    if(p.state==='walk'&&p.s){/* the footpath here runs into a building: walk closer to the kerb */
+      let off=(p.off||p.s.w.hw+1.2);let ok=false;for(let i=0;i<5;i++){off=Math.max(p.s.w.hw+.25,off-.4);const[x,y]=segPt(p.s,p.st,off*p.side);if(!inBuilding(x,y)){p.off=off;p.x=x;p.y=y;ok=true;break;}}
+      if(!ok){p.dir*=-1;const o=pushOutOf(p.x,p.y);p.x=o[0];p.y=o[1];p.inB=(p.inB||0)+1;if(p.inB>20)peds.splice(k,1);}}
+    else if(p.state==='static'||p.state==='idle'){peds.splice(k,1);}
+    else{const o=pushOutOf(p.x,p.y);p.x=o[0];p.y=o[1];}}
+  for(const c of LIFE.copPeds||[])if(c&&Number.isFinite(c.x)&&inBuilding(c.x,c.y)){const o=pushOutOf(c.x,c.y);c.x=o[0];c.y=o[1];}};}
+
+/* ---------- 6. tidy roads: no potholes, speed breakers or water logging ---------- */
+genHazards=function(){};
+
+Object.assign(window.__oosht||{},{LIFE,FOOT,STK2,footDepen,aliveCheck,crash:(a,b,c)=>crash(a,b,c),lfDamage:(a,b)=>lfDamage(a,b),goFoot:(a,b)=>goFoot(a,b),exitVehicle:()=>exitVehicle(),footFree:(x,y)=>footFree(x,y),inBuilding:(x,y)=>inBuilding(x,y),updateFoot:dt=>updateFoot(dt)});
 
 })();
 </script>

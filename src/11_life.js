@@ -97,7 +97,7 @@ function buildLifeWorld(){
     const hs=hash2(Math.round(s.ax*7+s.by*3),Math.round(s.ay*5-s.bx*2));const r=mulberry32(hs);
     if(r()<.07){const kr=r();const kind=kr<.45?'health':kr<.68?'cash':kr<.8?'armor':kr<.93?'ammo':'bat';const side=r()<.5?1:-1;const[x,y]=segPt(s,s.len*(.2+r()*.6),(s.w.hw+1.3)*side);
       if(!inBuilding(x,y))W.pick.push({key:'p'+hs,kind,x,y,amt:kind==='cash'?50+Math.floor(r()*35)*10:0});}
-    if(r()<.4){const n=1+(r()<.45?1:0);for(let i=0;i<n;i++){const side=r()<.5?1:-1;const[x,y]=segPt(s,s.len*(.1+r()*.8),(s.w.hw+1.8+r()*.7)*side);
+    if(r()<.12){const n=1;for(let i=0;i<n;i++){const side=r()<.5?1:-1;const[x,y]=segPt(s,s.len*(.1+r()*.8),(s.w.hw+1.8+r()*.7)*side);
       if(inBuilding(x,y)||nearSignal(x,y,8))continue;const key='q'+hs+'_'+i;const st=LIFE.propState.get(key);
       const o={key,kind:PROPKINDS[Math.floor(r()*PROPKINDS.length)],x,y,h:r()*TAU,z:0,vx:0,vy:0,vz:0,down:false,pitch:0};if(st)Object.assign(o,st);
       W.props.push(o);gAddBox(W.prG,o.x,o.y,o.x,o.y,o);}}
