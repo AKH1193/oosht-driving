@@ -60,4 +60,4 @@ const STK2={t:0,x:0,y:0,n:0};
 /* ---------- 6. tidy roads: no potholes, speed breakers or water logging ---------- */
 genHazards=function(){};
 
-Object.assign(window.__oosht||{},{LIFE,FOOT,STK2,footDepen,aliveCheck,crash:(a,b,c)=>crash(a,b,c),lfDamage:(a,b)=>lfDamage(a,b),goFoot:(a,b)=>goFoot(a,b),exitVehicle:()=>exitVehicle(),footFree:(x,y)=>footFree(x,y),inBuilding:(x,y)=>inBuilding(x,y),updateFoot:dt=>updateFoot(dt)});
+Object.assign(window.__oosht||{},{settings,LIFE,FOOT,STK2,footDepen,aliveCheck,crash:(a,b,c)=>crash(a,b,c),lfDamage:(a,b)=>lfDamage(a,b),goFoot:(a,b)=>goFoot(a,b),exitVehicle:()=>exitVehicle(),footFree:(x,y)=>footFree(x,y),inBuilding:(x,y)=>inBuilding(x,y),updateFoot:dt=>updateFoot(dt)});

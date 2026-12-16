@@ -5,6 +5,11 @@ import android.annotation.SuppressLint
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
+import android.view.Surface
 import android.location.Location
 import android.location.LocationListener
 import android.location.LocationManager
@@ -39,6 +44,31 @@ import androidx.webkit.WebViewAssetLoader
 import org.json.JSONObject
 
 class MainActivity : AppCompatActivity() {
+
+    /* tilt steering: gravity from the accelerometer, sent to the game about 30 times a second */
+    private var sensorManager: SensorManager? = null
+    private var lastTiltSent = 0L
+    private val tiltListener = object : SensorEventListener {
+        override fun onSensorChanged(e: SensorEvent) {
+            val now = System.currentTimeMillis()
+            if (now - lastTiltSent < 33) return
+            lastTiltSent = now
+            @Suppress("DEPRECATION")
+            val rot = windowManager.defaultDisplay.rotation
+            val gx = e.values[0]; val gy = e.values[1]; val gz = e.values[2]
+            val js = "window.__tiltG&&window.__tiltG(" + gx + "," + gy + "," + gz + "," + rot + ")"
+            if (::webView.isInitialized) webView.evaluateJavascript(js, null)
+        }
+        override fun onAccuracyChanged(s: Sensor?, a: Int) {}
+    }
+    private fun startTilt() {
+        try {
+            val sm = sensorManager ?: (getSystemService(SENSOR_SERVICE) as SensorManager).also { sensorManager = it }
+            val s = sm.getDefaultSensor(Sensor.TYPE_GRAVITY) ?: sm.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
+            if (s != null) sm.registerListener(tiltListener, s, SensorManager.SENSOR_DELAY_GAME)
+        } catch (_: Exception) {}
+    }
+    private fun stopTilt() { try { sensorManager?.unregisterListener(tiltListener) } catch (_: Exception) {} }
 
     private lateinit var webView: WebView
     private val handler = Handler(Looper.getMainLooper())
@@ -122,6 +152,7 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         webView.onResume()
+        startTilt()
         hideSystemBars()
         if (waitingForGpsSettings) {
             waitingForGpsSettings = false
@@ -136,6 +167,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onPause() {
+        stopTilt()
         webView.onPause()
         super.onPause()
     }
