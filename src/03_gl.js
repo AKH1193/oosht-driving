@@ -22,7 +22,7 @@ varying vec3 vNor;varying vec3 vCol;varying vec2 vUv;varying float vEmi;varying 
 uniform vec3 uSunDir;uniform vec3 uSunCol;uniform vec3 uSky;uniform vec3 uGnd;uniform vec3 uFogCol;uniform vec3 uCam;
 uniform vec3 uTint;uniform vec3 uEmiAdd;uniform vec3 uHLPos;uniform vec3 uHLDir;
 uniform vec2 uFog;uniform float uUseTex;uniform float uNight;uniform float uHL;uniform float uEmiK;uniform float uAlpha;
-uniform sampler2D uTex;uniform sampler2D uEmTex;uniform sampler2D uShadow;uniform float uShOn;uniform float uWet;uniform float uShTx;
+uniform sampler2D uTex;uniform sampler2D uEmTex;uniform sampler2D uShadow;uniform float uShOn;uniform float uWet;uniform float uShTx;uniform float uSpec;uniform float uGI;
 varying vec4 vL;
 float unpackD(vec4 c){return dot(c,vec4(1.0,1.0/255.0,1.0/65025.0,1.0/16581375.0));}
 float shadowAt(vec3 n){
@@ -43,10 +43,20 @@ void main(){
   if(uUseTex>0.5){base*=texture2D(uTex,vUv).rgb;}
   float up=clamp(n.y,0.0,1.0);
   if(uWet>0.0){base*=1.0-0.38*uWet*up;}
-  float dif=max(dot(n,uSunDir),0.0);
-  if(uShOn>0.5&&dif>0.0)dif*=shadowAt(n);
+  float ndl=dot(n,uSunDir);float dif=max(ndl,0.0);float sh=1.0;
+  if(uShOn>0.5&&dif>0.0){sh=shadowAt(n);dif*=sh;}
   vec3 amb=mix(uGnd,uSky,n.y*0.5+0.5);
-  vec3 c=base*(amb+uSunCol*dif);
+  /* contact darkening where walls, wheels and legs meet the ground */
+  float ao=mix(mix(0.62,1.0,smoothstep(0.0,1.6,vW.y)),1.0,smoothstep(0.55,0.9,up));
+  /* bounced light: sunlit ground lifts the undersides and shaded walls with its own warm colour */
+  vec3 bounce=uGnd*uSunCol*clamp(0.5-n.y*0.5,0.0,1.0)*0.55*uGI;
+  vec3 c=base*(amb*ao+bounce+uSunCol*dif);
+  /* glossy surfaces: sun highlight plus a sky reflection that grows at grazing angles */
+  if(uSpec>0.0){vec3 v=normalize(uCam-vW);vec3 h=normalize(v+uSunDir);float nh=max(dot(n,h),0.0);
+    float fr=0.04+0.96*pow(1.0-max(dot(v,n),0.0),5.0);
+    vec3 r=reflect(-v,n);vec3 env=mix(uGnd*0.7,uSky*1.15,smoothstep(-0.15,0.35,r.y));
+    c=mix(c,env,fr*uSpec*0.55*(1.0-uNight*0.5));
+    c+=uSunCol*(pow(nh,90.0)*1.4+pow(nh,16.0)*0.12)*uSpec*sh*step(0.0,ndl);}
   if(uHL>0.0){vec3 L=vW-uHLPos;float d=length(L);vec3 Ld=L/max(d,0.001);
     float s=smoothstep(0.78,0.93,dot(Ld,uHLDir));float fall=1.0/(1.0+d*d*0.003);
     c+=min(base*vec3(1.0,0.93,0.78)*s*fall*uHL*(0.25+0.75*max(dot(n,-Ld),0.0))*1.6,vec3(0.55));}
@@ -84,11 +94,18 @@ const SKY_VS=`precision highp float;attribute vec3 aPos;varying vec2 vP;void mai
 const SKY_FS=PREC+`
 varying vec2 vP;uniform mat4 uInv;uniform vec3 uTop;uniform vec3 uHor;uniform vec3 uBot;uniform vec3 uSunDir;uniform vec3 uSunC;uniform float uStars;
 float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+uniform float uTime;uniform float uCloud;
+float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+float fbm(vec2 p){float v=0.0,a=0.5;for(int i=0;i<5;i++){v+=a*n2(p);p=p*2.03+vec2(1.7,9.2);a*=0.5;}return v;}
 void main(){
   vec4 a=uInv*vec4(vP,-1.0,1.0);vec4 b=uInv*vec4(vP,1.0,1.0);vec3 d=normalize(b.xyz/b.w-a.xyz/a.w);
   float e=d.y;vec3 c=e>0.0?mix(uHor,uTop,pow(clamp(e*1.6,0.0,1.0),0.6)):mix(uHor,uBot,clamp(-e*6.0,0.0,1.0));
   float s=max(dot(d,uSunDir),0.0);c+=uSunC*(pow(s,900.0)*3.0+pow(s,18.0)*0.25);
   if(uStars>0.0&&e>0.05){vec2 q=floor(vec2(atan(d.z,d.x)*300.0,e*300.0));float st=step(0.9975,h(q));c+=vec3(st*uStars);}
+  /* drifting cumulus on a cloud layer, lit by the sun on top and shaded beneath */
+  if(uCloud>0.0&&e>0.02){vec2 cp=d.xz/(e+0.08)*1.6+vec2(uTime*0.012,uTime*0.004);float cl=fbm(cp);float cov=smoothstep(0.52,0.78,cl)*smoothstep(0.02,0.2,e);
+    float lit=clamp(fbm(cp+uSunDir.xz*0.08)-cl+0.55,0.0,1.0);vec3 cc=mix(uHor*0.75+uTop*0.15,vec3(1.0)*(0.75+0.35*uSunC),lit);cc=mix(cc,uHor*0.4+vec3(0.05),uStars);
+    c=mix(c,cc,cov*uCloud);}
   gl_FragColor=vec4(c,1.0);
 }`;
 
