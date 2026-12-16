@@ -284,7 +284,7 @@ function setupCamera(dt,P,V,model){
   }else if(CAM.mode==='cockpit'){
     const M=P.M;const e=M4.xform(M,model.eye[0],model.eye[1],model.eye[2]);
     const f=M4.xform(M,model.eye[0],model.eye[1]-.6-bump*2,model.eye[2]-10);
-    CAM.eye=[e[0]+jx,e[1]+jy,e[2]];CAM.tgt=f;CAM.fov=lerp(CAM.fov,70+frac*16,Math.min(1,dt*3));near=.04;
+    CAM.eye=[e[0]+jx,e[1]+jy,e[2]];CAM.tgt=f;CAM.fov=lerp(CAM.fov,(model.cab?60:70)+frac*(model.cab?10:16),Math.min(1,dt*3));near=model.cab?.02:.04;
   }else{
     const far=CAM.mode==='far';const L=model.len||2;
     const dist=far?30:(3.6+L*1.25)+frac*2.2,ht=far?30:(1.7+L*.32)+frac*.4;
