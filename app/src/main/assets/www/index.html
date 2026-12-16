@@ -8423,6 +8423,11 @@ SETS.push(['post','Cinematic effects',[['on','On'],['off','Off']]]);
 resizeGL=function(){const dp=window.devicePixelRatio||1;const r=settings.gfx==='fast'?1:settings.gfx==='ultra'?Math.min(2.5,dp):Math.min(1.75,dp);
   const w=Math.round(glc.clientWidth*r),h=Math.round(glc.clientHeight*r);if(glc.width!==w||glc.height!==h){glc.width=w;glc.height=h;}};
 Object.assign(window.__oosht||{},{POST,GFX});
+/* the grouped settings panel lists its rows by hand: add the newer options to it */
+{const has=k=>UIS.some(s=>s[1].some(r=>r[0]===k));const ctl=UIS.find(s=>s[0]==='Controls'),dsp=UIS.find(s=>s[0]==='Display');
+  const at=(sec,after,row)=>{if(has(row[0]))return;const i=sec[1].findIndex(r=>r[0]===after);sec[1].splice(i<0?sec[1].length:i+1,0,row);};
+  at(ctl,'steer',['tiltInv','Tilt direction','seg']);at(ctl,'steer',['steerSens','Steering sensitivity','seg']);
+  at(dsp,'gfx',['post','Cinematic effects','seg']);}
 
 })();
 </script>
