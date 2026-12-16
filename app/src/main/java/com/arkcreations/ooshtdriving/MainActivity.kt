@@ -75,6 +75,7 @@ class MainActivity : AppCompatActivity() {
     private var waitingForGpsSettings = false
     private var vibrator: Vibrator? = null
     private var tts: TextToSpeech? = null
+    private var wantLang: String? = null
     @Volatile private var ttsReady = false
     @Volatile private var ttsLangCode = "en"
 
@@ -98,6 +99,7 @@ class MainActivity : AppCompatActivity() {
                 val r = try { t.isLanguageAvailable(kn) } catch (_: Exception) { TextToSpeech.LANG_NOT_SUPPORTED }
                 if (r >= TextToSpeech.LANG_AVAILABLE) { t.language = kn; ttsLangCode = "kn" }
                 else { try { t.language = Locale("en", "IN") } catch (_: Exception) {}; ttsLangCode = "en" }
+                if (wantLang == "en-US") { try { t.language = Locale.US } catch (_: Exception) {}; ttsLangCode = "en" }
                 ttsReady = true
             }
         }
@@ -353,6 +355,19 @@ class MainActivity : AppCompatActivity() {
 
         @JavascriptInterface
         fun ttsLang(): String = ttsLangCode
+
+        @JavascriptInterface
+        fun setTtsLang(code: String) {
+            wantLang = code
+            runOnUiThread {
+                val t = tts ?: return@runOnUiThread
+                if (!ttsReady) return@runOnUiThread
+                try {
+                    if (code == "en-US") { t.language = Locale.US; ttsLangCode = "en" }
+                    else if (code == "en-IN") { t.language = Locale("en", "IN"); ttsLangCode = "en" }
+                } catch (_: Exception) {}
+            }
+        }
 
         @JavascriptInterface
         fun speak(text: String, pitch: Double, rate: Double) {

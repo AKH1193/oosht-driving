@@ -83,9 +83,9 @@ function safeSnap(){for(const s of SAFES){if(s.snapped||s.rx==null||Math.hypot(s
   for(const sg of[1,-1]){const x=q.ax+dx*t-px*sg*(q.w.hw+2.2),y=q.ay+dy*t-py*sg*(q.w.hw+2.2);if(!inBuilding(x,y)){side=sg;break;}}
   s.x=q.ax+dx*t-px*side*(q.w.hw+2.2);s.y=q.ay+dy*t-py*side*(q.w.hw+2.2);s.snapped=true;}}
 function safeCtx(){if(!FOOT.on||FOOT.ride||INT.on)return null;for(const s of SAFES){if(!s.snapped)continue;if(Math.hypot(s.x-P.x,s.y-P.y)<3.2)
-  return {k:'item',it:{fn:()=>safeUse(s)},label:owned(s)?'Enter safehouse':`Buy safehouse ₹${s.price.toLocaleString('en-IN')}`};}return null;}
+  return {k:'item',it:{fn:()=>safeUse(s)},label:owned(s)?'Enter safehouse':`Buy safehouse ₹${s.price.toLocaleString(NUMLOC())}`};}return null;}
 function safeUse(s){
-  if(!owned(s)){misModal(s.name,`Buy this safehouse for ₹${s.price.toLocaleString('en-IN')}?\nRest here to heal, lie low from the police and save.\nWallet: ₹${Math.floor(profile.wallet).toLocaleString('en-IN')}`,
+  if(!owned(s)){misModal(s.name,`Buy this safehouse for ₹${s.price.toLocaleString(NUMLOC())}?\nRest here to heal, lie low from the police and save.\nWallet: ₹${Math.floor(profile.wallet).toLocaleString(NUMLOC())}`,
     [{label:'Buy',fn:()=>{if(profile.wallet<s.price){toast('Not enough money','bad');return;}profile.wallet-=s.price;profile.safe.push(s.id);saveProfile();toast(`${s.name} is yours`,'gold');Snd.chime();}},{label:'Not now',fn:()=>{}}]);return;}
   const copNear=COP.list.some(c=>Math.hypot(c.x-P.x,c.y-P.y)<30);
   misModal(s.name,copNear?'The police are right behind you. Lose them first.':'Welcome home, Tony.\nRest to heal fully and lie low. The game is saved here.',
@@ -172,9 +172,11 @@ const TUT={i:-1,t:0,ok:0,el:null,steps:[
 function tutHint(txt){if(!TUT.el){const e=document.createElement('div');e.id='tutHint';e.style.cssText="position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:30;pointer-events:none;padding:6px 16px;border-radius:10px;background:rgba(8,6,16,.62);border:1px solid rgba(255,199,44,.6);font-family:WCDisplay,Impact,sans-serif;font-size:clamp(16px,3.2vw,22px);letter-spacing:.05em;text-transform:uppercase;color:#FFC72C;text-shadow:0 2px 0 #000;white-space:nowrap;transition:opacity .3s";document.body.appendChild(e);TUT.el=e;}
   TUT.el.textContent=txt||'';TUT.el.style.opacity=txt?'1':'0';}
 function tutTick(dt){if(typeof CUT!=='undefined'&&CUT.on){if(TUT.el)TUT.el.style.opacity='0';return;}if(profile.tut||state!=='play'||FOOT.on||FLY.on){if(TUT.el)TUT.el.style.opacity='0';return;}
-  if(TUT.i<0){TUT.i=0;TUT.t=0;TUT.ok=0;const s=SAFES[0];if(s.rx!=null&&typeof setPin==='function'){try{setPin(s.rx,s.ry);WP.name='Your safehouse, Jayanagar';}catch(e){}}}
+  if(TUT.i<0){TUT.i=0;TUT.t=0;TUT.ok=0;const s=SAFES[0];if(s.rx!=null&&typeof setPin==='function'){try{setPin(s.rx,s.ry);WP.name='Your safehouse, '+(typeof VICE!=='undefined'&&VICE.on?'Ocean Drive':'Jayanagar');}catch(e){}}}
   const st=TUT.steps[TUT.i];if(!st){profile.tut=1;saveProfile();tutHint('');return;}
   tutHint(st.txt);TUT.t+=dt;if(st.done())TUT.ok+=dt;
   if(TUT.ok>.4||TUT.t>(st.max||14)){if(TUT.ok>.4){Snd.tone&&Snd.tone([880],.08,'triangle',.08);}TUT.i++;TUT.t=0;TUT.ok=0;}}
 {const _lu2=lifeUpdate;lifeUpdate=function(dt){_lu2(dt);try{tutTick(dt);}catch(e){}};}
 Object.assign(window.__oosht||{},{TUT});
+/* stunt ramps no longer sit in the carriageway */
+rampFor=function(){return null;};

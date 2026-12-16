@@ -11,12 +11,13 @@ function hashStr(s){let h=2166136261>>>0;for(let i=0;i<s.length;i++){h^=s.charCo
 const IS_NATIVE=!!window.OoshtNative;
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function hexRGB(h){const n=parseInt(h.slice(1),16);return [(n>>16&255)/255,(n>>8&255)/255,(n&255)/255];}
-function fmtINR(n){return Math.round(n).toLocaleString('en-IN');}
+function fmtINR(n){return Math.round(n).toLocaleString(NUMLOC());}
 
 const store={get(k,d){try{const v=localStorage.getItem('oosht.'+k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem('oosht.'+k,JSON.stringify(v));}catch(e){}}};
 const settings=Object.assign({sound:true,haptics:'med',steer:'buttons',tod:'auto',gfx:'balanced',cam:'chase'},store.get('settings',{}));
 const profile=Object.assign({wallet:500,km:0,trips:0,vehicle:'auto',challans:0,suspendedUntil:0,pending:[],seized:false},store.get('profile',{}));
 if(profile.wallet<0)profile.wallet=0;
+function NUMLOC(){return settings.city==='blr'?'en-IN':'en-US';}
 const saveSettings=()=>store.set('settings',settings);
 const saveProfile=()=>{if(WIPED)return;store.set('profile',profile);};
 

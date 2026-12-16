@@ -301,6 +301,17 @@ function noiseCanvas(S,base,amp,seed,extra){
 }
 const SHOPNAMES=['SRI LAKSHMI STORES|Provisions · Rice · Oil','GANESH BAKERY|Puffs · Cakes · Rusk','RAGHAVENDRA MEDICALS|Open 24 hours','HOTEL NANDINI|Veg · Meals Ready','BHARAT MOBILES|Recharge · Repairs','VINAYAKA XEROX|Print · Lamination','MAHALAKSHMI TAILORS|Ladies & Gents','NEW FANCY CENTRE|Bangles · Gifts','STYLE ZONE SALOON|A/C · Unisex','KAVERI PROVISIONS|Wholesale & Retail','UDUPI GRAND|Pure Veg','ANAND SWEETS|Mysore Pak Special','BALAJI HARDWARE|Paints · Plumbing','VISION OPTICALS|Eye Testing Free','FRESH JUICE CORNER|Lime · Mosambi','DELHI CHATS|Pani Puri · Bhel','SHREE CONDIMENTS|Bakery & Snacks','SRINIVASA TEXTILES|Silk Sarees','JYOTHI ELECTRICALS|Fans · Lights','MAYURA DARSHINI|Idli · Vada · Coffee','NAMMA TEA STALL|Tea · Bun · Biscuits','KRISHNA FLOWER STALL|Mallige · Garlands','SAI DRY CLEANERS|Same Day Service','DURGA METALS|Steel · Aluminium','NANDI MILK PARLOUR|Nandini Products','CITY PHONE POINT|Accessories','PRAKASH STATIONERY|Books · Pens','GOWDA CHICKEN CENTRE|Fresh Daily','MODERN HAIR DRESSERS|Since 1984','KAMATH CAFE|Filter Coffee','GURU AUTO SPARES|Two Wheeler Parts','ROYAL FOOTWEAR|Bata · Paragon','LAKSHMI JEWELLERS|Gold · Silver','HAPPY PET SHOP|Fish · Birds','SPEED COURIER|Domestic & Intl','MANJUNATHA LODGE|Rooms Available'];
 const SHOPWORDS=['STORES','MEDICALS','BAKERY','TEA STALL','MOBILES','XEROX','TAILORS','FANCY','SALOON','PROVISIONS','HOTEL','SWEETS','HARDWARE','OPTICALS','JUICE','CHATS','CONDIMENTS','TEXTILES','ELECTRICALS','DARSHINI'];
+/* Vice Beach shopfronts (settings.city is read before any texture is drawn) */
+if(settings.city!=='blr'){
+  SHOPNAMES.length=0;SHOPNAMES.push('OCEAN DRIVE DELI|Subs · Sodas · Smokes','FLAMINGO PAWN|We buy gold','SUNSHINE LAUNDROMAT|Open 7 days','CAFE CUBANO|Cafecito · Pastelitos',
+    'PALM VIDEO|VHS · Betamax rentals','NEON NIGHTS ARCADE|Pinball · Video games','STARFISH SURF SHOP|Boards · Wax · Rentals','TROPICAL TAILORS|Suits pressed while you wait',
+    'BISCAYNE BAIT & TACKLE|Live shrimp','MALIBU DINER|Breakfast all day','HAVANA CIGARS|Hand rolled','GOLD COAST JEWELERS|Chains · Watches','RADIO VICE|Stereos · Car audio',
+    'CORAL PHARMACY|Open 24 hours','BAYSIDE LIQUORS|Cold beer','PINK PELICAN MOTEL|Color TV · Pool','SUNSET SALON|Perms · Cuts','TIKI BAR|Happy hour 4 to 7',
+    'LA BODEGUITA|Groceries · Coffee','CHROME AUTO PARTS|Tires · Stereos','SEASHELL GIFTS|Postcards · Shells','DISCO KINGS|Records · Tapes','VICE BEACH FITNESS|Pump iron',
+    'ROLLER RINK|Skates for hire','EL PUENTE BAKERY|Cuban bread','HIBISCUS FLORIST|Fresh flowers','ATLANTIC REALTY|Condos · Villas','MAMBO DANCE HALL|Salsa nights',
+    'SKYLINE OPTICAL|Shades · Frames','LOBSTER SHACK|Stone crabs','POOLSIDE PIZZA|Slice & a soda','LUCKY 7 LAUNDRY|Wash & fold');
+  SHOPWORDS.length=0;SHOPWORDS.push('DELI','PAWN','DINER','SURF','MOTEL','LIQUORS','VIDEO','CIGARS','JEWELERS','BAKERY','SALON','ARCADE','PHARMACY','RECORDS','MOTORS','FLORIST','REALTY','BODEGA','TACKLE','GIFTS');
+}
 function makeTextures(){
   const k=document.createElement('canvas');k.width=k.height=4;const kc=k.getContext('2d');kc.fillStyle='#000';kc.fillRect(0,0,4,4);TEX.black=texFromCanvas(k,false);
   /* asphalt: grain, darker patch repairs and hairline cracks */

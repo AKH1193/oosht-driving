@@ -256,7 +256,7 @@ function buildCity(data){
     /* cars parked along wide roads, bikes on footpath edges */
     if(s.w.hw>=4.6&&!s.w.oneway&&r()<.35){const side=r()<.5?1:-1;const n=1+Math.floor(r()*3);for(let k=0;k<n;k++){const t=s.len*(.15+r()*.7);const[x,y]=segPt(s,t,(s.w.hw+1.15)*side);if(inBuilding(x,y)||!roadClear(x,y,.2)||nearSignal(x,y,15)||W.parkedV.some(v=>Math.hypot(v.x-x,v.y-y)<5.6))continue;
       const tk=['hatch','hatch','sedan','suv','auto','regent','monarch'][Math.floor(r()*7)];addParked(tk,x,y,side>0?s.h:s.h+Math.PI,'k'+hs+'_'+k,r);}}
-    if(rk<=2&&r()<.28){const side=r()<.5?1:-1;const t=s.len*(.2+r()*.6);const n=2+Math.floor(r()*4);for(let k=0;k<n;k++){const[x,y]=segPt(s,t+k*.9,(s.w.hw+.9)*side);if(inBuilding(x,y)||!roadClear(x,y,.2))continue;
+    if(rk<=2&&r()<.28){const side=r()<.5?1:-1;const t=s.len*(.2+r()*.6);const n=2+Math.floor(r()*4);for(let k=0;k<n;k++){const[x,y]=segPt(s,t+k*.9,(s.w.hw+1.35)*side);if(inBuilding(x,y)||!roadClear(x,y,.2))continue;
       const tk=['saathi','sakhi','pratham','bijli','rocket','maharaja'][Math.floor(r()*6)];addParked(tk,x,y,s.h+(side>0?Math.PI/2:-Math.PI/2)+(r()-.5)*.2,'w'+hs+'_'+k,r);}}
     /* parking lots on empty plots beside main roads */
     if(rk>=2&&s.len>70&&r()<.05){const side=r()<.5?1:-1;const t=s.len*.5;const[x,y]=segPt(s,t,(s.w.hw+11)*side);const h=side>0?s.h+Math.PI/2:s.h-Math.PI/2;
@@ -269,7 +269,7 @@ function buildCity(data){
   const names=['Sri Lakshmi Traders godown','KR Market wholesale','Annapoorna Rice Depot','Balaji Cement Agency','Yeshwanthpur APMC yard','Ganesh Kirana Wholesale'];
   for(const o of segsN){if(CITY.works.length>=4)break;const s=o.s;for(const side of[1,-1]){const[x,y]=segPt(s,s.len*.5,(s.w.hw+1.6)*side);const ux=(x-(s.ax+s.bx)/2),uy=(y-(s.ay+s.by)/2),ul=Math.hypot(ux,uy)||1;
       const wf=wallFacing(x+ux/ul*2.5,y+uy/ul*2.5,-ux/ul,-uy/ul);if(!wf)continue;if(CITY.works.some(w=>Math.hypot(w.gx-x,w.gy-y)<250))continue;
-      const h=side>0?s.h:s.h+Math.PI;const[lx,ly]=segPt(s,s.len*.5+(side>0?-3:3),(s.w.hw-1.25)*side);const fx=Math.sin(h),fy=-Math.cos(h);
+      const h=side>0?s.h:s.h+Math.PI;const[lx,ly]=segPt(s,s.len*.5+(side>0?-3:3),(s.w.hw+1.0)*side);const fx=Math.sin(h),fy=-Math.cos(h);
       const kind=CITY.works.length%2?'load':'unload';
       CITY.works.push({x:lx,y:ly,h,rx:lx-fx*4.6,ry:ly-fy*4.6,gx:x,gy:y,wall:wf,name:names[CITY.works.length%names.length],kind,onLorry:kind==='unload'?12:0,inGodown:kind==='unload'?0:12,reset:0});break;}}
   for(const w of CITY.works)for(let k=0;k<2;k++)CITY.workers.push({w,t:k*4.5,carry:k===0,x:w.gx,y:w.gy,h:0});

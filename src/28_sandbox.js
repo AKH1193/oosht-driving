@@ -65,7 +65,7 @@ function evTick(dt){const E=SB.ev;if(!E)return;E.t+=dt;
     if(E.state==='offer'){if(input.horn&&!FOOT.on){E.state='go';E.t=0;E.limit=Math.round(E.d/15+12);try{setPin(E.x,E.y);WP.name='Race finish';}catch(e){}sbPop('RACE!',`beat ${E.limit} s`,'#FF3FA4');Snd.tone&&Snd.tone([880,1320],.3,'square',.08);}
       else if(E.t>8)SB.ev=null;return;}
     const left=E.limit-E.t;if(Math.floor(left)!==E.last&&left>=0){E.last=Math.floor(left);if(left<=5)Snd.tone&&Snd.tone([520],.06,'square',.05);}
-    if(Math.hypot(E.x-P.x,E.y-P.y)<14){const pay=3000;profile.wallet+=pay;saveProfile();sbPop('RACE WON',`+₹${pay.toLocaleString('en-IN')} · ${Math.round(E.t)} s`,'#7CFF8A');Snd.chime();try{clearPin();}catch(e){}SB.ev=null;}
+    if(Math.hypot(E.x-P.x,E.y-P.y)<14){const pay=3000;profile.wallet+=pay;saveProfile();sbPop('RACE WON',`+₹${pay.toLocaleString(NUMLOC())} · ${Math.round(E.t)} s`,'#7CFF8A');Snd.chime();try{clearPin();}catch(e){}SB.ev=null;}
     else if(left<0||FOOT.on){sbPop('RACE LOST','the racer got there first','#E53935');try{clearPin();}catch(e){}SB.ev=null;}}}
 {const _lu5=lifeUpdate;lifeUpdate=function(dt){_lu5(dt);if(state!=='play'||(typeof CUT!=='undefined'&&CUT.on))return;
   try{evTick(dt);SB.tokT-=dt;if(SB.tokT<=0){SB.tokT=2;tokScan();}tokTick();

@@ -2,7 +2,7 @@
 const CH=200;
 const CHUNKS=new Map();
 const COL={
-  ground:[.62,.56,.44],park:[.36,.62,.28],wood:[.25,.5,.24],field:[.52,.66,.32],water:[.12,.62,.72],
+  ground:[.62,.56,.44],beach:[.93,.85,.66],park:[.36,.62,.28],wood:[.25,.5,.24],field:[.52,.66,.32],water:[.12,.62,.72],
   walk:[.74,.7,.66],curb:[.86,.84,.8],
   road:{motorway:[.21,.22,.245],trunk:[.215,.225,.25],primary:[.22,.23,.255],secondary:[.24,.245,.265],tertiary:[.27,.272,.285],unclassified:[.32,.315,.31],residential:[.33,.325,.32],living_street:[.38,.37,.355],service:[.4,.39,.375]},
   paint:[.9,.88,.82],yellow:[.92,.75,.15],pot:[.12,.11,.1],potRim:[.3,.29,.27],puddle:[.32,.29,.22],
@@ -24,7 +24,7 @@ function glowQuad(arr,x,z,r,col,y){y=y||.05;const c=[[x-r,z-r,-1,-1],[x+r,z-r,1,
 
 function buildAreaMesh(){
   freeMesh(AREAMESH);const mb=new MB();
-  const order={field:0,park:1,wood:2,water:3};
+  const order={field:0,beach:.5,park:1,wood:2,water:3};
   const list=W.areas.slice().sort((a,b)=>(order[a.kind]||0)-(order[b.kind]||0));
   for(const a of list){if(a.pts.length<6||a.pts.length>8000)continue;gpoly(mb,a.pts,COL[a.kind]||COL.park,0,a.kind==='water'?0:12.5);}
   AREAMESH=mb.mesh();
@@ -177,8 +177,8 @@ function buildChunk(cx,cy){
     const dx=(s.bx-s.ax)/s.len,dy=(s.by-s.ay)/s.len,nx=-dy,ny=dx,h=hAng(dx,dy);const jA=isJunction(w.nodes[s.i]),jB=isJunction(w.nodes[s.i+1]);
     const t0=jA?w.hw+9:2,t1=jB?s.len-w.hw-9:s.len-2;if(t1-t0<6)continue;const rnd=mulberry32(hash2(Math.round(s.ax*7),Math.round(s.ay*7)));
     for(let t=t0;t<t1;t+=3){const L=Math.min(3,t1-t),cx=s.ax+dx*(t+L/2),cy=s.ay+dy*(t+L/2);const k=Math.floor(t/3)%2;
-      sol.save();sol.tr(cx,0,cy);sol.rotY(-h);sol.box(0,.09,0,1.2,.18,L,k?[.95,.78,.1]:[.12,.12,.12]);sol.box(0,.185,0,.9,.02,L,[.26,.2,.14]);sol.restore();}
-    for(let t=t0+3;t<t1-2;t+=11){const x=s.ax+dx*t,y=s.ay+dy*t,v=Math.floor(t/11)%3;medianPlant(sol,x,y,v,h,rnd);colAdd(x,y,v===1?.32:.5);}}
+      sol.save();sol.tr(cx,0,cy);sol.rotY(-h);sol.box(0,.09,0,1.2,.18,L,settings.city!=='blr'?[.9,.9,.88]:k?[.95,.78,.1]:[.12,.12,.12]);sol.box(0,.185,0,.9,.02,L,[.26,.2,.14]);sol.restore();}
+    for(let t=t0+3;t<t1-2;t+=11){const x=s.ax+dx*t,y=s.ay+dy*t,v=Math.floor(t/11)%3;medianPlant(sol,x,y,v,h,rnd);}}
   /* trees and street lamps along the roads */
   const trees=[];
   for(const s of mine){const w=s.w;if(w.br)continue;const rk=RANK[w.cls];

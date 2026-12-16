@@ -41,7 +41,7 @@ function spawnAgent(near){
 /* is (x,y) in the lane in front of a vehicle at (ax,ay) heading h, within maxD and lateral lat */
 function inFront(ax,ay,h,x,y,maxD,lat){const fx=Math.sin(h),fy=-Math.cos(h);const dx=x-ax,dy=y-ay;const al=dx*fx+dy*fy;if(al<=0||al>maxD)return false;return Math.abs(dx*-fy+dy*fx)<lat;}
 function updateAgents(dt){
-  const want=settings.gfx==='fast'?24:34;
+  const want=Math.round((settings.gfx==='fast'?24:34)*(typeof densK==='function'?densK('car'):1));
   for(let k=agents.length-1;k>=0;k--){
     const a=agents[k];
     if(a.fallen){a.fallenT-=dt;a.v=0;if(a.fallenT<=0)agents.splice(k,1);continue;}
@@ -121,7 +121,7 @@ function spawnKids(){
   return out;
 }
 function updatePeds(dt){
-  const want=settings.gfx==='fast'?18:settings.gfx==='ultra'?50:36;
+  const want=Math.round((settings.gfx==='fast'?18:settings.gfx==='ultra'?50:36)*(typeof densK==='function'?densK('ped'):1));
   let moving=0,statics=0,kids=0;
   for(let k=peds.length-1;k>=0;k--){
     const p=peds[k];p.t+=dt;
@@ -165,7 +165,7 @@ function spawnAnimal(kind){
     const mx=(s.ax+s.bx)/2,my=(s.ay+s.by)/2,d=Math.hypot(mx-P.x,my-P.y);if(d<45||d>220)continue;
     const t=Math.random()*s.len;const r=Math.random();
     let side=Math.random()<.5?1:-1,off;
-    if(kind==='cow')off=r<.4?(Math.random()*2-1)*s.w.hw*.5:(s.w.hw+.8)*side;else off=(s.w.hw+1.0+Math.random()*.8)*side;
+    if(kind==='cow')off=(s.w.hw+1.4)*side;else off=(s.w.hw+1.0+Math.random()*.8)*side;
     const[x,y]=segPt(s,t,off);if(inBuilding(x,y))continue;
     const a={kind,x,y,hx:x,hy:y,h:Math.random()*TAU,s,st:t,side,state:'idle',t:Math.random()*4,speed:0,pose:0,pt:0,flee:0,v:0,onRoad:Math.abs(off)<s.w.hw};
     if(kind==='cow'){a.v=Math.floor(Math.random()*3);a.lie=r<.25&&a.onRoad;if(!a.lie&&Math.random()<.3)beginCross(a,.55);}

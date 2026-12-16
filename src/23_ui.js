@@ -31,7 +31,7 @@ function star(c,x,y,r,fill){c.save();c.beginPath();for(let i=0;i<10;i++){const a
 function digits(c,txt,x,y,px,fill,align){c.save();c.font=`${px}px ${FNT.h}`;c.textBaseline='middle';c.textAlign='center';const adv=px*.66;const W=[...txt].reduce((s,ch)=>s+(/[0-9]/.test(ch)?adv:c.measureText(ch).width+px*.06),0);
   let cx=align==='right'?x-W:align==='left'?x:x-W/2;c.lineJoin='round';
   for(const ch of txt){const cw=/[0-9]/.test(ch)?adv:c.measureText(ch).width+px*.06;const mx=cx+cw/2;c.lineWidth=px*.16;c.strokeStyle='#0B0614';c.strokeText(ch,mx,y);c.fillStyle=fill;c.fillText(ch,mx,y);cx+=cw;}c.restore();}
-const rupees=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+const rupees=n=>'₹'+Math.round(n).toLocaleString(NUMLOC());
 
 function cityBack(c,w,h,dpr,T,base,lit,hk){hk=hk||1;if(!MOV.bld||MOV.w!==w){const r=mulberry32(9);MOV.w=w;MOV.bld=[];for(let L=0;L<2;L++){const row=[];for(let x=0;x<w*2.4;){const bw=(26+r()*70)*dpr,bh=h*(L?.1+r()*.3:.16+r()*.44);row.push({x,bw,bh,win:[...Array(24)].map(()=>r()<.42)});x+=bw+r()*6*dpr;}MOV.bld.push(row);}}
   MOV.bld.forEach((row,L)=>{const off=(T*(L?60:25)*dpr)%(w*1.2);for(const b of row){const x=b.x-off;if(x>w||x+b.bw<0)continue;c.fillStyle=L?'#06070D':'#0D0F1C';c.fillRect(x,base-b.bh*hk,b.bw,b.bh*hk);

@@ -130,7 +130,7 @@ function parseTile(tx,ty,layers){
   const addArea=(L,kindOf)=>{if(!L)return;for(const f of L.features){if(f.type!==3)continue;const k=kindOf(f.tags);if(!k)continue;for(const ring of f.geom){if(ring.length<8)continue;const g=G(L,ring);if(polyArea(g)<=0)continue;T.areas.push({p:g,kind:k});}}};
   addArea(layers.water,t=>t.class==='swimming_pool'?null:'water');
   addArea(layers.park,()=> 'park');
-  addArea(layers.landcover,t=>({grass:'park',wood:'wood',wetland:'park',farmland:'field',sand:null}[t.class]||null));
+  addArea(layers.landcover,t=>({grass:'park',wood:'wood',wetland:'park',farmland:'field',sand:'beach',beach:'beach'}[t.class]||null));
   addArea(layers.aeroway,t=>({apron:'apron',runway:'runway',taxiway:'taxiway',helipad:'apron'}[t.class]||null));
   {const L=layers.aeroway;if(L)for(const f of L.features){if(f.type!==2)continue;const c=f.tags.class;if(c!=='runway'&&c!=='taxiway')continue;for(const line of f.geom){if(line.length<4)continue;for(const piece of clipLine(G(L,line),X0,Y0,X1,Y1))T.aero.push({p:piece.p,cls:c});}}}
   addArea(layers.landuse,t=>({cemetery:'park',stadium:'field',pitch:'field',playground:'park',school:null}[t.class]||null));
@@ -238,15 +238,16 @@ function buildDemo(){
   const xs=[],ys=[];for(let i=0;i<N;i++){xs.push(-half+i*S+(rnd()-.5)*30);ys.push(-half+i*S+(rnd()-.5)*30);}
   const P=(i,j)=>[xs[i]+Math.sin(j*1.7+i)*9,ys[j]+Math.cos(i*1.3+j)*9];
   const key=(i,j)=>'d'+i+'_'+j;
-  const mainsV=['Hosur Road','100 Feet Road','CMH Road','Outer Ring Road','Sarjapur Road'];
-  const mainsH=['80 Feet Road','Bannerghatta Road','Residency Road','Inner Ring Road','Double Road'];
+  const VB=settings.city!=='blr';
+  const mainsV=VB?['Ocean Drive','Collins Avenue','Washington Avenue','Starfish Boulevard','Biscayne Boulevard']:['Hosur Road','100 Feet Road','CMH Road','Outer Ring Road','Sarjapur Road'];
+  const mainsH=VB?['Calle Ocho','Flamingo Way','Palm Causeway','Coral Way','Sunset Strip']:['80 Feet Road','Bannerghatta Road','Residency Road','Inner Ring Road','Double Road'];
   const ord=n=>n+(n%100>=11&&n%100<=13?'th':['th','st','nd','rd'][n%10]||'th');
-  const out={roads:[],blds:[],areas:[],pois:[],names:[],places:[{x:0,y:0,name:'Demo Nagar'}]};let mv=0,mh=0;
+  const out={roads:[],blds:[],areas:[],pois:[],names:[],places:[{x:0,y:0,name:settings.city!=='blr'?'Vice Beach':'Demo Nagar'}]};let mv=0,mh=0;
   for(let i=0;i<N;i++){const major=i%4===0;const pts=[],keys=[];for(let j=0;j<N;j++){const[x,y]=P(i,j);pts.push(x,y);keys.push(key(i,j));}
     out.roads.push({cls:major?(i===8?'primary':'secondary'):'residential',oneway:false,rev:false,pts,keys,name:major?mainsV[mv++%mainsV.length]:ord(i+1)+' Cross'});}
   for(let j=0;j<N;j++){const major=j%4===0;const pts=[],keys=[];for(let i=0;i<N;i++){const[x,y]=P(i,j);pts.push(x,y);keys.push(key(i,j));}
     out.roads.push({cls:major?(j===8?'primary':'tertiary'):'residential',oneway:false,rev:false,pts,keys,name:major?mainsH[mh++%mainsH.length]:ord(j+1)+' Main'});}
-  const shops=[['Sri Sai Darshini','restaurant'],['Udupi Grand','restaurant'],['Ganesh Bakery','bakery'],['Lakshmi Medicals','pharmacy'],['Namma Kirana Store','convenience'],['Kaveri Silks','clothes'],['Sri Rama Temple','place_of_worship'],['Vidya Vardhaka School','school'],['Brahmin\'s Coffee Bar','cafe'],['Mallige Hospital','hospital'],['Canara Cooperative Bank','bank'],['Shanthi Sagar','restaurant'],['Raghavendra Stores','convenience'],['Hanuman Gym','fitness_centre'],['Nandini Milk Parlour','dairy'],['Annapoorna Tiffins','restaurant'],['Sri Krishna Sweets','confectionery'],['Basaveshwara Hardware','hardware']];
+  const shops=VB?[['Malibu Diner','restaurant'],['Versailles Cafe','restaurant'],['El Puente Bakery','bakery'],['Coral Pharmacy','pharmacy'],['La Bodeguita','convenience'],['Tropical Threads','clothes'],['St. Mary Chapel','place_of_worship'],['Bayview High','school'],['Cafecito Corner','cafe'],['Mercy Hospital','hospital'],['Gold Coast Savings','bank'],['Flamingo Grill','restaurant'],['Sunshine Mart','convenience'],['Muscle Beach Gym','fitness_centre'],['Shave Ice Shack','ice_cream'],['Palm Grill','restaurant'],['Sugar Rush Candy','confectionery'],['Biscayne Hardware','hardware']]:[['Sri Sai Darshini','restaurant'],['Udupi Grand','restaurant'],['Ganesh Bakery','bakery'],['Lakshmi Medicals','pharmacy'],['Namma Kirana Store','convenience'],['Kaveri Silks','clothes'],['Sri Rama Temple','place_of_worship'],['Vidya Vardhaka School','school'],['Brahmin\'s Coffee Bar','cafe'],['Mallige Hospital','hospital'],['Canara Cooperative Bank','bank'],['Shanthi Sagar','restaurant'],['Raghavendra Stores','convenience'],['Hanuman Gym','fitness_centre'],['Nandini Milk Parlour','dairy'],['Annapoorna Tiffins','restaurant'],['Sri Krishna Sweets','confectionery'],['Basaveshwara Hardware','hardware']];
   let si=0;
   for(let i=0;i<N-1;i++)for(let j=0;j<N-1;j++){
     const[x0,y0]=P(i,j),[x1,y1]=P(i+1,j+1);
