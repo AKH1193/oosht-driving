@@ -63,8 +63,10 @@ const VB_SAFES=[
 ];
 
 /* ---------- words: anything Bengaluru-specific in text becomes Vice Beach ---------- */
-const VB_WORDS=[[/Kempegowda Airport/g,'Vice Airport'],[/Namma Metro/g,'Metrorail'],[/Hoysalas?/g,'Vice PD'],[/HOYSALA/g,'VICE PD'],[/BMTC/g,'Vice Transit'],
-  [/Greater Bengaluru|Bengaluru|Bangalore/g,'Vice Beach'],[/Silk Board/g,'Brickell'],[/Majestic/g,'Downtown'],[/Namma /g,''],[/₹\s?/g,'$'],[/\brupees\b/g,'bucks'],[/\bRupees\b/g,'Bucks'],
+function cityName(){return (typeof currentLoc!=='undefined'&&currentLoc&&currentLoc.city)||'Vice Beach';}
+function cityPD(){const c=cityName();return c==='Vice Beach'?'Vice PD':c==='Solara Bay'?'Solara PD':'Police';}
+const VB_WORDS=[[/Kempegowda Airport/g,'the airport'],[/Namma Metro/g,'Metrorail'],[/Hoysalas?/g,()=>cityPD()],[/HOYSALA/g,()=>cityPD().toUpperCase()],[/BMTC/g,'City Transit'],
+  [/Greater Bengaluru|Bengaluru|Bangalore/g,()=>cityName()],[/Silk Board/g,'Brickell'],[/Majestic/g,'Downtown'],[/Namma /g,''],[/₹\s?/g,'$'],[/\brupees\b/g,'bucks'],[/\bRupees\b/g,'Bucks'],
   [/filter coffee|filter kaapi/gi,'cafecito'],[/Cricket bat/g,'Baseball bat'],[/cricket bat/g,'baseball bat']];
 const VB_RE=/Kempegowda|Namma|Hoysala|HOYSALA|BMTC|Bengaluru|Bangalore|Silk Board|Majestic|₹|rupees|Rupees|filter coffee|filter kaapi|Cricket bat|cricket bat/i;
 function vbText(s){if(!s||!VB_RE.test(s))return s;for(const[a,b]of VB_WORDS)s=s.replace(a,b);return s;}
@@ -143,13 +145,13 @@ if(VICE.on){
       c.strokeStyle=a[3];c.lineWidth=5;c.strokeRect(x+5,y+5,cw-10,ch-10);c.fillStyle=a[3];c.textAlign='center';c.textBaseline='middle';let fs=40;c.font=`800 ${fs}px "Barlow Semi Condensed", Arial, sans-serif`;
       while(c.measureText(a[1]).width>cw-24&&fs>18){fs-=2;c.font=`800 ${fs}px "Barlow Semi Condensed", Arial, sans-serif`;}c.fillText(a[1],x+cw/2,y+ch*.42);
       c.font='italic 600 21px "Barlow Semi Condensed", Arial, sans-serif';c.fillText(a[2],x+cw/2,y+ch*.72);});},1024,256);};
-  hoysalaTex=function(){return textTex('hoysala',(c,w,h)=>{c.fillStyle='#F4F4F2';c.fillRect(0,0,w,h);c.fillStyle='#0D47A1';c.fillRect(0,h*.58,w,h*.42);
-    c.fillStyle='#0D47A1';c.font='bold 58px "Barlow Semi Condensed", Arial, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('VICE BEACH',w/2,h*.3);
+  hoysalaTex=function(){const cn=cityName()==='Solara Bay'?'SOLARA BAY':cityName()==='Vice Beach'?'VICE BEACH':'METRO';return textTex('hoysala:'+cn,(c,w,h)=>{c.fillStyle='#F4F4F2';c.fillRect(0,0,w,h);c.fillStyle='#0D47A1';c.fillRect(0,h*.58,w,h*.42);
+    c.fillStyle='#0D47A1';c.font='bold 58px "Barlow Semi Condensed", Arial, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(cn,w/2,h*.3);
     c.fillStyle='#FFFFFF';c.font='bold 34px Arial, sans-serif';c.fillText('POLICE',w/2,h*.79);});};
-  bmtcTex=function(liv){return textTex('vbus:'+liv,(c,w,h)=>{const P2={ordinary:['#2EC4B6','#FFFFFF'],vajra:['#FF4FA3','#FFFFFF'],green:['#FFB300','#1A1A2E'],ev:['#7C4DFF','#FFFFFF']}[liv]||['#2EC4B6','#FFFFFF'];
-    c.fillStyle=P2[0];c.fillRect(0,0,w,h/2);c.fillStyle=P2[1];c.font='800 40px Arial, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('VICE TRANSIT',w*.34,h/4);
+  bmtcTex=function(liv){const cn=cityName(),bn=cn==='Solara Bay'?'SOLARA METRO':cn==='Vice Beach'?'VICE TRANSIT':'CITY TRANSIT',dst=cn==='Solara Bay'?'EL CENTRO':cn==='Vice Beach'?'OCEAN DR':'DOWNTOWN';return textTex('vbus:'+liv+cn,(c,w,h)=>{const P2={ordinary:['#2EC4B6','#FFFFFF'],vajra:['#FF4FA3','#FFFFFF'],green:['#FFB300','#1A1A2E'],ev:['#7C4DFF','#FFFFFF']}[liv]||['#2EC4B6','#FFFFFF'];
+    c.fillStyle=P2[0];c.fillRect(0,0,w,h/2);c.fillStyle=P2[1];c.font='800 40px Arial, sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(bn,w*.34,h/4);
     c.font='600 24px Arial, sans-serif';c.fillText(liv==='vajra'?'BEACH EXPRESS':liv==='ev'?'ELECTRIC':'CITY LINE',w*.78,h/4);
-    c.fillStyle='#111';c.fillRect(0,h/2,w,h/2);c.fillStyle='#FFB300';c.font='700 44px "Courier New", monospace';c.fillText(['C','S','M','L'][(liv||'').length%4]+'  OCEAN DR',w/2,h*.75);},512,128);};
+    c.fillStyle='#111';c.fillRect(0,h/2,w,h/2);c.fillStyle='#FFB300';c.font='700 44px "Courier New", monospace';c.fillText(['C','S','M','L'][(liv||'').length%4]+'  '+dst,w/2,h*.75);},512,128);};
   for(const k in NOTEC)NOTEC[k]=[.48,.62,.44];
 
   /* the radio goes 80s */
@@ -166,7 +168,7 @@ if(VICE.on){
   {const _sl=speakLine;speakLine=function(text,kn,pitch,rate){text=vbText(text);
     try{if(window.OoshtNative&&OoshtNative.speak){OoshtNative.speak(text,pitch,rate);return;}}catch(e){}
     try{if(window.speechSynthesis){const u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.pitch=clamp(pitch,.5,2);u.rate=rate;u.volume=.85;speechSynthesis.speak(u);}}catch(e){}};}
-  BARKSET.police='Vice PD';Object.assign(BARKWHO,{vendor:'Hot dog guy'});
+  Object.defineProperty(BARKSET,'police',{get:()=>cityPD(),configurable:true});Object.assign(BARKWHO,{vendor:'Hot dog guy'});
 
   /* text on screen: dollars, Vice PD, Vice Beach */
   {const fix=n=>{if(n.nodeType===3){const v=vbText(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v;}else if(n.nodeType===1&&n.childNodes.length&&!/^(SCRIPT|STYLE|CANVAS)$/.test(n.tagName)){for(const c of n.childNodes)fix(c);}};
