@@ -31,7 +31,7 @@ function gaugeTex(){return textTex('gauges',(c,w,h)=>{
 function buildCabin(type,colHex,o){
   const d=CARDIM[type==='police'?'suv':type];if(!d)return null;
   const L=d.L,W=d.W,H=d.H,b=d.belt,dx=d.dx,fz=d.cf+.12,col=hexRGB(colHex),dk=col.map(v=>v*.55);
-  const ey=H-.33,ez=fz+1.08,zf=ez-.64,yt=Math.max(ey-.13,b+.03),z0=d.cf-.02,yw=yt-.04,dw=W-.16;
+  const ey=H-.33,ez=fz+1.08,zf=ez-.64,yt=Math.max(ey-.24,b-.04),z0=d.cf-.02,yw=yt-.04,dw=W-.16;
   /* ---- exterior seen through the glass: bonnet, wings, front bumper, wing mirrors, wipers ---- */
   const ex=new MB();const Lf=d.cf+.05+L/2,zc=(d.cf+.05-L/2)/2;
   ex.tbox(0,.26,zc,W,Lf,W-.06,Lf-.06,b-.26,col);
@@ -49,9 +49,9 @@ function buildCabin(type,colHex,o){
   ck.box(0,yt-.012,zf+.012,dw,.024,.024,CABC.top);
   ck.box(0,yt-.06,zf+.004,dw-.04,.012,.006,CABC.trim,.15);
   /* instrument binnacle over the gauges */
-  ck.box(dx,yt+.01,zf-.03,.4,.2,.08,CABC.black);
-  ck.box(dx,yt+.115,zf+.015,.42,.026,.17,CABC.top);
-  for(const s of[-1,1])ck.box(dx+s*.2,yt+.01,zf+.03,.022,.21,.1,CABC.top);
+  ck.box(dx,yt-.01,zf-.03,.38,.15,.08,CABC.black);
+  ck.box(dx,yt+.075,zf+.015,.4,.02,.15,CABC.top);
+  for(const s of[-1,1])ck.box(dx+s*.19,yt-.005,zf+.03,.02,.16,.1,CABC.top);
   /* side air vents and the centre stack with the radio */
   for(const s of[-1,1]){const vx=s*(dw/2-.12);ck.box(vx,yt-.1,zf+.008,.13,.06,.012,CABC.trim,.1);ck.box(vx,yt-.1,zf+.015,.11,.045,.004,CABC.black);
     for(let i=0;i<4;i++)ck.box(vx,yt-.117+i*.011,zf+.019,.105,.003,.003,[.3,.3,.32]);}
@@ -86,10 +86,10 @@ function buildCabin(type,colHex,o){
   sw.box(0,-.11,0,.05,.13,.022,[.09,.09,.1]);
   sw.cyl(0,0,-.13,.03,.22,'z',10,CABC.black);
   const steer=sw.mesh();
-  const cab={ext:ex.mesh(),eye:[dx,ey,ez],wheel:[dx,ey-.2,ez-.46],R,
-    gauge:(()=>{const g=new MB();const x0=dx-.16,x1=dx+.16,y0=yt-.075,y1=yt+.065,z=zf+.012;g.quad([x0,y0,z],[x1,y0,z],[x1,y1,z],[x0,y1,z],[1,1,1],[0,0,1],[0,1,1,1,1,0,0,0]);return g.mesh();})(),
-    dial:[[dx-.08,yt-.005,zf+.016],[dx+.08,yt-.005,zf+.016]],
-    elbows:[[dx-.36,ey-.56,ez-.02],[dx+.36,ey-.56,ez-.02]]};
+  const cab={ext:ex.mesh(),eye:[dx,ey,ez],wheel:[dx,ey-.31,ez-.42],R,
+    gauge:(()=>{const g=new MB();const x0=dx-.15,x1=dx+.15,y0=yt-.075,y1=yt+.056,z=zf+.012;g.quad([x0,y0,z],[x1,y0,z],[x1,y1,z],[x0,y1,z],[1,1,1],[0,0,1],[0,1,1,1,1,0,0,0]);return g.mesh();})(),
+    dial:[[dx-.075,yt-.0095,zf+.016],[dx+.075,yt-.0095,zf+.016]],
+    elbows:[[dx-.36,ey-.62,ez-.02],[dx+.36,ey-.62,ez-.02]]};
   steer.__ckw=cab;
   return {cockpit:ck.mesh(),steer,steerPos:cab.wheel,eye:cab.eye,cab};
 }

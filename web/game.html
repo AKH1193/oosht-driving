@@ -8580,7 +8580,7 @@ function gaugeTex(){return textTex('gauges',(c,w,h)=>{
 function buildCabin(type,colHex,o){
   const d=CARDIM[type==='police'?'suv':type];if(!d)return null;
   const L=d.L,W=d.W,H=d.H,b=d.belt,dx=d.dx,fz=d.cf+.12,col=hexRGB(colHex),dk=col.map(v=>v*.55);
-  const ey=H-.33,ez=fz+1.08,zf=ez-.64,yt=Math.max(ey-.13,b+.03),z0=d.cf-.02,yw=yt-.04,dw=W-.16;
+  const ey=H-.33,ez=fz+1.08,zf=ez-.64,yt=Math.max(ey-.24,b-.04),z0=d.cf-.02,yw=yt-.04,dw=W-.16;
   /* ---- exterior seen through the glass: bonnet, wings, front bumper, wing mirrors, wipers ---- */
   const ex=new MB();const Lf=d.cf+.05+L/2,zc=(d.cf+.05-L/2)/2;
   ex.tbox(0,.26,zc,W,Lf,W-.06,Lf-.06,b-.26,col);
@@ -8598,9 +8598,9 @@ function buildCabin(type,colHex,o){
   ck.box(0,yt-.012,zf+.012,dw,.024,.024,CABC.top);
   ck.box(0,yt-.06,zf+.004,dw-.04,.012,.006,CABC.trim,.15);
   /* instrument binnacle over the gauges */
-  ck.box(dx,yt+.01,zf-.03,.4,.2,.08,CABC.black);
-  ck.box(dx,yt+.115,zf+.015,.42,.026,.17,CABC.top);
-  for(const s of[-1,1])ck.box(dx+s*.2,yt+.01,zf+.03,.022,.21,.1,CABC.top);
+  ck.box(dx,yt-.01,zf-.03,.38,.15,.08,CABC.black);
+  ck.box(dx,yt+.075,zf+.015,.4,.02,.15,CABC.top);
+  for(const s of[-1,1])ck.box(dx+s*.19,yt-.005,zf+.03,.02,.16,.1,CABC.top);
   /* side air vents and the centre stack with the radio */
   for(const s of[-1,1]){const vx=s*(dw/2-.12);ck.box(vx,yt-.1,zf+.008,.13,.06,.012,CABC.trim,.1);ck.box(vx,yt-.1,zf+.015,.11,.045,.004,CABC.black);
     for(let i=0;i<4;i++)ck.box(vx,yt-.117+i*.011,zf+.019,.105,.003,.003,[.3,.3,.32]);}
@@ -8635,10 +8635,10 @@ function buildCabin(type,colHex,o){
   sw.box(0,-.11,0,.05,.13,.022,[.09,.09,.1]);
   sw.cyl(0,0,-.13,.03,.22,'z',10,CABC.black);
   const steer=sw.mesh();
-  const cab={ext:ex.mesh(),eye:[dx,ey,ez],wheel:[dx,ey-.2,ez-.46],R,
-    gauge:(()=>{const g=new MB();const x0=dx-.16,x1=dx+.16,y0=yt-.075,y1=yt+.065,z=zf+.012;g.quad([x0,y0,z],[x1,y0,z],[x1,y1,z],[x0,y1,z],[1,1,1],[0,0,1],[0,1,1,1,1,0,0,0]);return g.mesh();})(),
-    dial:[[dx-.08,yt-.005,zf+.016],[dx+.08,yt-.005,zf+.016]],
-    elbows:[[dx-.36,ey-.56,ez-.02],[dx+.36,ey-.56,ez-.02]]};
+  const cab={ext:ex.mesh(),eye:[dx,ey,ez],wheel:[dx,ey-.31,ez-.42],R,
+    gauge:(()=>{const g=new MB();const x0=dx-.15,x1=dx+.15,y0=yt-.075,y1=yt+.056,z=zf+.012;g.quad([x0,y0,z],[x1,y0,z],[x1,y1,z],[x0,y1,z],[1,1,1],[0,0,1],[0,1,1,1,1,0,0,0]);return g.mesh();})(),
+    dial:[[dx-.075,yt-.0095,zf+.016],[dx+.075,yt-.0095,zf+.016]],
+    elbows:[[dx-.36,ey-.62,ez-.02],[dx+.36,ey-.62,ez-.02]]};
   steer.__ckw=cab;
   return {cockpit:ck.mesh(),steer,steerPos:cab.wheel,eye:cab.eye,cab};
 }
@@ -9810,6 +9810,41 @@ menuMusic=function(){if(!Snd.ctx)return;MUS.menu=true;musPlay(DOOM_MENU,.3);};
 /* a Doomsday sting when a Rift tears open */
 {const _es=typeof enterStatic==='function'?enterStatic:null;if(_es)enterStatic=function(r){doomSting();return _es(r);};}
 Object.assign(window.__oosht||{},{doomStep:(a,b,c2)=>doomStep(a,b,c2),dBusReset:()=>{DOOM.bus=null;},STEP88,DOOM,DOOM_INTRO,DOOM_MENU,doomSting:()=>doomSting(),introFilmDoom:(a,b,c2,d,e)=>introFilm(a,b,c2,d,e)});
+
+/* ================= WISE CITY: street stalls are solid. Tony walks around vendor carts, food carts and abandoned stalls;
+   a car nudging one stops, a car hitting one fast knocks it over ================= */
+const STALL={px:null,py:null};
+function stallsNear(x,y,R){const out=[];
+  for(const p of peds){if(p.cart!=null&&p.state==='static'&&p.cx!=null&&Math.abs(p.cx-x)<R&&Math.abs(p.cy-y)<R)out.push({x:p.cx,y:p.cy,h:p.h,ped:p});}
+  for(const c of LIFE.carts){if(Math.abs(c.x-x)<R&&Math.abs(c.y-y)<R)out.push({x:c.x,y:c.y,h:c.h,lc:c});}
+  for(const v of W.venues||[]){if(v.cart&&v.cx!=null&&Math.abs(v.cx-x)<R&&Math.abs(v.cy-y)<R)out.push({x:v.cx,y:v.cy,h:v.h-Math.PI/2,ven:v});}
+  return out;}
+/* cart frame: local z runs along the cart (1.7 m bed plus handle), local x across it (wheels) */
+function stallLocal(s,x,y){const dx=x-s.x,dy=y-s.y;const zx=-Math.sin(s.h),zy=Math.cos(s.h),xx=Math.cos(s.h),xy=Math.sin(s.h);return {lx:dx*xx+dy*xy,lz:dx*zx+dy*zy,xx,xy,zx,zy};}
+const STALL_HX=.62,STALL_HZ=1.05;
+function knockStall(s){
+  if(s.ped){const p=s.ped;setFlee(p,P.x,P.y);const i=LIFE.carts.findIndex(c=>Math.abs(c.x-s.x)<.01&&Math.abs(c.y-s.y)<.01);if(i>=0)LIFE.carts.splice(i,1);try{say('argue','man',true);}catch(e){}}
+  else if(s.lc){const i=LIFE.carts.indexOf(s.lc);if(i>=0)LIFE.carts.splice(i,1);}
+  else if(s.ven){s.ven.cart=false;}
+  for(let k=0;k<6;k++)spark(s.x+(Math.random()-.5)*1.5,.6+Math.random()*.6,s.y+(Math.random()-.5)*1.5,[1,.7,.3]);
+  try{Snd.thud(.5);Snd.tone([300],.08,'triangle',.08);}catch(e){}CAM.shake=Math.max(CAM.shake,2.5);Hap.crash&&Hap.crash();
+  try{crime('damage',1);}catch(e){}}
+function stallTick(){
+  if(state!=='play'||FLY.on||INT.on){STALL.px=null;return;}
+  const near=stallsNear(P.x,P.y,6);
+  if(near.length){
+    if(FOOT.on&&!FOOT.ride&&!((P.elev||0)>.5)){
+      for(const s of near){const L=stallLocal(s,P.x,P.y);const ox=STALL_HX+.3-Math.abs(L.lx),oz=STALL_HZ+.3-Math.abs(L.lz);if(ox<=0||oz<=0)continue;
+        if(ox<oz){const k=Math.sign(L.lx)||1;P.x+=L.xx*ox*k;P.y+=L.xy*ox*k;}else{const k=Math.sign(L.lz)||1;P.x+=L.zx*oz*k;P.y+=L.zy*oz*k;}
+        M4.model(P.M,P.x,LIFE.z+(P.elev||0),P.y,-P.h,0,0);}}
+    else if(!FOOT.on){const fx=Math.sin(P.h),fy=-Math.cos(P.h);const hl=(P.len||4)/2,hw=(P.wid||1.7)/2;
+      for(const s of near){const dx=s.x-P.x,dy=s.y-P.y;const u=dx*fx+dy*fy,v=-dx*fy+dy*fx;if(Math.abs(u)>hl+.7||Math.abs(v)>hw+.7)continue;
+        if(Math.abs(P.s)>7){knockStall(s);P.s*=.6;}
+        else if(STALL.px!=null){P.x=STALL.px;P.y=STALL.py;P.s=Math.sign(P.s)*-.5;try{Snd.thud(.25);}catch(e){}M4.model(P.M,P.x,P.jz||0,P.y,-P.h,0,0);}
+        break;}}}
+  STALL.px=P.x;STALL.py=P.y;}
+{const _lu=lifeUpdate;lifeUpdate=function(dt){_lu(dt);try{stallTick();}catch(e){}};}
+Object.assign(window.__oosht||{},{stallsNear:(x,y,r)=>stallsNear(x,y,r),stallTick:()=>stallTick()});
 
 })();
 </script>
