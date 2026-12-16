@@ -25,4 +25,11 @@ open(out, 'w', encoding='utf-8').write(page)
 if '--test' in sys.argv:
     os.makedirs(os.path.join(root, 'test'), exist_ok=True)
     open(os.path.join(root, 'test', 'index.html'), 'w', encoding='utf-8').write(page)
+import shutil
+assets = os.path.join(src, 'assets')
+if os.path.isdir(assets):
+    dests = [os.path.dirname(out), os.path.join(root, 'web')] + ([os.path.join(root, 'test')] if '--test' in sys.argv else [])
+    for f in os.listdir(assets):
+        for d in dests:
+            shutil.copyfile(os.path.join(assets, f), os.path.join(d, f))
 print('built', len(parts), 'parts,', len(body), 'bytes')
