@@ -446,7 +446,7 @@ button.padfocus{outline:3px solid var(--auto-yellow);outline-offset:2px}
         <button class="btn primary" id="gpsBtn">Use my GPS location</button>
         <div class="note" id="gpsNote">The streets, buildings and shops around you load from OpenStreetMap.</div>
       </div>
-      <p>Or pick a Bengaluru area:</p>
+      <p>Or pick a place anywhere in the world:</p>
       <div class="areas" id="areas"></div>
     </div>
   </div>
@@ -1737,7 +1737,7 @@ const VEH={
   kesari:{name:'Kesari 390',sub:'Street naked',cat:'two',top:168,accel:6.6,brake:10.5,handling:1.25,susp:1.1,cost:6,engine:{base:55,range:170,wave:'sawtooth',putt:0,gears:6},horn:'sport'},
   garuda:{name:'Garuda 155R',sub:'Faired sports',cat:'two',top:142,accel:5.4,brake:10,handling:1.25,susp:1.2,cost:5,engine:{base:80,range:220,wave:'sawtooth',putt:0,gears:6},horn:'sport'},
   agni:{name:'Agni 1000RR',sub:'Superbike',cat:'two',top:250,accel:9.5,brake:12,handling:1.15,susp:1.1,cost:12,engine:{base:70,range:300,wave:'sawtooth',putt:0,gears:6,vol:1.1},horn:'sport'},
-  auto:{name:'Namma Auto',sub:'Auto-rickshaw',cat:'three',top:78,accel:2.9,brake:7,handling:1.05,susp:1.15,cost:3,engine:{base:34,range:60,wave:'square',putt:17,gears:4},horn:'pom'},
+  auto:{name:'Tuk-Tuk',sub:'Three-wheeler',cat:'three',top:78,accel:2.9,brake:7,handling:1.05,susp:1.15,cost:3,engine:{base:34,range:60,wave:'square',putt:17,gears:4},horn:'pom'},
   veloce:{name:'Veloce V12',sub:'Supercar',cat:'posh',top:330,accel:10.5,brake:14,handling:1.08,susp:.45,cost:25,engine:{base:60,range:260,wave:'sawtooth',putt:0,gears:7,vol:1.1},horn:'sport',col:'#F2B705'},
   zephyr:{name:'Zephyr GT',sub:'Grand tourer',cat:'posh',top:300,accel:8.6,brake:13,handling:1.02,susp:.55,cost:20,engine:{base:50,range:220,wave:'sawtooth',putt:0,gears:7},horn:'sport',col:'#B3121F'},
   regent:{name:'Regent Imperial',sub:'Luxury saloon',cat:'posh',top:250,accel:6.8,brake:12,handling:.92,susp:.5,cost:22,engine:{base:38,range:120,wave:'sawtooth',putt:0,gears:8,vol:.7},horn:'suv',col:'#15171C'},
@@ -3444,7 +3444,7 @@ async function startDrive(loc){
   $('#loadActions').hidden=true;$('#loadWheel').hidden=false;const lt=$('#loadText');
   resetActors();clearChunks();
   if(loc.demo){lt.textContent='Building the demo city';await sleep(60);
-    setOrigin(12.9716,77.5946);W.source='demo';W.realSignals=null;buildWorld(buildDemo());buildAreaMesh();W.label='Demo city';$('#attrib').textContent='Demo city · not a real map';
+    setOrigin(25.7781,-80.1312);W.source='demo';W.realSignals=null;buildWorld(buildDemo());buildAreaMesh();W.label='Demo city';$('#attrib').textContent='Demo city · not a real map';
     return startPlay(false);}
   setOrigin(loc.lat,loc.lon);TILES.loaded.clear();TILES.failed.clear();W.realSignals=null;
   lt.textContent=`Loading the streets around ${loc.label}`;
@@ -3549,7 +3549,7 @@ function renderTitle(){
 }
 /* one continuous Bengaluru map: start where you last were (or in the city centre) and the streets keep loading as you go */
 const CITY_START={lat:12.9757,lon:77.6066,label:'Bengaluru'};
-$('#playBtn').addEventListener('click',()=>{Snd.init();Snd.resume();const L=profile.lastLoc;currentLoc=L&&L.lat?{lat:L.lat,lon:L.lon,label:'Bengaluru'}:CITY_START;go('showroom');});
+$('#playBtn').addEventListener('click',()=>{Snd.init();Snd.resume();const L=profile.lastLoc;currentLoc=L&&L.lat?{lat:L.lat,lon:L.lon,label:L.city||'Vice Beach',city:L.city||'Vice Beach',tz:L.tz}:CITY_START;go('showroom');});
 
 const AREAS=[
   {label:'MG Road',sub:'Central',lat:12.9755,lon:77.6068},{label:'Koramangala',sub:'80 Feet Road',lat:12.9352,lon:77.6245},
@@ -6044,7 +6044,7 @@ const MISSIONS=[
     if(d.to==='court'){profile.pending=[];profile.seized=false;misPass(100000,'Challans cleared. Shetty will not forget this.');profile.flags.shettyHostile=true;}
     else misPass(250000,'Shetty will remember the favour.');profile.flags.shetty=true;}}
  }},
-{id:'depot',name:'Namma Metro Ghost Ride',giver:'Leela, journalist',kind:'Stealth',pay:60000,
+{id:'depot',name:'Metrorail Ghost Ride',giver:'Leela, journalist',kind:'Stealth',pay:60000,
  brief:'Photograph three spots in the metro depot yard without being seen. Steal a metro worker\'s uniform to walk right past the guards.',
  start(d){let c=null;const st=(METRO.stations||[]).slice().sort((a,b)=>Math.hypot(a.x-P.x,a.y-P.y)-Math.hypot(b.x-P.x,b.y-P.y))[0];
    if(st&&Math.hypot(st.x-P.x,st.y-P.y)<900){const e=st.e[0];c={x:e[0],y:e[1]};}else c=spotAt(250,550,1);d.c=c;
@@ -6695,12 +6695,12 @@ buildSettings=function(){
 Object.assign(window.__oosht||{},{introFilm,toggleSound});
 
 /* ---------- the single map remembers where you were ---------- */
-setInterval(()=>{if(state==='play'&&W.source==='tiles'&&!INT.on&&!FLY.on){const ll=w2ll(P.x,P.y);if(ll&&isFinite(ll[0])){profile.lastLoc={lat:+ll[0].toFixed(5),lon:+ll[1].toFixed(5)};saveProfile();}}},15000);
+setInterval(()=>{if(state==='play'&&W.source==='tiles'&&!INT.on&&!FLY.on){const ll=w2ll(P.x,P.y);if(ll&&isFinite(ll[0])){profile.lastLoc={lat:+ll[0].toFixed(5),lon:+ll[1].toFixed(5),city:currentLoc&&currentLoc.city,tz:currentLoc&&currentLoc.tz};saveProfile();}}},15000);
 /* the airport is far out in Devanahalli: a cab takes you there for the flight mission */
 {const m=MISSIONS.find(q=>q.id==='flight');m.need='Kempegowda Airport is far out of town. Tap again to take a cab there for ₹1,500.';
  const _ok=m.ok;m.ok=function(){return _ok();};
  const _start=misStart;misStart=function(q){if(q.id==='flight'&&!q.ok()){if(profile.wallet<1500){toast('The cab to the airport costs ₹1,500','bad');return;}
-   profile.wallet-=1500;saveProfile();MIS.pendingFlight=true;state='play';show('play');startDrive({lat:13.1986,lon:77.7066,label:'Bengaluru'});return;}_start(q);};}
+   profile.wallet-=1500;saveProfile();MIS.pendingFlight=true;state='play';show('play');startDrive({lat:25.7959,lon:-80.2870,label:'Vice Airport',city:'Vice Beach',tz:'America/New_York'});return;}_start(q);};}
 {const _sp=startPlay;startPlay=function(a){_sp(a);if(MIS.pendingFlight){MIS.pendingFlight=false;setTimeout(()=>{const m=MISSIONS.find(q=>q.id==='flight');if(m.ok())misStart(m);else toast('No planes found at the airport right now','bad');},1500);}};}
 
 /* ================= WISE CITY: landmarks, safehouses, stunt ramps and district colours on the real Bengaluru map ================= */
@@ -6733,7 +6733,7 @@ function distBanner(d){
     b.style.cssText='position:fixed;left:calc(18px + env(safe-area-inset-left,0px));top:40%;max-width:46vw;text-align:left;pointer-events:none;z-index:40;opacity:0;transition:opacity .8s;font-family:Roboto,Arial,sans-serif;text-shadow:0 2px 10px rgba(0,0,0,.75)';
     b.innerHTML='<div class="dn" style="font-family:WCScript,cursive;font-size:clamp(28px,6vh,46px);line-height:1.1;transform:rotate(-4deg);transform-origin:left center;white-space:nowrap;-webkit-text-stroke:1px rgba(10,4,20,.8);paint-order:stroke fill"></div><div class="dt" style="font-family:WCDisplay,Impact,sans-serif;font-size:clamp(11px,2.8vh,15px);letter-spacing:.2em;text-transform:uppercase;color:#fff;margin-top:4px;text-shadow:0 2px 0 #000,0 0 10px rgba(0,0,0,.6)"></div>';
     document.body.appendChild(b);DIST.ban=b;}
-  const b=DIST.ban;b.querySelector('.dn').textContent=d?d.name:'Greater Bengaluru';{const col=d?d.col:'#E8EEF5',dn=b.querySelector('.dn');dn.style.color=col;dn.style.textShadow=`0 0 6px ${col},0 0 18px ${col},0 0 36px ${col}`;}
+  const b=DIST.ban;b.querySelector('.dn').textContent=d?d.name:((typeof currentLoc!=='undefined'&&currentLoc&&currentLoc.city)||'Vice Beach');{const col=d?d.col:'#E8EEF5',dn=b.querySelector('.dn');dn.style.color=col;dn.style.textShadow=`0 0 6px ${col},0 0 18px ${col},0 0 36px ${col}`;}
   b.querySelector('.dt').textContent=d?d.tag:'Open roads';b.style.opacity='1';clearTimeout(DIST.bt);DIST.bt=setTimeout(()=>{b.style.opacity='0';},3200);
 }
 
@@ -6795,7 +6795,7 @@ function safeUse(s){
   const copNear=COP.list.some(c=>Math.hypot(c.x-P.x,c.y-P.y)<30);
   misModal(s.name,copNear?'The police are right behind you. Lose them first.':'Welcome home, Tony.\nRest to heal fully and lie low. The game is saved here.',
     copNear?[{label:'OK',fn:()=>{}}]:[{label:'Rest & save',fn:()=>{LIFE.hp=100;FOOT.stam=maxStam();if(COP.list.length||COP.level)escaped();LIFE.drunk=0;LIFE.high=0;
-      profile.lastLoc={lat:w2ll(s.x,s.y)[0],lon:w2ll(s.x,s.y)[1],label:s.name};saveProfile();toast('Tony rested · health full · game saved','good');Snd.chime();}},{label:'Leave',fn:()=>{}}]);
+      profile.lastLoc={lat:w2ll(s.x,s.y)[0],lon:w2ll(s.x,s.y)[1],label:s.name,city:currentLoc&&currentLoc.city,tz:currentLoc&&currentLoc.tz};saveProfile();toast('Tony rested · health full · game saved','good');Snd.chime();}},{label:'Leave',fn:()=>{}}]);
 }
 
 /* ---------- stunt ramps on long main roads ---------- */
@@ -6877,7 +6877,7 @@ const TUT={i:-1,t:0,ok:0,el:null,steps:[
 function tutHint(txt){if(!TUT.el){const e=document.createElement('div');e.id='tutHint';e.style.cssText="position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:30;pointer-events:none;padding:6px 16px;border-radius:10px;background:rgba(8,6,16,.62);border:1px solid rgba(255,199,44,.6);font-family:WCDisplay,Impact,sans-serif;font-size:clamp(16px,3.2vw,22px);letter-spacing:.05em;text-transform:uppercase;color:#FFC72C;text-shadow:0 2px 0 #000;white-space:nowrap;transition:opacity .3s";document.body.appendChild(e);TUT.el=e;}
   TUT.el.textContent=txt||'';TUT.el.style.opacity=txt?'1':'0';}
 function tutTick(dt){if(typeof CUT!=='undefined'&&CUT.on){if(TUT.el)TUT.el.style.opacity='0';return;}if(profile.tut||state!=='play'||FOOT.on||FLY.on){if(TUT.el)TUT.el.style.opacity='0';return;}
-  if(TUT.i<0){TUT.i=0;TUT.t=0;TUT.ok=0;const s=SAFES[0];if(s.rx!=null&&typeof setPin==='function'){try{setPin(s.rx,s.ry);WP.name='Your safehouse, '+(typeof VICE!=='undefined'&&VICE.on?'Ocean Drive':'Jayanagar');}catch(e){}}}
+  if(TUT.i<0){TUT.i=0;TUT.t=0;TUT.ok=0;const s=SAFES[0];if(s.rx!=null&&Math.hypot(s.rx-P.x,s.ry-P.y)<20000&&typeof setPin==='function'){try{setPin(s.rx,s.ry);WP.name='Your safehouse, '+(typeof VICE!=='undefined'&&VICE.on?'Ocean Drive':'Jayanagar');}catch(e){}}}
   const st=TUT.steps[TUT.i];if(!st){profile.tut=1;saveProfile();tutHint('');return;}
   tutHint(st.txt);TUT.t+=dt;if(st.done())TUT.ok+=dt;
   if(TUT.ok>.4||TUT.t>(st.max||14)){if(TUT.ok>.4){Snd.tone&&Snd.tone([880],.08,'triangle',.08);}TUT.i++;TUT.t=0;TUT.ok=0;}}
@@ -7338,7 +7338,7 @@ function tokScan(){
   for(const[k,t]of SB.tok)if(Math.hypot(t.x-P.x,t.y-P.y)>1600)SB.tok.delete(k);}
 function tokTick(){for(const[k,t]of SB.tok){if(profile.tok.includes(k))continue;const d=Math.hypot(t.x-P.x,t.y-P.y);if(d>2)continue;
   if(t.elev&&!(FOOT.on&&(P.elev||0)>10))continue;if(!t.elev&&(P.elev||0)>2)continue;
-  profile.tok.push(k);const pay=t.elev?750:250;profile.wallet+=pay;saveProfile();sbPop('NAMMA TOKEN',`${profile.tok.length} found · +₹${pay}`,'#FFD84D');Snd.chime();Hap.success&&Hap.success();}}
+  profile.tok.push(k);const pay=t.elev?750:250;profile.wallet+=pay;saveProfile();sbPop('NEON TOKEN',`${profile.tok.length} found · +₹${pay}`,'#FFD84D');Snd.chime();Hap.success&&Hap.success();}}
 function coinMesh(){if(SB.coin)return SB.coin;const mb=new MB();mb.cyl(0,0,0,.42,.1,'z',16,[1,.8,.15],[1,.88,.3],.8,.6);mb.box(0,0,0,.18,.5,.12,[1,.95,.6],1);SB.coin=mb.mesh();return SB.coin;}
 RLAYERS.push((A,n)=>{const m=coinMesh();for(const[k,t]of SB.tok){if(profile.tok.includes(k))continue;if(Math.hypot(t.x-CAM.eye[0],t.y-CAM.eye[2])>180)continue;
   M4.model(TM,t.x,t.z+Math.sin(GT*2.5+t.x)*.12,t.y,GT*2.2,0,0);drawLit(m,TM,{emiK:1.4,emiAdd:[.5,.38,.05],noHL:true});DGr.bill(t.x,t.z,t.y,.9,[1,.75,.15],CAM.right);}});
@@ -8205,7 +8205,7 @@ function chromeLogo(c,w,h,t,dpr){const px=Math.round(Math.min(h*.3,w*.15));const
   c.lineWidth=px*.06;c.strokeStyle='#F4F4F6';c.strokeText(txt,0,0);c.fillStyle=g;c.fillText(txt,0,0);
   /* light sweep across the letters */const q=clamp((t-.35)/.9,0,1);if(q>0&&q<1){c.save();c.globalCompositeOperation='source-atop';const sx=-w*.5+q*w;const sg=c.createLinearGradient(sx-px,0,sx+px,0);sg.addColorStop(0,'rgba(255,255,255,0)');sg.addColorStop(.5,'rgba(255,255,255,.85)');sg.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=sg;c.fillText(txt,0,0);c.restore();}
   c.restore();
-  /* tagline */const a=clamp((t-.7)/.4,0,1);if(a>0){c.save();c.globalAlpha=a;c.font=`700 ${Math.round(px*.16)}px WCHud,system-ui`;c.textAlign='center';c.fillStyle='#F4F4F6';try{c.letterSpacing=Math.round(px*.05)+'px';}catch(e){}c.fillText('NAMMA BENGALURU · NO RULES',w/2,h*.46+px*.72);c.restore();}}
+  /* tagline */const a=clamp((t-.7)/.4,0,1);if(a>0){c.save();c.globalAlpha=a;c.font=`700 ${Math.round(px*.16)}px WCHud,system-ui`;c.textAlign='center';c.fillStyle='#F4F4F6';try{c.letterSpacing=Math.round(px*.05)+'px';}catch(e){}c.fillText('SUN · NEON · NO RULES',w/2,h*.46+px*.72);c.restore();}}
 {const _if=introFilm;introFilm=function(c,w,h,dpr,T){
   if(T<9){if(T<1){FLIP.hit=false;FLIP.last=-1;}return _if(c,w,h,dpr,T);}
   if(!FLIP.cued){FLIP.cued=true;FLIP.last=-1;}
@@ -8687,7 +8687,7 @@ Object.assign(window.__oosht||{},{buildCabin:(t,c)=>buildCabin(t,c,{})});
 /* ================= WISE CITY: VICE BEACH. The whole game moves to a neon 1980s coastal city built on the real streets of
    Miami and Miami Beach (OpenStreetMap). Districts with day/night spawn densities, 80s archetypes and slang, right-hand
    traffic, palms, pastel traffic, Vice Beach PD, dollars, 80s radio. Settings > World > City switches back to Bengaluru ================= */
-if(settings.city==null){settings.city='vice';saveSettings();}
+if(settings.city!=='vice'){settings.city='vice';saveSettings();}
 const VICE={on:settings.city==='vice'};
 
 /* ---------- design data (mirrors the Wise City Vice Beach Road & NPC Spec) ---------- */
@@ -8705,15 +8705,22 @@ const VB_DISTRICTS=[
   {id:'v_air',name:'Vice Airport',tag:'Fly planes',col:'#B388FF',kind:'industrial',ped:['L','L'],car:['M','L'],c:[[25.7959,-80.2870,3200]]},
 ];
 const VB_AREAS=[
-  {label:'Ocean Drive',sub:'South Beach · neon & palms',lat:25.7781,lon:-80.1312},
-  {label:'Neon Strip',sub:'Washington Avenue clubs',lat:25.7850,lon:-80.1310},
-  {label:'Mid Beach',sub:'Collins Avenue hotels',lat:25.8130,lon:-80.1225},
-  {label:'Little Havana',sub:'Calle Ocho',lat:25.7656,lon:-80.2190},
-  {label:'Downtown',sub:'Brickell · Bayfront',lat:25.7617,lon:-80.1918},
-  {label:'Wynwood',sub:'Murals & warehouses',lat:25.8010,lon:-80.1990},
-  {label:'Coconut Grove',sub:'Marinas · yacht clubs',lat:25.7280,lon:-80.2380},
-  {label:'Port & Docks',sub:'Dodge Island',lat:25.7743,lon:-80.1700},
-  {label:'Vice Airport',sub:'Fly planes',lat:25.7959,lon:-80.2870},
+  {label:'Ocean Drive',sub:'Vice Beach · Miami, USA',lat:25.7781,lon:-80.1312,city:'Vice Beach',tz:'America/New_York'},
+  {label:'Neon Strip',sub:'Vice Beach · Miami, USA',lat:25.7850,lon:-80.1310,city:'Vice Beach',tz:'America/New_York'},
+  {label:'Little Havana',sub:'Vice Beach · Miami, USA',lat:25.7656,lon:-80.2190,city:'Vice Beach',tz:'America/New_York'},
+  {label:'Downtown Bayfront',sub:'Vice Beach · Miami, USA',lat:25.7617,lon:-80.1918,city:'Vice Beach',tz:'America/New_York'},
+  {label:'Coconut Grove',sub:'Vice Beach · Miami, USA',lat:25.7280,lon:-80.2380,city:'Vice Beach',tz:'America/New_York'},
+  {label:'Vice Airport',sub:'Fly planes · Miami, USA',lat:25.7959,lon:-80.2870,city:'Vice Beach',tz:'America/New_York'},
+  {label:'Venice Beach',sub:'Los Angeles, USA',lat:33.9850,lon:-118.4695,city:'Los Angeles',tz:'America/Los_Angeles'},
+  {label:'Las Vegas Strip',sub:'Nevada, USA',lat:36.1147,lon:-115.1728,city:'Las Vegas',tz:'America/Los_Angeles'},
+  {label:'Malecón',sub:'Havana, Cuba',lat:23.1439,lon:-82.3800,city:'Havana',tz:'America/Havana'},
+  {label:'Copacabana',sub:'Rio de Janeiro, Brazil',lat:-22.9711,lon:-43.1822,city:'Rio de Janeiro',tz:'America/Sao_Paulo'},
+  {label:'Barceloneta',sub:'Barcelona, Spain',lat:41.3784,lon:2.1925,city:'Barcelona',tz:'Europe/Madrid'},
+  {label:'Promenade des Anglais',sub:'Nice, France',lat:43.6950,lon:7.2650,city:'Nice',tz:'Europe/Paris'},
+  {label:'Dubai Marina',sub:'Dubai, UAE',lat:25.0805,lon:55.1403,city:'Dubai',tz:'Asia/Dubai'},
+  {label:'Shibuya Crossing',sub:'Tokyo, Japan',lat:35.6595,lon:139.7005,city:'Tokyo',tz:'Asia/Tokyo'},
+  {label:'Surfers Paradise',sub:'Gold Coast, Australia',lat:-28.0027,lon:153.4300,city:'Gold Coast',tz:'Australia/Brisbane'},
+  {label:'Bondi Beach',sub:'Sydney, Australia',lat:-33.8915,lon:151.2767,city:'Sydney',tz:'Australia/Sydney'},
 ];
 const VB_LANDMARKS=[
   {id:'v_colony',name:'Art Deco Hotels, Ocean Drive',lat:25.7807,lon:-80.1300,col:'#FF4FA3'},
@@ -8750,11 +8757,11 @@ function vbText(s){if(!s||!VB_RE.test(s))return s;for(const[a,b]of VB_WORDS)s=s.
 
 if(VICE.on){
   /* where you start, the area picker, districts, landmarks, safehouses, posh streets */
-  Object.assign(CITY_START,{lat:25.7781,lon:-80.1312,label:'Vice Beach'});
+  Object.assign(CITY_START,{lat:25.7781,lon:-80.1312,label:'Vice Beach',city:'Vice Beach',tz:'America/New_York'});
   AREAS.length=0;AREAS.push(...VB_AREAS,{label:'Demo city',sub:'Offline, no download',demo:true});
   {const box=$('#areas');if(box){box.querySelectorAll('button.area').forEach(b=>b.remove());const tail=box.lastElementChild;
     for(const a of AREAS){const b=document.createElement('button');b.className='area';b.innerHTML='<b></b><small></small>';b.querySelector('b').textContent=a.label;b.querySelector('small').textContent=a.sub;
-      b.addEventListener('click',()=>{currentLoc=a.demo?{demo:true,label:'Demo city'}:{lat:a.lat,lon:a.lon,label:a.label};go('showroom');});box.appendChild(b);}}}
+      b.addEventListener('click',()=>{currentLoc=a.demo?{demo:true,label:'Demo city'}:{lat:a.lat,lon:a.lon,label:a.label,city:a.city,tz:a.tz};go('showroom');});box.appendChild(b);}}}
   DISTRICTS.length=0;for(const d of VB_DISTRICTS){d.rgb=hexRgb(d.col);DISTRICTS.push(d);}
   LANDMARKS.length=0;for(const l of VB_LANDMARKS){l.rgb=hexRgb(l.col);LANDMARKS.push(l);}
   SAFES.length=0;for(const s of VB_SAFES)SAFES.push({...s});
@@ -8762,19 +8769,24 @@ if(VICE.on){
   POSH.length=0;POSH.push([25.7770,-80.1510,600],[25.7600,-80.1920,900],[25.8130,-80.1225,1200],[25.7280,-80.2380,1200],[25.7807,-80.1300,500]);
   cityPlusPlace();
   /* a saved position in Bengaluru is not a place in Vice Beach */
-  const L=profile.lastLoc;if(L&&L.lat&&(L.lat>27||L.lat<24||L.lon>-79||L.lon<-82)){profile.lastLoc=null;saveProfile();}
+  const L=profile.lastLoc;if(L&&L.lat&&L.lat>6&&L.lat<37&&L.lon>68&&L.lon<98){profile.lastLoc=null;saveProfile();}
   nearKIA=function(){const o=MAP.origin;return !!o&&o.lat>25.77&&o.lat<25.82&&o.lon>-80.32&&o.lon<-80.26;};
-  clockText=function(){let t;try{t=new Intl.DateTimeFormat('en-US',{hour:'numeric',minute:'2-digit',hour12:true,timeZone:'America/New_York'}).format(new Date());}catch(e){t=new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});}
+  clockText=function(){let t;try{t=new Intl.DateTimeFormat('en-US',{hour:'numeric',minute:'2-digit',hour12:true,timeZone:(currentLoc&&currentLoc.tz)||tzGuess()}).format(new Date());}catch(e){t=new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});}
     return `${TOD.label} · ${settings.tod!=='auto'?'set in Settings':t}`;};
 
+  function tzGuess(){const o=MAP.origin;if(!o)return 'America/New_York';const h=Math.round(o.lon/15);return h===0?'UTC':`Etc/GMT${h>0?'-':'+'}${Math.abs(h)}`;}
   /* traffic: pastel 80s cars, yellow cabs, scooters; hardly any autos, no tractors */
   const TW={auto:.015,hatch:.15,sedan:.15,suv:.07,taxi:.08,sakhi:.04,pratham:.03,maharaja:.02,veloce:.06,zephyr:.07,regent:.05,monarch:.04,bus:.05,lorry:.02,tractor:0,truck:.03,tanker:.01};
   const TC={hatch:['#F7C6D9','#9FE3E0','#FFFFFF','#FFD166','#2EC4B6','#E63946','#F1FAEE'],sedan:['#FFFFFF','#B8E0F6','#F4A7B9','#1B1B1F','#C9A227'],suv:['#FFFFFF','#2A9D8F','#264653','#E9C46A'],
     veloce:['#FFFFFF','#E63946','#1B1B1F','#FF4FA3','#2EC4B6','#F2B705'],zephyr:['#FF4FA3','#1B1B1F','#FFFFFF','#118AB2'],regent:['#FFFFFF','#F4D35E','#1B1B1F','#E0B1CB'],monarch:['#FFFFFF','#1B1B1F','#5FA8D3']};
   for(const t of TT){if(TW[t.k]!=null)t.w=TW[t.k];if(TC[t.k])t.cols=TC[t.k];}
   {const _tm=trafficModel;trafficModel=function(t,col){if(t.k==='taxi'){const key='t:vtaxi';let m=MODELS.get(key);if(!m){m=buildCar('sedan','#F5C518',{taxi:true});MODELS.set(key,m);}return m;}return _tm(t,col);};}
+  /* left-hand traffic countries: Japan, Australia, UK and Ireland, South Africa, India and neighbours */
+  function leftHand(){const o=MAP.origin;if(!o)return false;const la=o.lat,lo=o.lon;
+    return (la>24&&la<46&&lo>122&&lo<146)||(la<-10&&la>-48&&lo>112&&lo<179)||(la>49.8&&la<61&&lo>-11&&lo<2)||(la<-22&&la>-35&&lo>16&&lo<33)||(la>5&&la<37&&lo>60&&lo<98);}
+  VICE.leftHand=leftHand;
   /* right-hand traffic: every two-way lane is mirrored across the centre line */
-  {const _pa=placeAgent;placeAgent=function(a){_pa(a);if(a.w.oneway)return;const[ax,ay,bx,by]=segOfA(a);const L=Math.hypot(bx-ax,by-ay)||1;const t=clamp(a.d/L,0,1);
+  {const _pa=placeAgent;placeAgent=function(a){_pa(a);if(a.w.oneway||leftHand())return;const[ax,ay,bx,by]=segOfA(a);const L=Math.hypot(bx-ax,by-ay)||1;const t=clamp(a.d/L,0,1);
     const cx=ax+(bx-ax)*t,cy=ay+(by-ay)*t;a.x=2*cx-a.x;a.y=2*cy-a.y;};}
   /* no cows on the beach */
   {const _sa=spawnAnimal;spawnAnimal=function(kind){if(kind==='cow')return null;return _sa(kind);};}
@@ -8870,16 +8882,12 @@ const VB_LINES={
   police:['Vice PD! Pull over, right now!','Stop the vehicle! This is your last warning!','Suspect heading west, requesting backup!','Hands where I can see them!','Freeze, dirtbag!'],
   honk:['Honk all you want, pal, it is a red light!','Hey, easy on the horn, Miami Vice!','You in a hurry? Fly a plane!','Beep beep yourself, buddy!'],
 };
-if(VICE.on){for(const k in VB_LINES)LINES2[k]=VB_LINES[k].map(t=>[t,t,/!$/.test(t)?(k==='fear'||k==='help'?'shout':'angry'):'casual']);}
+if(VICE.on){for(const k in VB_LINES)if(LINES[k])LINES[k]=VB_LINES[k].map(t=>[t,t]);for(const k in VB_LINES)LINES2[k]=VB_LINES[k].map(t=>[t,t,/!$/.test(t)?(k==='fear'||k==='help'?'shout':'angry'):'casual']);}
 
 /* ---------- district density: peds and traffic scale with district and time of day ---------- */
 function densK(what){if(!VICE.on)return 1;let d=null;try{d=districtAt(P.x,P.y);}catch(e){}if(!d||!d[what])return 1;
   const n=clamp(TOD.night||0,0,1);return VB_DENS[d[what][0]]*(1-n)+VB_DENS[d[what][1]]*n;}
 
-/* ---------- Settings > World > City ---------- */
-SETS.unshift(['city','City',[['vice','Vice Beach'],['blr','Benga\u200Bluru']]]);
-if(!UIS.some(s=>s[0]==='World'))UIS.unshift(['World',[['city','City','seg']]]);
-{const _os=onSetting;onSetting=function(key,val){const was=settings.city;_os(key,val);if(key==='city'&&val!==was){profile.lastLoc=null;saveProfile();toast(val==='vice'?'Moving to Vice Beach…':'Moving back to Benga\u200Bluru…','good');setTimeout(()=>location.reload(),700);}};}
 Object.assign(window.__oosht||{},{getPeds:()=>peds,VICE,densK:w=>densK(w),districtAt:(x,y)=>districtAt(x,y),AREAS,TT,PED_LOOKS,LINES2,settings});
 /* medians: white kerbs and a row of palms, Miami style */
 if(VICE.on){medianPlant=function(mb,x,y,v,h,rnd){treeAt(mb,x,y,.01,(Math.round(x*7)^Math.round(y*13))>>>0);};}

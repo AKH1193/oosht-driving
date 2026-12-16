@@ -1,7 +1,7 @@
 /* ================= WISE CITY: VICE BEACH. The whole game moves to a neon 1980s coastal city built on the real streets of
    Miami and Miami Beach (OpenStreetMap). Districts with day/night spawn densities, 80s archetypes and slang, right-hand
    traffic, palms, pastel traffic, Vice Beach PD, dollars, 80s radio. Settings > World > City switches back to Bengaluru ================= */
-if(settings.city==null){settings.city='vice';saveSettings();}
+if(settings.city!=='vice'){settings.city='vice';saveSettings();}
 const VICE={on:settings.city==='vice'};
 
 /* ---------- design data (mirrors the Wise City Vice Beach Road & NPC Spec) ---------- */
@@ -19,15 +19,22 @@ const VB_DISTRICTS=[
   {id:'v_air',name:'Vice Airport',tag:'Fly planes',col:'#B388FF',kind:'industrial',ped:['L','L'],car:['M','L'],c:[[25.7959,-80.2870,3200]]},
 ];
 const VB_AREAS=[
-  {label:'Ocean Drive',sub:'South Beach · neon & palms',lat:25.7781,lon:-80.1312},
-  {label:'Neon Strip',sub:'Washington Avenue clubs',lat:25.7850,lon:-80.1310},
-  {label:'Mid Beach',sub:'Collins Avenue hotels',lat:25.8130,lon:-80.1225},
-  {label:'Little Havana',sub:'Calle Ocho',lat:25.7656,lon:-80.2190},
-  {label:'Downtown',sub:'Brickell · Bayfront',lat:25.7617,lon:-80.1918},
-  {label:'Wynwood',sub:'Murals & warehouses',lat:25.8010,lon:-80.1990},
-  {label:'Coconut Grove',sub:'Marinas · yacht clubs',lat:25.7280,lon:-80.2380},
-  {label:'Port & Docks',sub:'Dodge Island',lat:25.7743,lon:-80.1700},
-  {label:'Vice Airport',sub:'Fly planes',lat:25.7959,lon:-80.2870},
+  {label:'Ocean Drive',sub:'Vice Beach · Miami, USA',lat:25.7781,lon:-80.1312,city:'Vice Beach',tz:'America/New_York'},
+  {label:'Neon Strip',sub:'Vice Beach · Miami, USA',lat:25.7850,lon:-80.1310,city:'Vice Beach',tz:'America/New_York'},
+  {label:'Little Havana',sub:'Vice Beach · Miami, USA',lat:25.7656,lon:-80.2190,city:'Vice Beach',tz:'America/New_York'},
+  {label:'Downtown Bayfront',sub:'Vice Beach · Miami, USA',lat:25.7617,lon:-80.1918,city:'Vice Beach',tz:'America/New_York'},
+  {label:'Coconut Grove',sub:'Vice Beach · Miami, USA',lat:25.7280,lon:-80.2380,city:'Vice Beach',tz:'America/New_York'},
+  {label:'Vice Airport',sub:'Fly planes · Miami, USA',lat:25.7959,lon:-80.2870,city:'Vice Beach',tz:'America/New_York'},
+  {label:'Venice Beach',sub:'Los Angeles, USA',lat:33.9850,lon:-118.4695,city:'Los Angeles',tz:'America/Los_Angeles'},
+  {label:'Las Vegas Strip',sub:'Nevada, USA',lat:36.1147,lon:-115.1728,city:'Las Vegas',tz:'America/Los_Angeles'},
+  {label:'Malecón',sub:'Havana, Cuba',lat:23.1439,lon:-82.3800,city:'Havana',tz:'America/Havana'},
+  {label:'Copacabana',sub:'Rio de Janeiro, Brazil',lat:-22.9711,lon:-43.1822,city:'Rio de Janeiro',tz:'America/Sao_Paulo'},
+  {label:'Barceloneta',sub:'Barcelona, Spain',lat:41.3784,lon:2.1925,city:'Barcelona',tz:'Europe/Madrid'},
+  {label:'Promenade des Anglais',sub:'Nice, France',lat:43.6950,lon:7.2650,city:'Nice',tz:'Europe/Paris'},
+  {label:'Dubai Marina',sub:'Dubai, UAE',lat:25.0805,lon:55.1403,city:'Dubai',tz:'Asia/Dubai'},
+  {label:'Shibuya Crossing',sub:'Tokyo, Japan',lat:35.6595,lon:139.7005,city:'Tokyo',tz:'Asia/Tokyo'},
+  {label:'Surfers Paradise',sub:'Gold Coast, Australia',lat:-28.0027,lon:153.4300,city:'Gold Coast',tz:'Australia/Brisbane'},
+  {label:'Bondi Beach',sub:'Sydney, Australia',lat:-33.8915,lon:151.2767,city:'Sydney',tz:'Australia/Sydney'},
 ];
 const VB_LANDMARKS=[
   {id:'v_colony',name:'Art Deco Hotels, Ocean Drive',lat:25.7807,lon:-80.1300,col:'#FF4FA3'},
@@ -64,11 +71,11 @@ function vbText(s){if(!s||!VB_RE.test(s))return s;for(const[a,b]of VB_WORDS)s=s.
 
 if(VICE.on){
   /* where you start, the area picker, districts, landmarks, safehouses, posh streets */
-  Object.assign(CITY_START,{lat:25.7781,lon:-80.1312,label:'Vice Beach'});
+  Object.assign(CITY_START,{lat:25.7781,lon:-80.1312,label:'Vice Beach',city:'Vice Beach',tz:'America/New_York'});
   AREAS.length=0;AREAS.push(...VB_AREAS,{label:'Demo city',sub:'Offline, no download',demo:true});
   {const box=$('#areas');if(box){box.querySelectorAll('button.area').forEach(b=>b.remove());const tail=box.lastElementChild;
     for(const a of AREAS){const b=document.createElement('button');b.className='area';b.innerHTML='<b></b><small></small>';b.querySelector('b').textContent=a.label;b.querySelector('small').textContent=a.sub;
-      b.addEventListener('click',()=>{currentLoc=a.demo?{demo:true,label:'Demo city'}:{lat:a.lat,lon:a.lon,label:a.label};go('showroom');});box.appendChild(b);}}}
+      b.addEventListener('click',()=>{currentLoc=a.demo?{demo:true,label:'Demo city'}:{lat:a.lat,lon:a.lon,label:a.label,city:a.city,tz:a.tz};go('showroom');});box.appendChild(b);}}}
   DISTRICTS.length=0;for(const d of VB_DISTRICTS){d.rgb=hexRgb(d.col);DISTRICTS.push(d);}
   LANDMARKS.length=0;for(const l of VB_LANDMARKS){l.rgb=hexRgb(l.col);LANDMARKS.push(l);}
   SAFES.length=0;for(const s of VB_SAFES)SAFES.push({...s});
@@ -76,19 +83,24 @@ if(VICE.on){
   POSH.length=0;POSH.push([25.7770,-80.1510,600],[25.7600,-80.1920,900],[25.8130,-80.1225,1200],[25.7280,-80.2380,1200],[25.7807,-80.1300,500]);
   cityPlusPlace();
   /* a saved position in Bengaluru is not a place in Vice Beach */
-  const L=profile.lastLoc;if(L&&L.lat&&(L.lat>27||L.lat<24||L.lon>-79||L.lon<-82)){profile.lastLoc=null;saveProfile();}
+  const L=profile.lastLoc;if(L&&L.lat&&L.lat>6&&L.lat<37&&L.lon>68&&L.lon<98){profile.lastLoc=null;saveProfile();}
   nearKIA=function(){const o=MAP.origin;return !!o&&o.lat>25.77&&o.lat<25.82&&o.lon>-80.32&&o.lon<-80.26;};
-  clockText=function(){let t;try{t=new Intl.DateTimeFormat('en-US',{hour:'numeric',minute:'2-digit',hour12:true,timeZone:'America/New_York'}).format(new Date());}catch(e){t=new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});}
+  clockText=function(){let t;try{t=new Intl.DateTimeFormat('en-US',{hour:'numeric',minute:'2-digit',hour12:true,timeZone:(currentLoc&&currentLoc.tz)||tzGuess()}).format(new Date());}catch(e){t=new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});}
     return `${TOD.label} · ${settings.tod!=='auto'?'set in Settings':t}`;};
 
+  function tzGuess(){const o=MAP.origin;if(!o)return 'America/New_York';const h=Math.round(o.lon/15);return h===0?'UTC':`Etc/GMT${h>0?'-':'+'}${Math.abs(h)}`;}
   /* traffic: pastel 80s cars, yellow cabs, scooters; hardly any autos, no tractors */
   const TW={auto:.015,hatch:.15,sedan:.15,suv:.07,taxi:.08,sakhi:.04,pratham:.03,maharaja:.02,veloce:.06,zephyr:.07,regent:.05,monarch:.04,bus:.05,lorry:.02,tractor:0,truck:.03,tanker:.01};
   const TC={hatch:['#F7C6D9','#9FE3E0','#FFFFFF','#FFD166','#2EC4B6','#E63946','#F1FAEE'],sedan:['#FFFFFF','#B8E0F6','#F4A7B9','#1B1B1F','#C9A227'],suv:['#FFFFFF','#2A9D8F','#264653','#E9C46A'],
     veloce:['#FFFFFF','#E63946','#1B1B1F','#FF4FA3','#2EC4B6','#F2B705'],zephyr:['#FF4FA3','#1B1B1F','#FFFFFF','#118AB2'],regent:['#FFFFFF','#F4D35E','#1B1B1F','#E0B1CB'],monarch:['#FFFFFF','#1B1B1F','#5FA8D3']};
   for(const t of TT){if(TW[t.k]!=null)t.w=TW[t.k];if(TC[t.k])t.cols=TC[t.k];}
   {const _tm=trafficModel;trafficModel=function(t,col){if(t.k==='taxi'){const key='t:vtaxi';let m=MODELS.get(key);if(!m){m=buildCar('sedan','#F5C518',{taxi:true});MODELS.set(key,m);}return m;}return _tm(t,col);};}
+  /* left-hand traffic countries: Japan, Australia, UK and Ireland, South Africa, India and neighbours */
+  function leftHand(){const o=MAP.origin;if(!o)return false;const la=o.lat,lo=o.lon;
+    return (la>24&&la<46&&lo>122&&lo<146)||(la<-10&&la>-48&&lo>112&&lo<179)||(la>49.8&&la<61&&lo>-11&&lo<2)||(la<-22&&la>-35&&lo>16&&lo<33)||(la>5&&la<37&&lo>60&&lo<98);}
+  VICE.leftHand=leftHand;
   /* right-hand traffic: every two-way lane is mirrored across the centre line */
-  {const _pa=placeAgent;placeAgent=function(a){_pa(a);if(a.w.oneway)return;const[ax,ay,bx,by]=segOfA(a);const L=Math.hypot(bx-ax,by-ay)||1;const t=clamp(a.d/L,0,1);
+  {const _pa=placeAgent;placeAgent=function(a){_pa(a);if(a.w.oneway||leftHand())return;const[ax,ay,bx,by]=segOfA(a);const L=Math.hypot(bx-ax,by-ay)||1;const t=clamp(a.d/L,0,1);
     const cx=ax+(bx-ax)*t,cy=ay+(by-ay)*t;a.x=2*cx-a.x;a.y=2*cy-a.y;};}
   /* no cows on the beach */
   {const _sa=spawnAnimal;spawnAnimal=function(kind){if(kind==='cow')return null;return _sa(kind);};}
@@ -184,16 +196,12 @@ const VB_LINES={
   police:['Vice PD! Pull over, right now!','Stop the vehicle! This is your last warning!','Suspect heading west, requesting backup!','Hands where I can see them!','Freeze, dirtbag!'],
   honk:['Honk all you want, pal, it is a red light!','Hey, easy on the horn, Miami Vice!','You in a hurry? Fly a plane!','Beep beep yourself, buddy!'],
 };
-if(VICE.on){for(const k in VB_LINES)LINES2[k]=VB_LINES[k].map(t=>[t,t,/!$/.test(t)?(k==='fear'||k==='help'?'shout':'angry'):'casual']);}
+if(VICE.on){for(const k in VB_LINES)if(LINES[k])LINES[k]=VB_LINES[k].map(t=>[t,t]);for(const k in VB_LINES)LINES2[k]=VB_LINES[k].map(t=>[t,t,/!$/.test(t)?(k==='fear'||k==='help'?'shout':'angry'):'casual']);}
 
 /* ---------- district density: peds and traffic scale with district and time of day ---------- */
 function densK(what){if(!VICE.on)return 1;let d=null;try{d=districtAt(P.x,P.y);}catch(e){}if(!d||!d[what])return 1;
   const n=clamp(TOD.night||0,0,1);return VB_DENS[d[what][0]]*(1-n)+VB_DENS[d[what][1]]*n;}
 
-/* ---------- Settings > World > City ---------- */
-SETS.unshift(['city','City',[['vice','Vice Beach'],['blr','Benga\u200Bluru']]]);
-if(!UIS.some(s=>s[0]==='World'))UIS.unshift(['World',[['city','City','seg']]]);
-{const _os=onSetting;onSetting=function(key,val){const was=settings.city;_os(key,val);if(key==='city'&&val!==was){profile.lastLoc=null;saveProfile();toast(val==='vice'?'Moving to Vice Beach…':'Moving back to Benga\u200Bluru…','good');setTimeout(()=>location.reload(),700);}};}
 Object.assign(window.__oosht||{},{getPeds:()=>peds,VICE,densK:w=>densK(w),districtAt:(x,y)=>districtAt(x,y),AREAS,TT,PED_LOOKS,LINES2,settings});
 /* medians: white kerbs and a row of palms, Miami style */
 if(VICE.on){medianPlant=function(mb,x,y,v,h,rnd){treeAt(mb,x,y,.01,(Math.round(x*7)^Math.round(y*13))>>>0);};}

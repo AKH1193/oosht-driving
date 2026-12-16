@@ -36,7 +36,7 @@ function tokScan(){
   for(const[k,t]of SB.tok)if(Math.hypot(t.x-P.x,t.y-P.y)>1600)SB.tok.delete(k);}
 function tokTick(){for(const[k,t]of SB.tok){if(profile.tok.includes(k))continue;const d=Math.hypot(t.x-P.x,t.y-P.y);if(d>2)continue;
   if(t.elev&&!(FOOT.on&&(P.elev||0)>10))continue;if(!t.elev&&(P.elev||0)>2)continue;
-  profile.tok.push(k);const pay=t.elev?750:250;profile.wallet+=pay;saveProfile();sbPop('NAMMA TOKEN',`${profile.tok.length} found · +₹${pay}`,'#FFD84D');Snd.chime();Hap.success&&Hap.success();}}
+  profile.tok.push(k);const pay=t.elev?750:250;profile.wallet+=pay;saveProfile();sbPop('NEON TOKEN',`${profile.tok.length} found · +₹${pay}`,'#FFD84D');Snd.chime();Hap.success&&Hap.success();}}
 function coinMesh(){if(SB.coin)return SB.coin;const mb=new MB();mb.cyl(0,0,0,.42,.1,'z',16,[1,.8,.15],[1,.88,.3],.8,.6);mb.box(0,0,0,.18,.5,.12,[1,.95,.6],1);SB.coin=mb.mesh();return SB.coin;}
 RLAYERS.push((A,n)=>{const m=coinMesh();for(const[k,t]of SB.tok){if(profile.tok.includes(k))continue;if(Math.hypot(t.x-CAM.eye[0],t.y-CAM.eye[2])>180)continue;
   M4.model(TM,t.x,t.z+Math.sin(GT*2.5+t.x)*.12,t.y,GT*2.2,0,0);drawLit(m,TM,{emiK:1.4,emiAdd:[.5,.38,.05],noHL:true});DGr.bill(t.x,t.z,t.y,.9,[1,.75,.15],CAM.right);}});

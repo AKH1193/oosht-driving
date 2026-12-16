@@ -514,7 +514,7 @@ async function startDrive(loc){
   $('#loadActions').hidden=true;$('#loadWheel').hidden=false;const lt=$('#loadText');
   resetActors();clearChunks();
   if(loc.demo){lt.textContent='Building the demo city';await sleep(60);
-    setOrigin(12.9716,77.5946);W.source='demo';W.realSignals=null;buildWorld(buildDemo());buildAreaMesh();W.label='Demo city';$('#attrib').textContent='Demo city · not a real map';
+    setOrigin(25.7781,-80.1312);W.source='demo';W.realSignals=null;buildWorld(buildDemo());buildAreaMesh();W.label='Demo city';$('#attrib').textContent='Demo city · not a real map';
     return startPlay(false);}
   setOrigin(loc.lat,loc.lon);TILES.loaded.clear();TILES.failed.clear();W.realSignals=null;
   lt.textContent=`Loading the streets around ${loc.label}`;
@@ -619,7 +619,7 @@ function renderTitle(){
 }
 /* one continuous Bengaluru map: start where you last were (or in the city centre) and the streets keep loading as you go */
 const CITY_START={lat:12.9757,lon:77.6066,label:'Bengaluru'};
-$('#playBtn').addEventListener('click',()=>{Snd.init();Snd.resume();const L=profile.lastLoc;currentLoc=L&&L.lat?{lat:L.lat,lon:L.lon,label:'Bengaluru'}:CITY_START;go('showroom');});
+$('#playBtn').addEventListener('click',()=>{Snd.init();Snd.resume();const L=profile.lastLoc;currentLoc=L&&L.lat?{lat:L.lat,lon:L.lon,label:L.city||'Vice Beach',city:L.city||'Vice Beach',tz:L.tz}:CITY_START;go('showroom');});
 
 const AREAS=[
   {label:'MG Road',sub:'Central',lat:12.9755,lon:77.6068},{label:'Koramangala',sub:'80 Feet Road',lat:12.9352,lon:77.6245},

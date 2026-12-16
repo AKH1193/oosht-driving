@@ -55,7 +55,7 @@ function chromeLogo(c,w,h,t,dpr){const px=Math.round(Math.min(h*.3,w*.15));const
   c.lineWidth=px*.06;c.strokeStyle='#F4F4F6';c.strokeText(txt,0,0);c.fillStyle=g;c.fillText(txt,0,0);
   /* light sweep across the letters */const q=clamp((t-.35)/.9,0,1);if(q>0&&q<1){c.save();c.globalCompositeOperation='source-atop';const sx=-w*.5+q*w;const sg=c.createLinearGradient(sx-px,0,sx+px,0);sg.addColorStop(0,'rgba(255,255,255,0)');sg.addColorStop(.5,'rgba(255,255,255,.85)');sg.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=sg;c.fillText(txt,0,0);c.restore();}
   c.restore();
-  /* tagline */const a=clamp((t-.7)/.4,0,1);if(a>0){c.save();c.globalAlpha=a;c.font=`700 ${Math.round(px*.16)}px WCHud,system-ui`;c.textAlign='center';c.fillStyle='#F4F4F6';try{c.letterSpacing=Math.round(px*.05)+'px';}catch(e){}c.fillText('NAMMA BENGALURU · NO RULES',w/2,h*.46+px*.72);c.restore();}}
+  /* tagline */const a=clamp((t-.7)/.4,0,1);if(a>0){c.save();c.globalAlpha=a;c.font=`700 ${Math.round(px*.16)}px WCHud,system-ui`;c.textAlign='center';c.fillStyle='#F4F4F6';try{c.letterSpacing=Math.round(px*.05)+'px';}catch(e){}c.fillText('SUN · NEON · NO RULES',w/2,h*.46+px*.72);c.restore();}}
 {const _if=introFilm;introFilm=function(c,w,h,dpr,T){
   if(T<9){if(T<1){FLIP.hit=false;FLIP.last=-1;}return _if(c,w,h,dpr,T);}
   if(!FLIP.cued){FLIP.cued=true;FLIP.last=-1;}

@@ -398,7 +398,7 @@ const VEH={
   kesari:{name:'Kesari 390',sub:'Street naked',cat:'two',top:168,accel:6.6,brake:10.5,handling:1.25,susp:1.1,cost:6,engine:{base:55,range:170,wave:'sawtooth',putt:0,gears:6},horn:'sport'},
   garuda:{name:'Garuda 155R',sub:'Faired sports',cat:'two',top:142,accel:5.4,brake:10,handling:1.25,susp:1.2,cost:5,engine:{base:80,range:220,wave:'sawtooth',putt:0,gears:6},horn:'sport'},
   agni:{name:'Agni 1000RR',sub:'Superbike',cat:'two',top:250,accel:9.5,brake:12,handling:1.15,susp:1.1,cost:12,engine:{base:70,range:300,wave:'sawtooth',putt:0,gears:6,vol:1.1},horn:'sport'},
-  auto:{name:'Namma Auto',sub:'Auto-rickshaw',cat:'three',top:78,accel:2.9,brake:7,handling:1.05,susp:1.15,cost:3,engine:{base:34,range:60,wave:'square',putt:17,gears:4},horn:'pom'},
+  auto:{name:'Tuk-Tuk',sub:'Three-wheeler',cat:'three',top:78,accel:2.9,brake:7,handling:1.05,susp:1.15,cost:3,engine:{base:34,range:60,wave:'square',putt:17,gears:4},horn:'pom'},
   veloce:{name:'Veloce V12',sub:'Supercar',cat:'posh',top:330,accel:10.5,brake:14,handling:1.08,susp:.45,cost:25,engine:{base:60,range:260,wave:'sawtooth',putt:0,gears:7,vol:1.1},horn:'sport',col:'#F2B705'},
   zephyr:{name:'Zephyr GT',sub:'Grand tourer',cat:'posh',top:300,accel:8.6,brake:13,handling:1.02,susp:.55,cost:20,engine:{base:50,range:220,wave:'sawtooth',putt:0,gears:7},horn:'sport',col:'#B3121F'},
   regent:{name:'Regent Imperial',sub:'Luxury saloon',cat:'posh',top:250,accel:6.8,brake:12,handling:.92,susp:.5,cost:22,engine:{base:38,range:120,wave:'sawtooth',putt:0,gears:8,vol:.7},horn:'suv',col:'#15171C'},

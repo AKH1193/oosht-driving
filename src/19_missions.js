@@ -72,7 +72,7 @@ const MISSIONS=[
     if(d.to==='court'){profile.pending=[];profile.seized=false;misPass(100000,'Challans cleared. Shetty will not forget this.');profile.flags.shettyHostile=true;}
     else misPass(250000,'Shetty will remember the favour.');profile.flags.shetty=true;}}
  }},
-{id:'depot',name:'Namma Metro Ghost Ride',giver:'Leela, journalist',kind:'Stealth',pay:60000,
+{id:'depot',name:'Metrorail Ghost Ride',giver:'Leela, journalist',kind:'Stealth',pay:60000,
  brief:'Photograph three spots in the metro depot yard without being seen. Steal a metro worker\'s uniform to walk right past the guards.',
  start(d){let c=null;const st=(METRO.stations||[]).slice().sort((a,b)=>Math.hypot(a.x-P.x,a.y-P.y)-Math.hypot(b.x-P.x,b.y-P.y))[0];
    if(st&&Math.hypot(st.x-P.x,st.y-P.y)<900){const e=st.e[0];c={x:e[0],y:e[1]};}else c=spotAt(250,550,1);d.c=c;
