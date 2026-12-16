@@ -366,4 +366,5 @@ Object.assign(window.__oosht||{},{inBuilding,FOOT,profile,goFoot,findPath,nodeNe
 function vehPush(x,y,h,len,wid){if(len==null||wid==null)return;const dx=P.x-x,dy=P.y-y;if(dx*dx+dy*dy>(len*len+wid*wid)*.4+4)return;
   const fx=Math.sin(h),fy=-Math.cos(h),rx=Math.cos(h),ry=Math.sin(h);const u=dx*fx+dy*fy,w=dx*rx+dy*ry;const hl=len/2+.32,hw=wid/2+.32;
   if(Math.abs(u)>=hl||Math.abs(w)>=hw)return;const pu=hl-Math.abs(u),pw=hw-Math.abs(w);
-  if(pw<pu){const k=(w<0?-1:1)*pw;P.x+=rx*k;P.y+=ry*k;}else{const k=(u<0?-1:1)*pu;P.x+=fx*k;P.y+=fy*k;}}
+  const ok=(x,y)=>!inBuilding(x,y);const kw=(w<0?-1:1)*pw,ku=(u<0?-1:1)*pu;
+  const opts=pw<pu?[[rx*kw,ry*kw],[fx*ku,fy*ku]]:[[fx*ku,fy*ku],[rx*kw,ry*kw]];for(const[ax,ay]of opts)if(ok(P.x+ax,P.y+ay)){P.x+=ax;P.y+=ay;return;}}

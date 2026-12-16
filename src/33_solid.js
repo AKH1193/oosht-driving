@@ -42,7 +42,7 @@ function footRescue(){RESC.n++;
   const push=Math.hypot(input.jx||0,input.jy||0)>.35||input.gas;
   if(!push){RESC.t=0;RESC.x=P.x;RESC.y=P.y;return;}
   if(RESC.t===0){RESC.x=bx;RESC.y=by;}RESC.t+=dt;
-  if(RESC.t>2.4){const net=Math.hypot(P.x-RESC.x,P.y-RESC.y);RESC.t=0;if(net<.6)footRescue();else RESC.n=0;}};}
+  if(RESC.t>2.4){const net=Math.hypot(P.x-RESC.x,P.y-RESC.y);RESC.t=0;if(net<.6&&tonyEmbedded())footRescue();else RESC.n=0;}};}
 
 /* ---------- colliders: rebuilding a chunk no longer adds a second copy of every tree, pole and wall ---------- */
 {const _ga=gAdd;gAdd=function(g,ix,iy,v){if(g===W.tG&&v&&v.x!=null){const a=g.get(ck(ix,iy));if(a)for(const o of a)if(o!==v&&Math.abs(o.x-v.x)<.01&&Math.abs(o.y-v.y)<.01&&o.r===v.r){if(v.pole&&!o.pole)o.pole=v.pole;if(v.climb&&!o.climb)o.climb=v.climb;return;}}_ga(g,ix,iy,v);};}

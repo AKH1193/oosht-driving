@@ -44,7 +44,7 @@ const STK2={t:0,x:0,y:0,n:0};
   if(!FOOT.on||FOOT.ride||INT.on||LIFE.dead||METRO.ride||state!=='play'||(typeof SIT!=='undefined'&&SIT.on)||LIFE.downT>0||(typeof VAULT!=='undefined'&&VAULT.on)){STK2.t=0;return;}
   const push=Math.hypot(input.jx||0,input.jy||0)>.3||input.gas;if(!push){STK2.t=0;return;}
   if(STK2.t===0){STK2.x=P.x;STK2.y=P.y;}STK2.t+=dt;
-  if(STK2.t>1.2){const net=Math.hypot(P.x-STK2.x,P.y-STK2.y);STK2.t=0;if(net<.4){STK2.n++;LIFE.z=0;LIFE.vz=0;P.elev=0;try{if(ROOF.a)roofDown(false);}catch(e){}
+  if(STK2.t>1.2){const net=Math.hypot(P.x-STK2.x,P.y-STK2.y);STK2.t=0;if(net<.4&&tonyEmbedded()){STK2.n++;LIFE.z=0;LIFE.vz=0;P.elev=0;try{if(ROOF.a)roofDown(false);}catch(e){}
       if(STK2.n>=2){getUnstuck();STK2.n=0;}else unstick();}else STK2.n=0;}};}
 
 /* ---------- 5. pedestrians never walk inside buildings ---------- */

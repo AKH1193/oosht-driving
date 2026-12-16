@@ -206,4 +206,4 @@ function densK(what){if(!VICE.on)return 1;let d=null;try{d=districtAt(P.x,P.y);}
 
 Object.assign(window.__oosht||{},{getPeds:()=>peds,VICE,densK:w=>densK(w),districtAt:(x,y)=>districtAt(x,y),AREAS,TT,PED_LOOKS,LINES2,settings});
 /* medians: white kerbs and a row of palms, Miami style */
-if(VICE.on){medianPlant=function(mb,x,y,v,h,rnd){treeAt(mb,x,y,.01,(Math.round(x*7)^Math.round(y*13))>>>0);};}
+if(VICE.on){medianPlant=function(mb,x,y,v,h,rnd){treeAt(mb,x,y,.01,(Math.round(x*7)^Math.round(y*13))>>>0);colAdd(x,y,.32);};}

@@ -1,0 +1,2 @@
+module.exports=async(p,E,shot)=>{await E(()=>{document.querySelector('#pauseBtn').click();});await p.waitForTimeout(300);await E(()=>{document.querySelector('#setBtn2').click();});await p.waitForTimeout(400);await shot('set1');
+ const r=await E(()=>{const c=document.querySelector('#settings .card');const s=document.querySelector('#setSave').getBoundingClientRect();return {ch:c.scrollHeight,cc:c.clientHeight,save:[s.top,s.bottom],vh:innerHeight};});console.log(JSON.stringify(r));};

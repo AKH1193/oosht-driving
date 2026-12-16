@@ -70,7 +70,7 @@ function shadowPass(dt){
   shadowBegin(SHV.lvp);
   for(const[,ch]of CHUNKS){const d=Math.hypot((ch.cx+.5)*CH-cx,(ch.cy+.5)*CH-cz);if(d>ext*1.45+CH)continue;drawShadow(ch.sol);drawShadow(ch.ads);if(ch.gls)drawShadow(ch.gls);}
   for(const s of METRO.sections)if(Math.hypot(s.x-cx,s.y-cz)<ext*1.5+160)drawShadow(s.mesh);
-  for(const v of W.parkedV||[]){if(Math.hypot(v.x-cx,v.y-cz)>ext*1.4)continue;M4.model(TM,v.x,0,v.y,-v.h,0,0);drawShadow(pvModel(v).body,TM);}
+  for(const v of W.parkedV||[]){if(Math.hypot(v.x-cx,v.y-cz)>ext*1.4)continue;M4.model(TM,v.x,v.roll?Math.sin(Math.abs(v.roll))*.32:0,v.y,-v.h,0,v.roll||0);drawShadow(pvModel(v).body,TM);}
   if(dyn){
     for(const a of agents){if(Math.hypot(a.x-P.x,a.y-P.y)>90)continue;M4.model(TM,a.x,0,a.y,-a.h,0,-a.lean);drawShadow(a.model.body,TM);if(a.model.rider)drawShadow(a.model.rider,TM);}
     if(FLY.on){}
@@ -127,26 +127,38 @@ function buildMetro(data){
   const grey=[.72,.71,.68],dk=[.45,.45,.46];
   for(const l of METRO.lines){if(l.tun)continue;const n=l.pts.length/2;
     for(let i0=0;i0<n-1;i0+=30){const mb=new MB();const i1=Math.min(n-1,i0+30);
-      for(let i=i0;i<i1;i++){const ax=l.pts[2*i],ay=l.pts[2*i+1],bx=l.pts[2*i+2],by=l.pts[2*i+3];const L=Math.hypot(bx-ax,by-ay);if(L<.1)continue;const h=hAng(bx-ax,by-ay);
+      const bents=[];for(let i=i0;i<i1;i++){const ax=l.pts[2*i],ay=l.pts[2*i+1],bx=l.pts[2*i+2],by=l.pts[2*i+3];const L=Math.hypot(bx-ax,by-ay);if(L<.1)continue;const h=hAng(bx-ax,by-ay);
         mb.save();mb.tr((ax+bx)/2,0,(ay+by)/2);mb.rotY(-h);
         mb.tbox(0,9.2,0,3.2,L+.05,8.6,L+.05,1.1,grey);mb.box(0,10.45,0,8.8,.3,L+.05,grey);
         for(const s of[-1,1]){mb.box(s*4.3,11.05,0,.22,.9,L+.05,[.8,.79,.76]);mb.box(s*1.6,10.66,0,.12,.12,L+.05,dk);mb.box(s*2.6,10.66,0,.12,.12,L+.05,dk);}
-        if(i%4===0){mb.cyl(0,4.6,0,.85,9.2,'y',12,grey);mb.tbox(0,8.4,0,1.8,1.8,3.4,2.2,.8,grey);}
+        if(i%4===0){const bn=metroBent((ax+bx)/2,(ay+by)/2);if(!bn){mb.cyl(0,4.6,0,.85,9.2,'y',12,grey);mb.tbox(0,8.4,0,1.8,1.8,3.4,2.2,.8,grey);}else if(bn.legs)bents.push(bn);}
         if(i%2===0)mb.box(3.6,12.6,0,.08,3.4,.08,dk);
         mb.restore();}
-      if(i0===0)for(const st of METRO.stations)if(st.l===l)stationGeo(mb,st);
+      /* where the viaduct runs over a carriageway it rests on a portal frame with its legs on the footpaths, never on a pillar in the traffic lane */
+      for(const bn of bents){for(const g of bn.legs)mb.cyl(g[0],4.3,g[1],.6,8.6,'y',10,grey);const[g0,g1]=bn.legs;const mx=(g0[0]+g1[0])/2,my=(g0[1]+g1[1])/2,sp=Math.hypot(g1[0]-g0[0],g1[1]-g0[1]);
+        mb.save();mb.tr(mx,0,my);mb.rotY(-hAng(g1[0]-g0[0],g1[1]-g0[1]));mb.box(0,8.55,0,1.3,1.1,sp+1.2,grey);mb.restore();}
       const mid=lineAt(l,l.cum[Math.floor((i0+i1)/2)]);METRO.sections.push({mesh:mb.mesh(),x:mid.x,y:mid.y});
       /* pier collisions */
-      for(let i=Math.ceil(i0/4)*4;i<i1;i+=4){const x=(l.pts[2*i]+l.pts[2*i+2])/2,y=(l.pts[2*i+1]+l.pts[2*i+3])/2;const o={x,y,r:.95,pier:true,_q:0};METRO.piers.push(o);gAdd(W.tG,Math.floor(x/CELL),Math.floor(y/CELL),o);}}}
+      for(let i=Math.ceil(i0/4)*4;i<i1;i+=4){const x=(l.pts[2*i]+l.pts[2*i+2])/2,y=(l.pts[2*i+1]+l.pts[2*i+3])/2;const bn=metroBent(x,y);const pts=bn?(bn.legs||[]).map(g=>[g[0],g[1],.62]):[[x,y,.95]];
+        for(const[qx,qy,qr]of pts){const o={x:qx,y:qy,r:qr,pier:true,_q:0};METRO.piers.push(o);gAdd(W.tG,Math.floor(qx/CELL),Math.floor(qy/CELL),o);}}}}
+  /* each station is its own mesh, drawn whenever you are near it (it used to ride along with the first piece of its line and vanish) */
+  for(const st of METRO.stations){const mb=new MB();stationGeo(mb,st);METRO.sections.push({mesh:mb.mesh(),x:st.x,y:st.y});}
   for(const l of METRO.lines){if(l.tun)continue;for(let k=0;k<2;k++)METRO.trains.push({l,s:k?l.len*.7:l.len*.2,dir:k?-1:1,v:0,dwell:0,cars:3});}
 }
+/* a pillar point that falls on a carriageway: legs on both footpaths (null when the point is off the road, {} when no clear spot exists) */
+function onCarriageway(x,y){const n=nearestSeg(x,y,40,s=>!s.w.br);return n.seg&&n.edge<.4?n.seg:null;}
+function metroBent(x,y){const sg=onCarriageway(x,y);if(!sg)return null;const dx=(sg.bx-sg.ax)/sg.len,dy=(sg.by-sg.ay)/sg.len,t=(x-sg.ax)*dx+(y-sg.ay)*dy;const cx=sg.ax+dx*t,cy=sg.ay+dy*t;
+  for(const ex of[1.5,2.6,3.8]){const o=sg.w.hw+ex;const legs=[[cx-dy*o,cy+dx*o],[cx+dy*o,cy-dx*o]];if(legs.every(g=>!onCarriageway(g[0],g[1])))return {legs};}return {};}
+function stationCols(st){if(st.cols)return st.cols;const c=Math.cos(st.h),sn=Math.sin(st.h);st.cols=[];
+  for(const z of[-24,-8,8,24])for(const s of[-1,1])for(const u of[7,11.2]){const x=st.x+c*u*s-sn*z,y=st.y+sn*u*s+c*z;if(!onCarriageway(x,y)){st.cols.push({u:u*s,z,x,y});break;}}
+  return st.cols;}
 function stationGeo(mb,st){
   mb.save();mb.tr(st.x,0,st.y);mb.rotY(-st.h);
   const wall=[.9,.89,.86],gl=[.35,.5,.6],col=hexRGB(st.l.col[0]);
-  mb.box(0,9.6,0,24,1.2,64,[.7,.69,.66]);mb.box(0,11.9,0,24,.25,62,[.82,.81,.79]);
+  mb.box(0,9.6,0,24,1.2,64,[.7,.69,.66]);for(const s of[-1,1]){mb.box(s*8.2,11.9,0,7.2,.25,62,[.82,.81,.79]);mb.box(s*4.72,12.04,0,.22,.02,62,[1,.8,.1]);}/* side platforms, tracks open in the middle */
   for(const s of[-1,1]){mb.box(s*11.8,14.2,0,.3,4.6,60,gl,.15);mb.box(s*11.8,16.7,0,.4,.5,62,col,.3);}
   mb.box(0,17.2,0,25,.5,66,[.85,.85,.86]);mb.tbox(0,17.4,0,25,66,10,60,2.2,[.78,.79,.82]);
-  for(const z of[-24,-8,8,24])for(const s of[-1,1])mb.cyl(s*7,4.8,z,.7,9.6,'y',10,[.72,.71,.68]);
+  for(const cl of stationCols(st))mb.cyl(cl.u,4.8,cl.z,.7,9.6,'y',10,[.72,.71,.68]);
   /* staircases down to both footpaths */
   for(const s of[-1,1]){for(let k=0;k<14;k++){const y=k*.72,zz=-6+k*.95;mb.box(s*13.4,y/2+.05,zz,2.6,y+.1,.95,[.75,.74,.71]);}
     mb.box(s*12.4,5.6,7,.12,11.2,.12,[.5,.5,.5]);mb.box(s*14.6,5.6,7,.12,11.2,.12,[.5,.5,.5]);mb.box(s*13.5,11,6.5,3.2,.25,3.4,[.7,.69,.66]);}
@@ -429,7 +441,7 @@ function cityUpdate(dt){
   const q=[];gQuery(W.pvG||new Map(),P.x,P.y,8,q);
   for(const v of q){if(CITY.taken.has(v.key))continue;const d=carDist(v,v.len,v.wid,P.x,P.y);
     if(FOOT.on&&!FOOT.ride&&!METRO.ride){if(d<.3){const dx=P.x-v.x,dy=P.y-v.y,l=Math.hypot(dx,dy)||1;P.x+=dx/l*(.3-d);P.y+=dy/l*(.3-d);}}
-    else if(!FOOT.on&&d<P.wid*.45){const dx=P.x-v.x,dy=P.y-v.y,l=Math.hypot(dx,dy)||1;P.x+=dx/l*.6;P.y+=dy/l*.6;if(Math.abs(P.s)>3){crash(Math.abs(P.s)*.8,'a parked vehicle',4);CITY.alarmT=4;}P.s*=-.2;}}
+  }
   if(CITY.alarmT>0){CITY.alarmT-=dt;if(Math.floor(CITY.alarmT*4)%2===0&&Math.random()<.2)Snd.tone([950,700],.18,'square',.03);}
   /* work lorries block traffic like parked cars */
   for(const w of CITY.works)OBST.push({x:w.x,y:w.y,len:7.6,wid:2.4});
@@ -455,7 +467,7 @@ function cityUse(c){
 }
 function cityRender(A,night,ex,ez){
   drawMetro(ex,ez,night);drawHeli(night);
-  for(const v of W.parkedV||[]){if(Math.hypot(v.x-ex,v.y-ez)>170)continue;const m=pvModel(v);M4.model(TM,v.x,0,v.y,-v.h,0,0);drawLit(m.body,TM,{emiK:.3});if(m.glass)drawLit(m.glass,TM);if(m.decal2){const t=m.decal2.tex().tex;drawLit(m.decal2.mesh,TM,{tex:t,emTex:t,emiK:.1});}}
+  for(const v of W.parkedV||[]){if(Math.hypot(v.x-ex,v.y-ez)>170)continue;const m=pvModel(v);M4.model(TM,v.x,v.roll?Math.sin(Math.abs(v.roll))*.32:0,v.y,-v.h,0,v.roll||0);drawLit(m.body,TM,{emiK:.3});if(m.glass)drawLit(m.glass,TM);if(m.decal2){const t=m.decal2.tex().tex;drawLit(m.decal2.mesh,TM,{tex:t,emTex:t,emiK:.1});}}
   for(const b of W.busStops||[]){if(Math.hypot(b.x-ex,b.y-ez)>150)continue;const sg=makeSign('bs:'+b.key,(mb,fb)=>{const f=[Math.sin(b.h),-Math.cos(b.h)];const sx=b.x+f[0]*2.6,sy=b.y+f[1]*2.6;const nx=-Math.cos(b.h)*b.side,ny=-Math.sin(b.h)*b.side;
     fb.box(sx,1.6,sy,.09,3.2,.09,[.5,.5,.5]);signQuad(mb,sx,sy,2.6,-nx,-ny,2.4,.6,null,true);});drawSignMesh(sg,busStopTex().tex,night);}
   /* work sites */

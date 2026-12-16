@@ -121,7 +121,7 @@ function spawnKids(){
   return out;
 }
 function updatePeds(dt){
-  const want=Math.round((settings.gfx==='fast'?18:settings.gfx==='ultra'?50:36)*(typeof densK==='function'?densK('ped'):1));
+  const want=Math.round((settings.gfx==='fast'?9:settings.gfx==='ultra'?22:15)*(typeof densK==='function'?densK('ped'):1));
   let moving=0,statics=0,kids=0;
   for(let k=peds.length-1;k>=0;k--){
     const p=peds[k];p.t+=dt;
@@ -153,8 +153,8 @@ function updatePeds(dt){
     if(Math.hypot(p.x-P.x,p.y-P.y)>250){peds.splice(k,1);continue;}
   }
   for(let i=0;i<2&&moving<want;i++){const p=spawnPed();if(p){peds.push(p);moving++;}}
-  if(statics<(settings.gfx==='fast'?6:14)){const p=spawnStatic();if(p)peds.push(p);}
-  if(kids<(settings.gfx==='fast'?0:9)&&Math.random()<.1){for(const k of spawnKids())peds.push(k);}
+  if(statics<(settings.gfx==='fast'?3:6)){const p=spawnStatic();if(p)peds.push(p);}
+  if(kids<(settings.gfx==='fast'?0:4)&&Math.random()<.05){for(const k of spawnKids())peds.push(k);}
 }
 
 /* ---------- cows, dogs, cats ---------- */
@@ -207,8 +207,8 @@ function updateAnimals(dt){
     const n=nearestSeg(a.x,a.y,8);a.onRoad=!!n.seg&&n.edge<0;
     if(dp>270)animals.splice(k,1);
   }
-  const lim={cow:settings.gfx==='fast'?2:4,dog:settings.gfx==='fast'?3:5,cat:2};
-  for(const kd of['cow','dog','cat'])if(counts[kd]<lim[kd]){const a=spawnAnimal(kd);if(a){animals.push(a);if(kd==='dog'&&Math.random()<.4){const b=Object.assign({},a,{x:a.x+1.5,y:a.y+1,hx:a.x+1.5,hy:a.y+1,v:Math.floor(Math.random()*4),t:Math.random()*3});animals.push(b);}}break;}
+  const lim={cow:1,dog:settings.gfx==='fast'?1:2,cat:1};
+  for(const kd of['cow','dog','cat'])if(counts[kd]<lim[kd]){const a=spawnAnimal(kd);if(a){animals.push(a);if(kd==='dog'&&Math.random()<.1){const b=Object.assign({},a,{x:a.x+1.5,y:a.y+1,hx:a.x+1.5,hy:a.y+1,v:Math.floor(Math.random()*4),t:Math.random()*3});animals.push(b);}}break;}
 }
 
 /* ---------- apshakun: the black cat ---------- */

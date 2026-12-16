@@ -4,23 +4,24 @@
 function stLocal(st,x,y){const dx=x-st.x,dy=y-st.y,c=Math.cos(st.h),s=Math.sin(st.h);return [dx*c+dy*s,-dx*s+dy*c];}
 function stHeight(u,v,cur){const au=Math.abs(u);
   if(au>=11.9&&au<=14.8&&v>=-7&&v<=8.4)return clamp((v+6.4)*.86,0,12.05);      /* staircase, then the landing */
-  if(au<11.9&&Math.abs(v)<31.5&&cur>6)return 12.05;                               /* platform level */
+  if(au<11.9&&au>=4.6&&Math.abs(v)<31.5&&cur>6)return 12.05;
+  if(au<4.6&&Math.abs(v)<31.5&&cur>6)return 10.6;                                 /* the track bed: a drop you cannot step down */                               /* platform level */
   return 0;}
 function metroWalk(ox,oy,sx,sy,dt){
   if(!METRO.stations||!METRO.stations.length){P.elev=0;return false;}
   let st=null,bd=46;for(const s of METRO.stations){const d=Math.hypot(s.x-ox,s.y-oy);if(d<bd){bd=d;st=s;}}
   const cur=P.elev||0;if(!st){if(cur>0)P.elev=0;return false;}
   const[u0,v0]=stLocal(st,ox,oy);const h0=stHeight(u0,v0,cur);
-  if(cur<.3&&h0>=.3)return false;/* at street level inside the stair footprint (thrown there, pushed there): walk normally, never trap */
+  if(cur<.3&&h0-cur>1.0)return false;/* at street level inside the stair footprint (thrown there, pushed there): walk normally, never trap */
   if(cur<.3){/* still at street level: only take over once a foot is on the stairs */
     const[u1,v1]=stLocal(st,ox+sx,oy+sy);const h1=stHeight(u1,v1,cur);if(h1<.3)return false;if(h1>1.3){P.s*=.5;return true;}}
   const nx=ox+sx,ny=oy+sy;const[u,v]=stLocal(st,nx,ny);const h=stHeight(u,v,cur);
   if(Math.abs(h-cur)>1.3){P.s*=.5;return true;}                                   /* edge of the stairs, the glass wall, the end of the platform */
-  P.x=nx;P.y=ny;P.elev=cur+(h-cur)*Math.min(1,dt*14);if(P.elev<.05&&h===0)P.elev=0;
+  P.x=nx;P.y=ny;P.elev=h;
   P.metroSt=P.elev>6?st:null;return true;}
 /* street-level pillars under each station */
 {const _bm=buildMetro;buildMetro=function(data){_bm(data);for(const st of METRO.stations){const c=Math.cos(st.h),s=Math.sin(st.h);
-  for(const z of[-24,-8,8,24])for(const u of[-7,7]){const x=st.x+u*c-z*s,y=st.y+u*s+z*c;const o={x,y,r:.75,pier:true,_q:0};METRO.piers.push(o);gAdd(W.tG,Math.floor(x/CELL),Math.floor(y/CELL),o);}}};}
+  for(const cl of stationCols(st)){const x=cl.x,y=cl.y;const o={x,y,r:.75,pier:true,_q:0};METRO.piers.push(o);gAdd(W.tG,Math.floor(x/CELL),Math.floor(y/CELL),o);}}};}
 /* on the platform you can take the train */
 {const _fc=findContext;findContext=function(){if(FOOT.on&&!FOOT.ride&&P.elev>6&&P.metroSt)return {k:'metro',st:P.metroSt,label:'Take the metro'};return _fc();};
  const _cu=cityUse;cityUse=function(c){if(c.k==='metro'&&P.elev>6){P.elev=0;const e=c.st.e[0];P.x=e[0];P.y=e[1];}_cu(c);};}

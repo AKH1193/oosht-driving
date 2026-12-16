@@ -1,0 +1,2 @@
+module.exports=async(p,E,shot)=>{await E(()=>{window.__oosht.settings.steer='arrows';});await p.waitForTimeout(600);const r=await E(()=>{const b=document.querySelector('#arrowPad .r').getBoundingClientRect();const x=b.left+b.width/2,y=b.top+b.height/2;
+ return document.elementsFromPoint(x,y).slice(0,6).map(e=>e.tagName+'#'+e.id+'.'+e.className+' z='+getComputedStyle(e).zIndex+' pos='+getComputedStyle(e).position);});console.log(JSON.stringify(r,null,1));await shot('arrows');};

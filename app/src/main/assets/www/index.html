@@ -2730,7 +2730,7 @@ function spawnKids(){
   return out;
 }
 function updatePeds(dt){
-  const want=Math.round((settings.gfx==='fast'?18:settings.gfx==='ultra'?50:36)*(typeof densK==='function'?densK('ped'):1));
+  const want=Math.round((settings.gfx==='fast'?9:settings.gfx==='ultra'?22:15)*(typeof densK==='function'?densK('ped'):1));
   let moving=0,statics=0,kids=0;
   for(let k=peds.length-1;k>=0;k--){
     const p=peds[k];p.t+=dt;
@@ -2762,8 +2762,8 @@ function updatePeds(dt){
     if(Math.hypot(p.x-P.x,p.y-P.y)>250){peds.splice(k,1);continue;}
   }
   for(let i=0;i<2&&moving<want;i++){const p=spawnPed();if(p){peds.push(p);moving++;}}
-  if(statics<(settings.gfx==='fast'?6:14)){const p=spawnStatic();if(p)peds.push(p);}
-  if(kids<(settings.gfx==='fast'?0:9)&&Math.random()<.1){for(const k of spawnKids())peds.push(k);}
+  if(statics<(settings.gfx==='fast'?3:6)){const p=spawnStatic();if(p)peds.push(p);}
+  if(kids<(settings.gfx==='fast'?0:4)&&Math.random()<.05){for(const k of spawnKids())peds.push(k);}
 }
 
 /* ---------- cows, dogs, cats ---------- */
@@ -2816,8 +2816,8 @@ function updateAnimals(dt){
     const n=nearestSeg(a.x,a.y,8);a.onRoad=!!n.seg&&n.edge<0;
     if(dp>270)animals.splice(k,1);
   }
-  const lim={cow:settings.gfx==='fast'?2:4,dog:settings.gfx==='fast'?3:5,cat:2};
-  for(const kd of['cow','dog','cat'])if(counts[kd]<lim[kd]){const a=spawnAnimal(kd);if(a){animals.push(a);if(kd==='dog'&&Math.random()<.4){const b=Object.assign({},a,{x:a.x+1.5,y:a.y+1,hx:a.x+1.5,hy:a.y+1,v:Math.floor(Math.random()*4),t:Math.random()*3});animals.push(b);}}break;}
+  const lim={cow:1,dog:settings.gfx==='fast'?1:2,cat:1};
+  for(const kd of['cow','dog','cat'])if(counts[kd]<lim[kd]){const a=spawnAnimal(kd);if(a){animals.push(a);if(kd==='dog'&&Math.random()<.1){const b=Object.assign({},a,{x:a.x+1.5,y:a.y+1,hx:a.x+1.5,hy:a.y+1,v:Math.floor(Math.random()*4),t:Math.random()*3});animals.push(b);}}break;}
 }
 
 /* ---------- apshakun: the black cat ---------- */
@@ -2985,6 +2985,9 @@ function hitPed(p){
   if(p.state==='static'&&p.kind==='vendor'){p.state='down';p.t=0;p.fall=hAng(p.x-P.x,p.y-P.y);p.cart=null;}
   if(p.state==='static'&&p.kind==='lie'){p.kind='lie';}
   p.state='down';p.t=0;p.fall=hAng(p.x-P.x,p.y-P.y);if(p.kind==='lie'||p.kind==='sit'){p.v=0;}
+  /* run over: the pedestrian dies on the spot, thrown along the bonnet, and the cash they carried lands on the road */
+  if(!p.dead){p.dead=true;p.ko=false;p.hp=0;p.t=-60;const sp=Math.min(Math.abs(P.s),20),k=.15+sp*.06;p.x+=Math.sin(P.h)*k*Math.sign(P.s||1);p.y+=-Math.cos(P.h)*k*Math.sign(P.s||1);
+    try{dropCash(p.x,p.y,20+Math.floor(Math.random()*18)*10);}catch(e){}}
   Snd.crash();Hap.bigCrash();CAM.shake=10;flash();
   panic(p.x,p.y,30);if(!chaseNear()&&!policeWitness('ped')){trip=null;return;}
   offence('ped',2);
@@ -3040,7 +3043,7 @@ function updatePlayer(dt){
     const ox=P.x,oy=P.y;P.x+=P.vx*dt/n;P.y+=P.vy*dt/n;
     const sg=Math.sign(P.s||1);const px=P.x+fx*P.len*.5*sg,py=P.y+fy*P.len*.5*sg;
     if(inBuilding(px,py)||inBuilding(P.x,P.y)||(!P.ovl&&carCorners(P.x,P.y,fx,fy))){if(slideWall(ox,oy,fx,fy,sg,n,dt))continue;P.x=ox;P.y=oy;const rel=Math.abs(P.s);P.s*=-.25;P.vx=P.vy=0;P.bumped=true;if(rel>2.5)crash(rel,'Hit a wall!',rel>8?25:0);else Hap.rumble();break;}
-    gQuery(W.tG,P.x,P.y,2.5,tq);let tree=null;for(const t of tq){if(t.pole&&PDOWN.has(t.pole.key))continue;if(Math.hypot(t.x-P.x,t.y-P.y)<(t.r||.45)+P.wid*(t.pier?.42:.5))tree=t;}
+    gQuery(W.tG,P.x,P.y,P.len*.5+2,tq);let tree=null;for(const t of tq){if(t.pole&&PDOWN.has(t.pole.key))continue;{const ddx=t.x-P.x,ddy=t.y-P.y,rr=(t.r||.45);if(Math.abs(ddx*fx+ddy*fy)<P.len*.5+rr&&Math.abs(-ddx*fy+ddy*fx)<P.wid*.5+rr)tree=t;}}
       if(tree&&tree.pole&&Math.abs(P.s)>3.5){knockPole(tree.pole,P.vx,P.vy);P.s*=.62;damage(2);CAM.shake=Math.max(CAM.shake,4);tree=null;}
     if(tree){P.x=ox;P.y=oy;const rel=Math.abs(P.s);P.s*=-.2;P.vx=P.vy=0;P.bumped=true;if(rel>1.5){crash(rel,'Hit a tree!');if(!tree.pier&&!tree.col)damage(rel*1.3);}else Hap.rumble();break;}
   }
@@ -4079,7 +4082,8 @@ Object.assign(window.__oosht||{},{inBuilding,FOOT,profile,goFoot,findPath,nodeNe
 function vehPush(x,y,h,len,wid){if(len==null||wid==null)return;const dx=P.x-x,dy=P.y-y;if(dx*dx+dy*dy>(len*len+wid*wid)*.4+4)return;
   const fx=Math.sin(h),fy=-Math.cos(h),rx=Math.cos(h),ry=Math.sin(h);const u=dx*fx+dy*fy,w=dx*rx+dy*ry;const hl=len/2+.32,hw=wid/2+.32;
   if(Math.abs(u)>=hl||Math.abs(w)>=hw)return;const pu=hl-Math.abs(u),pw=hw-Math.abs(w);
-  if(pw<pu){const k=(w<0?-1:1)*pw;P.x+=rx*k;P.y+=ry*k;}else{const k=(u<0?-1:1)*pu;P.x+=fx*k;P.y+=fy*k;}}
+  const ok=(x,y)=>!inBuilding(x,y);const kw=(w<0?-1:1)*pw,ku=(u<0?-1:1)*pu;
+  const opts=pw<pu?[[rx*kw,ry*kw],[fx*ku,fy*ku]]:[[fx*ku,fy*ku],[rx*kw,ry*kw]];for(const[ax,ay]of opts)if(ok(P.x+ax,P.y+ay)){P.x+=ax;P.y+=ay;return;}}
 
 /* ================= WISE CITY: health, fighting, weapons, venues, pickups, props, carjacking ================= */
 if(!profile.inv)profile.inv={bat:0,knife:0,pistol:0,smg:0,ammo:{pistol:0,smg:0}};
@@ -4747,7 +4751,7 @@ function shadowPass(dt){
   shadowBegin(SHV.lvp);
   for(const[,ch]of CHUNKS){const d=Math.hypot((ch.cx+.5)*CH-cx,(ch.cy+.5)*CH-cz);if(d>ext*1.45+CH)continue;drawShadow(ch.sol);drawShadow(ch.ads);if(ch.gls)drawShadow(ch.gls);}
   for(const s of METRO.sections)if(Math.hypot(s.x-cx,s.y-cz)<ext*1.5+160)drawShadow(s.mesh);
-  for(const v of W.parkedV||[]){if(Math.hypot(v.x-cx,v.y-cz)>ext*1.4)continue;M4.model(TM,v.x,0,v.y,-v.h,0,0);drawShadow(pvModel(v).body,TM);}
+  for(const v of W.parkedV||[]){if(Math.hypot(v.x-cx,v.y-cz)>ext*1.4)continue;M4.model(TM,v.x,v.roll?Math.sin(Math.abs(v.roll))*.32:0,v.y,-v.h,0,v.roll||0);drawShadow(pvModel(v).body,TM);}
   if(dyn){
     for(const a of agents){if(Math.hypot(a.x-P.x,a.y-P.y)>90)continue;M4.model(TM,a.x,0,a.y,-a.h,0,-a.lean);drawShadow(a.model.body,TM);if(a.model.rider)drawShadow(a.model.rider,TM);}
     if(FLY.on){}
@@ -4804,26 +4808,38 @@ function buildMetro(data){
   const grey=[.72,.71,.68],dk=[.45,.45,.46];
   for(const l of METRO.lines){if(l.tun)continue;const n=l.pts.length/2;
     for(let i0=0;i0<n-1;i0+=30){const mb=new MB();const i1=Math.min(n-1,i0+30);
-      for(let i=i0;i<i1;i++){const ax=l.pts[2*i],ay=l.pts[2*i+1],bx=l.pts[2*i+2],by=l.pts[2*i+3];const L=Math.hypot(bx-ax,by-ay);if(L<.1)continue;const h=hAng(bx-ax,by-ay);
+      const bents=[];for(let i=i0;i<i1;i++){const ax=l.pts[2*i],ay=l.pts[2*i+1],bx=l.pts[2*i+2],by=l.pts[2*i+3];const L=Math.hypot(bx-ax,by-ay);if(L<.1)continue;const h=hAng(bx-ax,by-ay);
         mb.save();mb.tr((ax+bx)/2,0,(ay+by)/2);mb.rotY(-h);
         mb.tbox(0,9.2,0,3.2,L+.05,8.6,L+.05,1.1,grey);mb.box(0,10.45,0,8.8,.3,L+.05,grey);
         for(const s of[-1,1]){mb.box(s*4.3,11.05,0,.22,.9,L+.05,[.8,.79,.76]);mb.box(s*1.6,10.66,0,.12,.12,L+.05,dk);mb.box(s*2.6,10.66,0,.12,.12,L+.05,dk);}
-        if(i%4===0){mb.cyl(0,4.6,0,.85,9.2,'y',12,grey);mb.tbox(0,8.4,0,1.8,1.8,3.4,2.2,.8,grey);}
+        if(i%4===0){const bn=metroBent((ax+bx)/2,(ay+by)/2);if(!bn){mb.cyl(0,4.6,0,.85,9.2,'y',12,grey);mb.tbox(0,8.4,0,1.8,1.8,3.4,2.2,.8,grey);}else if(bn.legs)bents.push(bn);}
         if(i%2===0)mb.box(3.6,12.6,0,.08,3.4,.08,dk);
         mb.restore();}
-      if(i0===0)for(const st of METRO.stations)if(st.l===l)stationGeo(mb,st);
+      /* where the viaduct runs over a carriageway it rests on a portal frame with its legs on the footpaths, never on a pillar in the traffic lane */
+      for(const bn of bents){for(const g of bn.legs)mb.cyl(g[0],4.3,g[1],.6,8.6,'y',10,grey);const[g0,g1]=bn.legs;const mx=(g0[0]+g1[0])/2,my=(g0[1]+g1[1])/2,sp=Math.hypot(g1[0]-g0[0],g1[1]-g0[1]);
+        mb.save();mb.tr(mx,0,my);mb.rotY(-hAng(g1[0]-g0[0],g1[1]-g0[1]));mb.box(0,8.55,0,1.3,1.1,sp+1.2,grey);mb.restore();}
       const mid=lineAt(l,l.cum[Math.floor((i0+i1)/2)]);METRO.sections.push({mesh:mb.mesh(),x:mid.x,y:mid.y});
       /* pier collisions */
-      for(let i=Math.ceil(i0/4)*4;i<i1;i+=4){const x=(l.pts[2*i]+l.pts[2*i+2])/2,y=(l.pts[2*i+1]+l.pts[2*i+3])/2;const o={x,y,r:.95,pier:true,_q:0};METRO.piers.push(o);gAdd(W.tG,Math.floor(x/CELL),Math.floor(y/CELL),o);}}}
+      for(let i=Math.ceil(i0/4)*4;i<i1;i+=4){const x=(l.pts[2*i]+l.pts[2*i+2])/2,y=(l.pts[2*i+1]+l.pts[2*i+3])/2;const bn=metroBent(x,y);const pts=bn?(bn.legs||[]).map(g=>[g[0],g[1],.62]):[[x,y,.95]];
+        for(const[qx,qy,qr]of pts){const o={x:qx,y:qy,r:qr,pier:true,_q:0};METRO.piers.push(o);gAdd(W.tG,Math.floor(qx/CELL),Math.floor(qy/CELL),o);}}}}
+  /* each station is its own mesh, drawn whenever you are near it (it used to ride along with the first piece of its line and vanish) */
+  for(const st of METRO.stations){const mb=new MB();stationGeo(mb,st);METRO.sections.push({mesh:mb.mesh(),x:st.x,y:st.y});}
   for(const l of METRO.lines){if(l.tun)continue;for(let k=0;k<2;k++)METRO.trains.push({l,s:k?l.len*.7:l.len*.2,dir:k?-1:1,v:0,dwell:0,cars:3});}
 }
+/* a pillar point that falls on a carriageway: legs on both footpaths (null when the point is off the road, {} when no clear spot exists) */
+function onCarriageway(x,y){const n=nearestSeg(x,y,40,s=>!s.w.br);return n.seg&&n.edge<.4?n.seg:null;}
+function metroBent(x,y){const sg=onCarriageway(x,y);if(!sg)return null;const dx=(sg.bx-sg.ax)/sg.len,dy=(sg.by-sg.ay)/sg.len,t=(x-sg.ax)*dx+(y-sg.ay)*dy;const cx=sg.ax+dx*t,cy=sg.ay+dy*t;
+  for(const ex of[1.5,2.6,3.8]){const o=sg.w.hw+ex;const legs=[[cx-dy*o,cy+dx*o],[cx+dy*o,cy-dx*o]];if(legs.every(g=>!onCarriageway(g[0],g[1])))return {legs};}return {};}
+function stationCols(st){if(st.cols)return st.cols;const c=Math.cos(st.h),sn=Math.sin(st.h);st.cols=[];
+  for(const z of[-24,-8,8,24])for(const s of[-1,1])for(const u of[7,11.2]){const x=st.x+c*u*s-sn*z,y=st.y+sn*u*s+c*z;if(!onCarriageway(x,y)){st.cols.push({u:u*s,z,x,y});break;}}
+  return st.cols;}
 function stationGeo(mb,st){
   mb.save();mb.tr(st.x,0,st.y);mb.rotY(-st.h);
   const wall=[.9,.89,.86],gl=[.35,.5,.6],col=hexRGB(st.l.col[0]);
-  mb.box(0,9.6,0,24,1.2,64,[.7,.69,.66]);mb.box(0,11.9,0,24,.25,62,[.82,.81,.79]);
+  mb.box(0,9.6,0,24,1.2,64,[.7,.69,.66]);for(const s of[-1,1]){mb.box(s*8.2,11.9,0,7.2,.25,62,[.82,.81,.79]);mb.box(s*4.72,12.04,0,.22,.02,62,[1,.8,.1]);}/* side platforms, tracks open in the middle */
   for(const s of[-1,1]){mb.box(s*11.8,14.2,0,.3,4.6,60,gl,.15);mb.box(s*11.8,16.7,0,.4,.5,62,col,.3);}
   mb.box(0,17.2,0,25,.5,66,[.85,.85,.86]);mb.tbox(0,17.4,0,25,66,10,60,2.2,[.78,.79,.82]);
-  for(const z of[-24,-8,8,24])for(const s of[-1,1])mb.cyl(s*7,4.8,z,.7,9.6,'y',10,[.72,.71,.68]);
+  for(const cl of stationCols(st))mb.cyl(cl.u,4.8,cl.z,.7,9.6,'y',10,[.72,.71,.68]);
   /* staircases down to both footpaths */
   for(const s of[-1,1]){for(let k=0;k<14;k++){const y=k*.72,zz=-6+k*.95;mb.box(s*13.4,y/2+.05,zz,2.6,y+.1,.95,[.75,.74,.71]);}
     mb.box(s*12.4,5.6,7,.12,11.2,.12,[.5,.5,.5]);mb.box(s*14.6,5.6,7,.12,11.2,.12,[.5,.5,.5]);mb.box(s*13.5,11,6.5,3.2,.25,3.4,[.7,.69,.66]);}
@@ -5106,7 +5122,7 @@ function cityUpdate(dt){
   const q=[];gQuery(W.pvG||new Map(),P.x,P.y,8,q);
   for(const v of q){if(CITY.taken.has(v.key))continue;const d=carDist(v,v.len,v.wid,P.x,P.y);
     if(FOOT.on&&!FOOT.ride&&!METRO.ride){if(d<.3){const dx=P.x-v.x,dy=P.y-v.y,l=Math.hypot(dx,dy)||1;P.x+=dx/l*(.3-d);P.y+=dy/l*(.3-d);}}
-    else if(!FOOT.on&&d<P.wid*.45){const dx=P.x-v.x,dy=P.y-v.y,l=Math.hypot(dx,dy)||1;P.x+=dx/l*.6;P.y+=dy/l*.6;if(Math.abs(P.s)>3){crash(Math.abs(P.s)*.8,'a parked vehicle',4);CITY.alarmT=4;}P.s*=-.2;}}
+  }
   if(CITY.alarmT>0){CITY.alarmT-=dt;if(Math.floor(CITY.alarmT*4)%2===0&&Math.random()<.2)Snd.tone([950,700],.18,'square',.03);}
   /* work lorries block traffic like parked cars */
   for(const w of CITY.works)OBST.push({x:w.x,y:w.y,len:7.6,wid:2.4});
@@ -5132,7 +5148,7 @@ function cityUse(c){
 }
 function cityRender(A,night,ex,ez){
   drawMetro(ex,ez,night);drawHeli(night);
-  for(const v of W.parkedV||[]){if(Math.hypot(v.x-ex,v.y-ez)>170)continue;const m=pvModel(v);M4.model(TM,v.x,0,v.y,-v.h,0,0);drawLit(m.body,TM,{emiK:.3});if(m.glass)drawLit(m.glass,TM);if(m.decal2){const t=m.decal2.tex().tex;drawLit(m.decal2.mesh,TM,{tex:t,emTex:t,emiK:.1});}}
+  for(const v of W.parkedV||[]){if(Math.hypot(v.x-ex,v.y-ez)>170)continue;const m=pvModel(v);M4.model(TM,v.x,v.roll?Math.sin(Math.abs(v.roll))*.32:0,v.y,-v.h,0,v.roll||0);drawLit(m.body,TM,{emiK:.3});if(m.glass)drawLit(m.glass,TM);if(m.decal2){const t=m.decal2.tex().tex;drawLit(m.decal2.mesh,TM,{tex:t,emTex:t,emiK:.1});}}
   for(const b of W.busStops||[]){if(Math.hypot(b.x-ex,b.y-ez)>150)continue;const sg=makeSign('bs:'+b.key,(mb,fb)=>{const f=[Math.sin(b.h),-Math.cos(b.h)];const sx=b.x+f[0]*2.6,sy=b.y+f[1]*2.6;const nx=-Math.cos(b.h)*b.side,ny=-Math.sin(b.h)*b.side;
     fb.box(sx,1.6,sy,.09,3.2,.09,[.5,.5,.5]);signQuad(mb,sx,sy,2.6,-nx,-ny,2.4,.6,null,true);});drawSignMesh(sg,busStopTex().tex,night);}
   /* work sites */
@@ -5514,7 +5530,7 @@ function enterBuilding(b){
 function leaveBuilding(){if(!INT.on)return;const d=INT.door;INT.on=false;freeMesh(INT.mesh);freeMesh(INT.fan);INT.mesh=INT.fan=null;P.x=d.x+d.nx*1.6;P.y=d.y+d.ny*1.6;P.h=hAng(d.nx,d.ny);P.s=0;M4.model(P.M,P.x,0,P.y,-P.h,0,0);CAM.yaw=P.h;LIFE.eat=null;LIFE.seated=null;if(FOOT.on&&!FOOT.ride)$('#footBar').hidden=false;}
 function buildInterior(k,r,posh){
   const mb=new MB(),fan=new MB();const{W:Wd,D,H}=INT;
-  const put=(ix,iz,fn)=>{const p=IL(ix,iz);mb.save();mb.tr(p[0],0,p[1]);mb.rotY(-hAng(INT.f[0],INT.f[1]));fn(mb);mb.restore();};
+  const put=(ix,iz,fn)=>{const p=IL(ix,Math.abs(iz));/* furniture was laid out with negative depth (outside the room) while its colliders sat inside */mb.save();mb.tr(p[0],0,p[1]);mb.rotY(-hAng(INT.f[0],INT.f[1]));fn(mb);mb.restore();};
   const obst=(ix,iz,rad)=>INT.obst.push([ix,iz,rad]);
   const wallC=k==='bar'?[.18,.14,.2]:k==='mall'||k==='office'?[.9,.9,.9]:k==='police'?[.82,.8,.68]:hexRGB(['#E8DCC4','#D7E6E0','#F0DCC8','#E6D3E8','#F3E6B8'][Math.floor(r()*5)]);
   const floorC=k==='bar'?[.12,.1,.1]:k==='mall'||posh?[.86,.85,.82]:k==='house'?[.78,.74,.66]:[.7,.68,.64];
@@ -6352,23 +6368,24 @@ Object.assign(window.__oosht||{},{AMB,MOB,SKID,DEAL,ESC,ambNeed,mobStart});
 function stLocal(st,x,y){const dx=x-st.x,dy=y-st.y,c=Math.cos(st.h),s=Math.sin(st.h);return [dx*c+dy*s,-dx*s+dy*c];}
 function stHeight(u,v,cur){const au=Math.abs(u);
   if(au>=11.9&&au<=14.8&&v>=-7&&v<=8.4)return clamp((v+6.4)*.86,0,12.05);      /* staircase, then the landing */
-  if(au<11.9&&Math.abs(v)<31.5&&cur>6)return 12.05;                               /* platform level */
+  if(au<11.9&&au>=4.6&&Math.abs(v)<31.5&&cur>6)return 12.05;
+  if(au<4.6&&Math.abs(v)<31.5&&cur>6)return 10.6;                                 /* the track bed: a drop you cannot step down */                               /* platform level */
   return 0;}
 function metroWalk(ox,oy,sx,sy,dt){
   if(!METRO.stations||!METRO.stations.length){P.elev=0;return false;}
   let st=null,bd=46;for(const s of METRO.stations){const d=Math.hypot(s.x-ox,s.y-oy);if(d<bd){bd=d;st=s;}}
   const cur=P.elev||0;if(!st){if(cur>0)P.elev=0;return false;}
   const[u0,v0]=stLocal(st,ox,oy);const h0=stHeight(u0,v0,cur);
-  if(cur<.3&&h0>=.3)return false;/* at street level inside the stair footprint (thrown there, pushed there): walk normally, never trap */
+  if(cur<.3&&h0-cur>1.0)return false;/* at street level inside the stair footprint (thrown there, pushed there): walk normally, never trap */
   if(cur<.3){/* still at street level: only take over once a foot is on the stairs */
     const[u1,v1]=stLocal(st,ox+sx,oy+sy);const h1=stHeight(u1,v1,cur);if(h1<.3)return false;if(h1>1.3){P.s*=.5;return true;}}
   const nx=ox+sx,ny=oy+sy;const[u,v]=stLocal(st,nx,ny);const h=stHeight(u,v,cur);
   if(Math.abs(h-cur)>1.3){P.s*=.5;return true;}                                   /* edge of the stairs, the glass wall, the end of the platform */
-  P.x=nx;P.y=ny;P.elev=cur+(h-cur)*Math.min(1,dt*14);if(P.elev<.05&&h===0)P.elev=0;
+  P.x=nx;P.y=ny;P.elev=h;
   P.metroSt=P.elev>6?st:null;return true;}
 /* street-level pillars under each station */
 {const _bm=buildMetro;buildMetro=function(data){_bm(data);for(const st of METRO.stations){const c=Math.cos(st.h),s=Math.sin(st.h);
-  for(const z of[-24,-8,8,24])for(const u of[-7,7]){const x=st.x+u*c-z*s,y=st.y+u*s+z*c;const o={x,y,r:.75,pier:true,_q:0};METRO.piers.push(o);gAdd(W.tG,Math.floor(x/CELL),Math.floor(y/CELL),o);}}};}
+  for(const cl of stationCols(st)){const x=cl.x,y=cl.y;const o={x,y,r:.75,pier:true,_q:0};METRO.piers.push(o);gAdd(W.tG,Math.floor(x/CELL),Math.floor(y/CELL),o);}}};}
 /* on the platform you can take the train */
 {const _fc=findContext;findContext=function(){if(FOOT.on&&!FOOT.ride&&P.elev>6&&P.metroSt)return {k:'metro',st:P.metroSt,label:'Take the metro'};return _fc();};
  const _cu=cityUse;cityUse=function(c){if(c.k==='metro'&&P.elev>6){P.elev=0;const e=c.st.e[0];P.x=e[0];P.y=e[1];}_cu(c);};}
@@ -7060,7 +7077,7 @@ function roofDown(fall){const a=ROOF.a;if(!a){ROOF.a=null;P.elev=0;return;}const
 /* landing: a jump that comes down on a bonnet, boot or roof puts Tony on top of the vehicle */
 function roofLand(){if(!FOOT.on||FOOT.ride||INT.on||(typeof VAULT!=='undefined'&&VAULT.on)||(P.elev||0)>.5)return;const z=LIFE.z;if(z<.45)return;
   for(const a of vehRefs()){const d=vehDims(a);if(d.k==='two')continue;const fx=Math.sin(a.h),fy=-Math.cos(a.h),dx=P.x-a.x,dy=P.y-a.y;const u=dx*fx+dy*fy,w=-dx*fy+dy*fx;
-    if(Math.abs(u)>d.len/2||Math.abs(w)>d.wid/2)continue;const top=vehTop(d,u);
+    if(Math.abs(u)>d.len/2||Math.abs(w)>d.wid/2)continue;if((d.v||0)>1.2){vehPush(a.x,a.y,a.h,d.len,d.wid);continue;}const top=vehTop(d,u);
     if(z>=top-.32){ROOF.a=a;ROOF.u=u;ROOF.w=w;ROOF.t=1;ROOF.h=top;ROOF.e=Math.min(top,z);P.elev=ROOF.e;LIFE.z=Math.max(0,z-top);if(LIFE.z===0)LIFE.vz=0;Snd.burst&&Snd.burst(.12,260,1.2,.35,'lowpass');Hap.tick&&Hap.tick();return;}
     vehPush(a.x,a.y,a.h,d.len,d.wid);}}
 {const _uf=updateFoot;updateFoot=function(dt){
@@ -7180,7 +7197,7 @@ const STK={x:0,y:0,t:0};
   if(!FOOT.on||FOOT.ride||INT.on||ROOF.a||LIFE.downT>0||METRO.ride||(P.elev||0)>.5){STK.t=0;return;}
   const push=Math.hypot(input.jx||0,input.jy||0)>.3;if(!push){STK.t=0;STK.x=P.x;STK.y=P.y;return;}
   if(STK.t===0){STK.x=P.x;STK.y=P.y;}STK.t+=dt;
-  if(STK.t>.8){const net=Math.hypot(P.x-STK.x,P.y-STK.y);STK.t=0;if(net<.35)unstick();}};}
+  if(STK.t>.8){const net=Math.hypot(P.x-STK.x,P.y-STK.y);STK.t=0;if(net<.35&&tonyEmbedded())unstick();}};}
 /* when a crash throws Tony off, land him on open ground, never inside a tree, pole or vehicle */
 {const _cr2=crash;crash=function(rel,what,ra){const was=FOOT.on;_cr2(rel,what,ra);if(!was&&FOOT.on&&!footFree(P.x,P.y))unstick();};}
 Object.assign(window.__oosht||{},{SFX,unstick,footFree,FEAR,scream});
@@ -7781,7 +7798,7 @@ function footRescue(){RESC.n++;
   const push=Math.hypot(input.jx||0,input.jy||0)>.35||input.gas;
   if(!push){RESC.t=0;RESC.x=P.x;RESC.y=P.y;return;}
   if(RESC.t===0){RESC.x=bx;RESC.y=by;}RESC.t+=dt;
-  if(RESC.t>2.4){const net=Math.hypot(P.x-RESC.x,P.y-RESC.y);RESC.t=0;if(net<.6)footRescue();else RESC.n=0;}};}
+  if(RESC.t>2.4){const net=Math.hypot(P.x-RESC.x,P.y-RESC.y);RESC.t=0;if(net<.6&&tonyEmbedded())footRescue();else RESC.n=0;}};}
 
 /* ---------- colliders: rebuilding a chunk no longer adds a second copy of every tree, pole and wall ---------- */
 {const _ga=gAdd;gAdd=function(g,ix,iy,v){if(g===W.tG&&v&&v.x!=null){const a=g.get(ck(ix,iy));if(a)for(const o of a)if(o!==v&&Math.abs(o.x-v.x)<.01&&Math.abs(o.y-v.y)<.01&&o.r===v.r){if(v.pole&&!o.pole)o.pole=v.pole;if(v.climb&&!o.climb)o.climb=v.climb;return;}}_ga(g,ix,iy,v);};}
@@ -8282,7 +8299,7 @@ const STK2={t:0,x:0,y:0,n:0};
   if(!FOOT.on||FOOT.ride||INT.on||LIFE.dead||METRO.ride||state!=='play'||(typeof SIT!=='undefined'&&SIT.on)||LIFE.downT>0||(typeof VAULT!=='undefined'&&VAULT.on)){STK2.t=0;return;}
   const push=Math.hypot(input.jx||0,input.jy||0)>.3||input.gas;if(!push){STK2.t=0;return;}
   if(STK2.t===0){STK2.x=P.x;STK2.y=P.y;}STK2.t+=dt;
-  if(STK2.t>1.2){const net=Math.hypot(P.x-STK2.x,P.y-STK2.y);STK2.t=0;if(net<.4){STK2.n++;LIFE.z=0;LIFE.vz=0;P.elev=0;try{if(ROOF.a)roofDown(false);}catch(e){}
+  if(STK2.t>1.2){const net=Math.hypot(P.x-STK2.x,P.y-STK2.y);STK2.t=0;if(net<.4&&tonyEmbedded()){STK2.n++;LIFE.z=0;LIFE.vz=0;P.elev=0;try{if(ROOF.a)roofDown(false);}catch(e){}
       if(STK2.n>=2){getUnstuck();STK2.n=0;}else unstick();}else STK2.n=0;}};}
 
 /* ---------- 5. pedestrians never walk inside buildings ---------- */
@@ -8898,7 +8915,7 @@ function densK(what){if(!VICE.on)return 1;let d=null;try{d=districtAt(P.x,P.y);}
 
 Object.assign(window.__oosht||{},{getPeds:()=>peds,VICE,densK:w=>densK(w),districtAt:(x,y)=>districtAt(x,y),AREAS,TT,PED_LOOKS,LINES2,settings});
 /* medians: white kerbs and a row of palms, Miami style */
-if(VICE.on){medianPlant=function(mb,x,y,v,h,rnd){treeAt(mb,x,y,.01,(Math.round(x*7)^Math.round(y*13))>>>0);};}
+if(VICE.on){medianPlant=function(mb,x,y,v,h,rnd){treeAt(mb,x,y,.01,(Math.round(x*7)^Math.round(y*13))>>>0);colAdd(x,y,.32);};}
 
 /* ================= WISE CITY: SOLARA BAY (City 1). The sun-drenched sprawl, built on the real Los Angeles street map.
    Seven districts, a four-way faction power struggle (Cypress Kings, Los Diablos, Ironworks Crew, Vanguard), turf gangs that
@@ -9851,6 +9868,145 @@ function stallTick(){
   STALL.px=P.x;STALL.py=P.y;}
 {const _lu=lifeUpdate;lifeUpdate=function(dt){_lu(dt);try{stallTick();}catch(e){}};}
 Object.assign(window.__oosht||{},{stallsNear:(x,y,r)=>stallsNear(x,y,r),stallTick:()=>stallTick()});
+
+/* ================= WISE CITY: realistic knocks and shoves, a calmer street, metro rides, interiors you can rob ================= */
+
+/* ---------- Tony is only "stuck" when he is actually inside a wall, tree or pillar; walking into a wall is not stuck ---------- */
+function tonyEmbedded(){const x=P.x,y=P.y;if(inBuilding(x,y))return true;
+  const q=[];gQuery(W.tG,x,y,3,q);for(const t of q){if(t.pole&&PDOWN.has(t.pole.key))continue;if(Math.hypot(t.x-x,t.y-y)<(t.r||.3)+.12)return true;}
+  return false;}
+
+/* ---------- parked vehicles have mass: a bike gets dragged along, a car gets shoved, a bus barely moves ---------- */
+const PV={moving:new Set(),cool:0,scrape:0,inB:v=>!!inBuilding(v.x,v.y)};
+function pvMass(v){const t=v.t||{};if(t.two)return .16;if(t.k==='auto')return .35;if(t.k==='bus'||t.k==='truck'||t.k==='tanker'||(t.len||0)>6.5)return 4;if(t.k==='suv')return 1.25;return 1;}
+function myMass(){const c=(VEH[P.type]||{}).cat;return c==='two'?.2:c==='three'?.4:c==='heavy'?4:c==='posh'?1.15:1;}
+function pvAxis(v){const L=v.len/2,hx=Math.sin(v.h)*L,hy=-Math.cos(v.h)*L;return [v.x-hx,v.y-hy,v.x+hx,v.y+hy];}
+function closestOnSeg(px,py,ax,ay,bx,by){const dx=bx-ax,dy=by-ay,l2=dx*dx+dy*dy||1;const t=clamp(((px-ax)*dx+(py-ay)*dy)/l2,0,1);return [ax+dx*t,ay+dy*t];}
+function pvMark(v){if(v.gx==null){v.gx=Math.floor(v.x/CELL);v.gy=Math.floor(v.y/CELL);}}
+function pvRegrid(v){const ix=Math.floor(v.x/CELL),iy=Math.floor(v.y/CELL);if(v.gx===ix&&v.gy===iy)return;
+  if(v.gx==null)return;
+  const old=W.pvG.get(ck(v.gx,v.gy));if(old){const i=old.indexOf(v);if(i>=0)old.splice(i,1);}gAdd(W.pvG,ix,iy,v);v.gx=ix;v.gy=iy;}
+function pvCollide(dt){
+  if(FOOT.on||FLY.on||!W.pvG)return;const fx=Math.sin(P.h),fy=-Math.cos(P.h);const m1=myMass();
+  const q=[];gQuery(W.pvG,P.x,P.y,12,q);
+  for(const v of q){if(CITY.taken.has(v.key)||v.len==null)continue;if(Math.hypot(v.x-P.x,v.y-P.y)>(P.len+v.len)*.5+1.5)continue;
+    pvMark(v);const[ax,ay,bx,by]=pvAxis(v);let best=null;
+    for(const k of[-.42,-.2,0,.2,.42]){const sx=P.x+fx*P.len*k,sy=P.y+fy*P.len*k;const cp=closestOnSeg(sx,sy,ax,ay,bx,by);const d=Math.hypot(sx-cp[0],sy-cp[1]);const pen=P.wid*.5+v.wid*.5-d;
+      if(pen>0&&(!best||pen>best.pen))best={pen,sx,sy,cp,d};}
+    if(!best)continue;
+    let nx=(best.sx-best.cp[0])/(best.d||1),ny=(best.sy-best.cp[1])/(best.d||1);if(best.d<1e-3){nx=P.x-v.x;ny=P.y-v.y;const l=Math.hypot(nx,ny)||1;nx/=l;ny/=l;}
+    const m2=pvMass(v);v.vx=v.vx||0;v.vy=v.vy||0;v.w=v.w||0;
+    const pvx=fx*P.s,pvy=fy*P.s;const vrel=(pvx-v.vx)*nx+(pvy-v.vy)*ny;
+    /* separate the two bodies by their masses */
+    const sh=Math.min(best.pen,1.2)+.02;P.x+=nx*sh*m2/(m1+m2);P.y+=ny*sh*m2/(m1+m2);v.x-=nx*sh*m1/(m1+m2);v.y-=ny*sh*m1/(m1+m2);
+    if(inBuilding(v.x,v.y)){v.x+=nx*sh*m1/(m1+m2);v.y+=ny*sh*m1/(m1+m2);P.x+=nx*sh*m1/(m1+m2);P.y+=ny*sh*m1/(m1+m2);}
+    if(vrel<0){const e=v.t&&v.t.two?.05:.18;const j=-(1+e)*vrel/(1/m1+1/m2);
+      const nvx=pvx+j/m1*nx,nvy=pvy+j/m1*ny;P.s=nvx*fx+nvy*fy;P.vx=fx*P.s;P.vy=fy*P.s;
+      v.vx-=j/m2*nx;v.vy-=j/m2*ny;
+      /* off-centre hits spin the parked vehicle */
+      const rx=best.cp[0]-v.x,ry=best.cp[1]-v.y;const tq=rx*(-j*ny)-ry*(-j*nx);v.w+=tq/(m2*(v.len*v.len)/12+.2)*.6;
+      const hit=-vrel;PV.moving.add(v);
+      if(v.t&&v.t.two){if(hit>2&&!v.roll){v.roll=(Math.random()<.5?-1:1)*1.4;Snd.burst&&Snd.burst(.18,900,1,.3,'bandpass');}
+        if(hit>4){damage(Math.min(4,hit*.3));CAM.shake=Math.max(CAM.shake,3);}if(m1<=.25&&hit>5)crash(hit,'Hit a parked bike!',4);}
+      else{if(hit>2.2){CITY.alarmT=4;crash(hit*(m2>=2?1:.75),m2>=2?'Hit a parked bus!':'Hit a parked car!',hit>7?10:4);}else{Hap.rumble&&Hap.rumble();}}
+      if(hit>2&&(nearCop(90)||peds.some(p=>!p.dead&&Math.hypot(p.x-v.x,p.y-v.y)<18)))crime('damage',1);}
+    pvRegrid(v);}}
+function pvStep(dt){
+  for(const v of PV.moving){if(CITY.taken.has(v.key)){PV.moving.delete(v);continue;}
+    const sp=Math.hypot(v.vx,v.vy);const fr=(v.t&&v.t.two?(v.roll?7:5):6.5)*dt;
+    if(sp>fr){v.vx-=v.vx/sp*fr;v.vy-=v.vy/sp*fr;}else{v.vx=v.vy=0;}
+    v.w*=Math.pow(.08,dt);
+    pvMark(v);const nx=v.x+v.vx*dt,ny=v.y+v.vy*dt;
+    const solid=(x,y)=>pierAt(x,y)||(!PV.inB(v)&&!!inBuilding(x,y));
+    if(!solid(nx,ny)){v.x=nx;v.y=ny;}
+    else{/* scrape along the wall: turn the motion until it clears, keeping only the part along the wall */
+      let ok=false;const sp2=Math.hypot(v.vx,v.vy)||1;for(const a of[.26,-.26,.52,-.52,.79,-.79,1.05,-1.05,1.3,-1.3]){const c=Math.cos(a),sn=Math.sin(a);const ux=(v.vx*c-v.vy*sn)/sp2,uy=(v.vx*sn+v.vy*c)/sp2;const k=sp2*Math.cos(a)*.92;
+        const tx=v.x+ux*k*dt,ty=v.y+uy*k*dt;if(!solid(tx,ty)){v.x=tx;v.y=ty;v.vx=ux*k;v.vy=uy*k;v.w=v.w*.7+(a>0?1:-1)*.4;ok=true;break;}}
+      if(!ok){v.vx*=-.25;v.vy*=-.25;v.w*=.5;}}
+    v.h+=v.w*dt;
+    /* parked neighbours get nudged in turn */
+    const q=[];gQuery(W.pvG,v.x,v.y,8,q);for(const o of q){if(o===v||CITY.taken.has(o.key))continue;const d=Math.hypot(o.x-v.x,o.y-v.y),min=(Math.min(o.len,v.len)+(o.wid+v.wid))*.33;
+      if(d<min&&d>.01){pvMark(o);const nx2=(o.x-v.x)/d,ny2=(o.y-v.y)/d,push=(min-d)*.5;o.x+=nx2*push;o.y+=ny2*push;pvRegrid(o);v.x-=nx2*push;v.y-=ny2*push;const vn=(v.vx-(o.vx||0))*nx2+(v.vy-(o.vy||0))*ny2;
+        if(vn>0){const m1=pvMass(v),m2=pvMass(o);const j=vn*1.1/(1/m1+1/m2);o.vx=(o.vx||0)+j/m2*nx2;o.vy=(o.vy||0)+j/m2*ny2;o.w=o.w||0;v.vx-=j/m1*nx2;v.vy-=j/m1*ny2;PV.moving.add(o);if(vn>3&&!(o.t&&o.t.two))CITY.alarmT=4;if(o.t&&o.t.two&&vn>1.5&&!o.roll)o.roll=1.4;}}}
+    pvRegrid(v);
+    if(Math.hypot(v.vx,v.vy)<.02&&Math.abs(v.w)<.02){v.vx=v.vy=v.w=0;PV.moving.delete(v);}}}
+
+/* ---------- metro staircases and station footprints stop vehicles (they are concrete, not scenery) ---------- */
+function carVsStations(){
+  if(FOOT.on||FLY.on||!METRO.stations)return;
+  for(const st of METRO.stations){if(Math.abs(st.x-P.x)>40||Math.abs(st.y-P.y)>40)continue;
+    const fx=Math.sin(P.h),fy=-Math.cos(P.h);
+    for(const k of[-.45,0,.45]){const sx=P.x+fx*P.len*k,sy=P.y+fy*P.len*k;const[u,v]=stLocal(st,sx,sy);const au=Math.abs(u),r=P.wid*.4;
+      if(au>12.1-r&&au<14.8+r&&v>-6.6-r&&v<8.6+r){/* inside a staircase: push out the short way */
+        const c=Math.cos(st.h),s=Math.sin(st.h);const outs=[[Math.sign(u)*(14.8+r-au),0],[-Math.sign(u)*(au-(12.1-r)),0],[0,-(v-(-6.6-r))],[0,8.6+r-v]];
+        let bo=outs[0];for(const o of outs)if(Math.hypot(o[0],o[1])<Math.hypot(bo[0],bo[1]))bo=o;
+        P.x+=bo[0]*c-bo[1]*s;P.y+=bo[0]*s+bo[1]*c;const rel=Math.abs(P.s);P.s*=-.15;P.vx=P.vy=0;P.bumped=true;if(rel>2.5)crash(rel,'Hit the metro stairs!',rel>8?20:0);else Hap.rumble&&Hap.rumble();return;}}}}
+
+{const _upPh=updatePlayer;updatePlayer=function(dt){_upPh(dt);try{pvCollide(dt);carVsStations();}catch(e){console.error(e);}};}
+{const _luPh=lifeUpdate;lifeUpdate=function(dt){_luPh(dt);try{if(state==='play')pvStep(dt);}catch(e){}};}
+
+/* ---------- on foot: a moving car knocks Tony down instead of sweeping him along; a roof ride ends when the car moves off ---------- */
+const TH={cool:0};
+function trafficHitsTony(dt){
+  TH.cool=Math.max(0,TH.cool-dt);
+  if(!FOOT.on||FOOT.ride||INT.on||METRO.ride||(P.elev||0)>1.5||LIFE.z>.45||LIFE.dead||TH.cool>0)return;
+  if(typeof ROOF!=='undefined'&&ROOF.a)return;
+  const list=[];for(const a of agents)list.push([a,a.t.len,a.t.wid,a.v||0]);for(const c of COP.list)list.push([c,4.55,1.86,c.v||0]);
+  for(const[a,len,wid,sp]of list){if(sp<3.2)continue;const dx=P.x-a.x,dy=P.y-a.y;if(dx*dx+dy*dy>(len*len+wid*wid)*.35+4)continue;
+    const fx=Math.sin(a.h),fy=-Math.cos(a.h),rx=Math.cos(a.h),ry=Math.sin(a.h);const u=dx*fx+dy*fy,w=dx*rx+dy*ry;
+    if(Math.abs(u)>len/2+.35||Math.abs(w)>wid/2+.35)continue;
+    TH.cool=2.5;const side=w<0?-1:1;let ox=P.x,oy=P.y;
+    for(const s of[side,-side]){const tx=a.x+fx*clamp(u+1.2,-len/2,len/2+1.5)+rx*s*(wid/2+1.1),ty=a.y+fy*clamp(u+1.2,-len/2,len/2+1.5)+ry*s*(wid/2+1.1);if(!inBuilding(tx,ty)){ox=tx;oy=ty;break;}}
+    P.x=ox;P.y=oy;P.s=0;P.h=hAng(fx,fy)+Math.PI;LIFE.downT=Math.max(LIFE.downT||0,1.9);lfDamage(Math.min(60,6+sp*2.2),'hit');
+    a.stop=Math.max(a.stop||0,3);a.v=Math.min(a.v,2);CAM.shake=Math.max(CAM.shake,8);try{Snd.thud(.7);bleed(P.x,P.y,.6);}catch(e){}
+    toast('Hit by a car!','bad','tonyhit',1800);return;}}
+function roofSafety(){
+  if(typeof ROOF==='undefined'||!ROOF.a)return;const d=vehDims(ROOF.a);if((d.v||0)<5)return;
+  const a=ROOF.a,rx=Math.cos(a.h),ry=Math.sin(a.h);roofRelease();LIFE.z=0;LIFE.vz=0;P.elev=0;
+  for(const s of[1,-1]){const x=a.x+rx*s*(d.wid/2+1),y=a.y+ry*s*(d.wid/2+1);if(!inBuilding(x,y)){P.x=x;P.y=y;break;}}
+  LIFE.downT=Math.max(LIFE.downT||0,1.6);lfDamage(8,'crash');toast('Thrown off the roof','bad','roofoff',1600);}
+{const _ufPh=updateFoot;updateFoot=function(dt){_ufPh(dt);try{roofSafety();trafficHitsTony(dt);}catch(e){}};}
+
+/* ---------- metro: the ride ends on the destination platform, so you walk down the stairs to the street ---------- */
+metroArrive=function(){
+  const R=METRO.ride;if(!R)return;const st=R.to;const c=Math.cos(st.h),s=Math.sin(st.h);const u=R.dir>0?-6.2:6.2,v=0;
+  P.x=st.x+u*c-v*s;P.y=st.y+u*s+v*c;P.h=R.dir>0?st.h:st.h+Math.PI;P.s=0;P.elev=12.05;P.metroSt=st;LIFE.z=0;
+  M4.model(P.M,P.x,P.elev,P.y,-P.h,0,0);
+  METRO.ride=null;$('#rideBar').hidden=true;$('#footBar').hidden=false;toast(`Arrived at ${st.name} · take the stairs down to the street`,'good','marr',3200);Snd.chime();};
+
+/* ---------- interiors: things worth stealing, and staff who fight back ---------- */
+function intWitness(){return INT.npcs.some(n=>!n.down&&n.anim!=='flee');}
+function stealItem(label,ix,iz,lo,hi,extra){
+  INT.items.push({ix,iz,label,steal:true,fn:()=>{const amt=Math.round(lo+Math.random()*(hi-lo))*(INT.posh?2:1);profile.wallet+=amt;saveProfile();
+    INT.items=INT.items.filter(i=>i.label!==label);Snd.coin&&Snd.coin();toast(`${label.replace(/^(Steal|Grab|Swipe|Pocket|Rob) (the |a )?/i,'')} · +₹${fmtINR(amt)}`,'gold','steal',1800);
+    if(extra)extra();INT.stole=(INT.stole||0)+1;
+    if(intWitness()){say('thief','man',true);INT.alarm=true;for(const n of INT.npcs)if(!n.down&&n.staff&&INT.fightback)n.anim='fight';else if(!n.down&&!n.staff)n.anim='flee';}}});}
+{const _eb=enterBuilding;enterBuilding=function(b){_eb(b);if(!INT.on)return;const k=INT.kind,Wd=INT.W,D=INT.D;INT.stole=0;INT.alarm=false;
+  INT.fightback=k==='bar'||k==='restaurant'||k==='cafe'||k==='shop';
+  /* the first npc placed in shops, bars, cafes and restaurants is the staff member */
+  const staff=INT.npcs.find(n=>n.anim!=='dance'&&n.anim!=='eat'&&n.anim!=='walk');if(staff)staff.staff=true;
+  if(k==='bar'){for(const n of INT.npcs)if(n.anim!=='dance')n.staff=true;
+    stealItem('Rob the bar till',-Wd/2+2,3,3000,9000,()=>crime('robbery',3));stealItem('Swipe a bottle of rum',-Wd/2+2,8,60,180,()=>{LIFE.drunk=Math.min(100,(LIFE.drunk||0)+20);});}
+  else if(k==='shop'){stealItem('Shoplift from the shelves',-Wd/2+1.2,5,40,160);stealItem('Grab goods from the back shelf',0,D-1.3,60,220);}
+  else if(k==='house'){stealItem('Steal the TV',-2.6,1.6,300,900);stealItem('Grab the jewellery box',Wd/2-.9,D-1.5,800,4000);stealItem('Pocket the laptop',2,5.5,400,1200);}
+  else if(k==='restaurant'||k==='cafe'){stealItem('Pocket the tip jar',1,D-1.8,40,200);}
+  else if(k==='apartment'){stealItem('Rifle through the mailboxes',-Wd/2+1,4,20,300);}
+  else if(k==='office'){stealItem('Grab a laptop off a desk',0,5,500,1500);}
+  else if(k==='mall'){stealItem('Shoplift from a boutique',Wd/2-4.3,7,100,500);}};}
+/* staff who saw a theft or an assault come at Tony; everyone else flees */
+{const _ui2=updateInterior;updateInterior=function(dt){_ui2(dt);if(!INT.on)return;const[ix,iz]=toLocal(P.x,P.y);
+  for(const n of INT.npcs){if(n.down||n.anim!=='fight')continue;const dx=ix-n.ix,dz=iz-n.iz,d=Math.hypot(dx,dz)||1;n.t=(n.t||0)+dt;n.h=Math.atan2(dx,dz);
+    if(d>1){n.ix=clamp(n.ix+dx/d*2.6*dt,-INT.W/2+.4,INT.W/2-.4);n.iz=clamp(n.iz+dz/d*2.6*dt,.6,INT.D-.4);n.pose=Math.floor(n.t*5)%2?'run1':'run0';}
+    else{n.pose=Math.floor(n.t*2.5)%2?'punch':'pose';n.hitT=(n.hitT||0)-dt;if(n.hitT<=0){n.hitT=1.1;lfDamage(INT.kind==='bar'?9:6,'beaten');Snd.thud&&Snd.thud(.3);CAM.shake=Math.max(CAM.shake,3);}}}};}
+{const _daI=doAttack;doAttack=function(){const before=INT.on?INT.npcs.filter(n=>!n.down).length:0;_daI();
+  if(!INT.on)return;setTimeout(()=>{if(!INT.on)return;INT.alarm=true;for(const n of INT.npcs){if(n.down)continue;if(n.staff&&INT.fightback)n.anim='fight';}},140);};}
+{const _lbI=leaveBuilding;leaveBuilding=function(){const stole=INT.stole,alarm=INT.alarm,kind=INT.kind;_lbI();INT.stole=0;INT.alarm=false;
+  if(stole&&alarm&&kind!=='police'&&COP.level<2&&Math.random()<.7){forceChase(stole>1?2:1,'theft');toast('Someone called the police about the theft!','bad');}};}
+/* the interior helper shows "Steal" first when you stand next to something worth taking */
+{const _icS=interiorContext;interiorContext=function(){const c=_icS();if(!INT.on||LIFE.eat||(c&&c.k==='exitb'))return c;const[ix,iz]=toLocal(P.x,P.y);
+  let best=null,bd=1.5;for(const it of INT.items){if(!it.steal)continue;const d=Math.hypot(it.ix-ix,it.iz-iz);if(d<bd){bd=d;best={k:'item',it,label:it.label};}}return best||c;};}
+
+Object.assign(window.__oosht||{},{enterBuildingX:b=>enterBuilding(b),leaveBuildingX:()=>leaveBuilding(),doAttackX:()=>doAttack(),findContextX:()=>findContext(),PV,pvCollide,pvStep,tonyEmbedded,trafficHitsTony,carVsStations,metroArriveX:()=>metroArrive(),stLocal:(s,x,y)=>stLocal(s,x,y)});
 
 })();
 </script>

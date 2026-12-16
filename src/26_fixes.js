@@ -60,7 +60,7 @@ function roofDown(fall){const a=ROOF.a;if(!a){ROOF.a=null;P.elev=0;return;}const
 /* landing: a jump that comes down on a bonnet, boot or roof puts Tony on top of the vehicle */
 function roofLand(){if(!FOOT.on||FOOT.ride||INT.on||(typeof VAULT!=='undefined'&&VAULT.on)||(P.elev||0)>.5)return;const z=LIFE.z;if(z<.45)return;
   for(const a of vehRefs()){const d=vehDims(a);if(d.k==='two')continue;const fx=Math.sin(a.h),fy=-Math.cos(a.h),dx=P.x-a.x,dy=P.y-a.y;const u=dx*fx+dy*fy,w=-dx*fy+dy*fx;
-    if(Math.abs(u)>d.len/2||Math.abs(w)>d.wid/2)continue;const top=vehTop(d,u);
+    if(Math.abs(u)>d.len/2||Math.abs(w)>d.wid/2)continue;if((d.v||0)>1.2){vehPush(a.x,a.y,a.h,d.len,d.wid);continue;}const top=vehTop(d,u);
     if(z>=top-.32){ROOF.a=a;ROOF.u=u;ROOF.w=w;ROOF.t=1;ROOF.h=top;ROOF.e=Math.min(top,z);P.elev=ROOF.e;LIFE.z=Math.max(0,z-top);if(LIFE.z===0)LIFE.vz=0;Snd.burst&&Snd.burst(.12,260,1.2,.35,'lowpass');Hap.tick&&Hap.tick();return;}
     vehPush(a.x,a.y,a.h,d.len,d.wid);}}
 {const _uf=updateFoot;updateFoot=function(dt){
@@ -180,7 +180,7 @@ const STK={x:0,y:0,t:0};
   if(!FOOT.on||FOOT.ride||INT.on||ROOF.a||LIFE.downT>0||METRO.ride||(P.elev||0)>.5){STK.t=0;return;}
   const push=Math.hypot(input.jx||0,input.jy||0)>.3;if(!push){STK.t=0;STK.x=P.x;STK.y=P.y;return;}
   if(STK.t===0){STK.x=P.x;STK.y=P.y;}STK.t+=dt;
-  if(STK.t>.8){const net=Math.hypot(P.x-STK.x,P.y-STK.y);STK.t=0;if(net<.35)unstick();}};}
+  if(STK.t>.8){const net=Math.hypot(P.x-STK.x,P.y-STK.y);STK.t=0;if(net<.35&&tonyEmbedded())unstick();}};}
 /* when a crash throws Tony off, land him on open ground, never inside a tree, pole or vehicle */
 {const _cr2=crash;crash=function(rel,what,ra){const was=FOOT.on;_cr2(rel,what,ra);if(!was&&FOOT.on&&!footFree(P.x,P.y))unstick();};}
 Object.assign(window.__oosht||{},{SFX,unstick,footFree,FEAR,scream});

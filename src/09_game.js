@@ -49,6 +49,9 @@ function hitPed(p){
   if(p.state==='static'&&p.kind==='vendor'){p.state='down';p.t=0;p.fall=hAng(p.x-P.x,p.y-P.y);p.cart=null;}
   if(p.state==='static'&&p.kind==='lie'){p.kind='lie';}
   p.state='down';p.t=0;p.fall=hAng(p.x-P.x,p.y-P.y);if(p.kind==='lie'||p.kind==='sit'){p.v=0;}
+  /* run over: the pedestrian dies on the spot, thrown along the bonnet, and the cash they carried lands on the road */
+  if(!p.dead){p.dead=true;p.ko=false;p.hp=0;p.t=-60;const sp=Math.min(Math.abs(P.s),20),k=.15+sp*.06;p.x+=Math.sin(P.h)*k*Math.sign(P.s||1);p.y+=-Math.cos(P.h)*k*Math.sign(P.s||1);
+    try{dropCash(p.x,p.y,20+Math.floor(Math.random()*18)*10);}catch(e){}}
   Snd.crash();Hap.bigCrash();CAM.shake=10;flash();
   panic(p.x,p.y,30);if(!chaseNear()&&!policeWitness('ped')){trip=null;return;}
   offence('ped',2);
@@ -104,7 +107,7 @@ function updatePlayer(dt){
     const ox=P.x,oy=P.y;P.x+=P.vx*dt/n;P.y+=P.vy*dt/n;
     const sg=Math.sign(P.s||1);const px=P.x+fx*P.len*.5*sg,py=P.y+fy*P.len*.5*sg;
     if(inBuilding(px,py)||inBuilding(P.x,P.y)||(!P.ovl&&carCorners(P.x,P.y,fx,fy))){if(slideWall(ox,oy,fx,fy,sg,n,dt))continue;P.x=ox;P.y=oy;const rel=Math.abs(P.s);P.s*=-.25;P.vx=P.vy=0;P.bumped=true;if(rel>2.5)crash(rel,'Hit a wall!',rel>8?25:0);else Hap.rumble();break;}
-    gQuery(W.tG,P.x,P.y,2.5,tq);let tree=null;for(const t of tq){if(t.pole&&PDOWN.has(t.pole.key))continue;if(Math.hypot(t.x-P.x,t.y-P.y)<(t.r||.45)+P.wid*(t.pier?.42:.5))tree=t;}
+    gQuery(W.tG,P.x,P.y,P.len*.5+2,tq);let tree=null;for(const t of tq){if(t.pole&&PDOWN.has(t.pole.key))continue;{const ddx=t.x-P.x,ddy=t.y-P.y,rr=(t.r||.45);if(Math.abs(ddx*fx+ddy*fy)<P.len*.5+rr&&Math.abs(-ddx*fy+ddy*fx)<P.wid*.5+rr)tree=t;}}
       if(tree&&tree.pole&&Math.abs(P.s)>3.5){knockPole(tree.pole,P.vx,P.vy);P.s*=.62;damage(2);CAM.shake=Math.max(CAM.shake,4);tree=null;}
     if(tree){P.x=ox;P.y=oy;const rel=Math.abs(P.s);P.s*=-.2;P.vx=P.vy=0;P.bumped=true;if(rel>1.5){crash(rel,'Hit a tree!');if(!tree.pier&&!tree.col)damage(rel*1.3);}else Hap.rumble();break;}
   }

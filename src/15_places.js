@@ -92,7 +92,7 @@ function enterBuilding(b){
 function leaveBuilding(){if(!INT.on)return;const d=INT.door;INT.on=false;freeMesh(INT.mesh);freeMesh(INT.fan);INT.mesh=INT.fan=null;P.x=d.x+d.nx*1.6;P.y=d.y+d.ny*1.6;P.h=hAng(d.nx,d.ny);P.s=0;M4.model(P.M,P.x,0,P.y,-P.h,0,0);CAM.yaw=P.h;LIFE.eat=null;LIFE.seated=null;if(FOOT.on&&!FOOT.ride)$('#footBar').hidden=false;}
 function buildInterior(k,r,posh){
   const mb=new MB(),fan=new MB();const{W:Wd,D,H}=INT;
-  const put=(ix,iz,fn)=>{const p=IL(ix,iz);mb.save();mb.tr(p[0],0,p[1]);mb.rotY(-hAng(INT.f[0],INT.f[1]));fn(mb);mb.restore();};
+  const put=(ix,iz,fn)=>{const p=IL(ix,Math.abs(iz));/* furniture was laid out with negative depth (outside the room) while its colliders sat inside */mb.save();mb.tr(p[0],0,p[1]);mb.rotY(-hAng(INT.f[0],INT.f[1]));fn(mb);mb.restore();};
   const obst=(ix,iz,rad)=>INT.obst.push([ix,iz,rad]);
   const wallC=k==='bar'?[.18,.14,.2]:k==='mall'||k==='office'?[.9,.9,.9]:k==='police'?[.82,.8,.68]:hexRGB(['#E8DCC4','#D7E6E0','#F0DCC8','#E6D3E8','#F3E6B8'][Math.floor(r()*5)]);
   const floorC=k==='bar'?[.12,.1,.1]:k==='mall'||posh?[.86,.85,.82]:k==='house'?[.78,.74,.66]:[.7,.68,.64];
