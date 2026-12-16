@@ -44,11 +44,11 @@ const Snd={
     if(!this.eng)return;const e=this.eng,t=this.ctx.currentTime,EP=e.EP;const r=clamp(ratio,0,1.25);
     const gears=EP.gears||1;let rr=r;if(gears>1){const gp=Math.min(gears-1,Math.floor(r*gears));rr=(r*gears-gp)*.7+.22+gp*.04;}else rr=.2+r*.8;
     rr=Math.max(rr,throttle?.26:.1);
-    const rpm=EP.idle+(EP.max-EP.idle)*clamp(rr,0,1.1);
+    const idl=isFinite(EP.idle)?EP.idle:1200,mx=isFinite(EP.max)?EP.max:7000;const rpm=idl+(mx-idl)*clamp(rr,0,1.1);
     if(e.buf){e.src.playbackRate.setTargetAtTime(clamp(rpm/(EP.sampleRpm||3000),.35,3),t,.08);}
     else if(EP.ev){e.osc.frequency.setTargetAtTime(180+r*900,t,.08);}
     else e.osc.frequency.setTargetAtTime(rpm/60*EP.cyl/2,t,.05);
-    e.f.frequency.setTargetAtTime(e.buf?12000:(300+rpm/EP.max*3200+throttle*900),t,.08);
+    e.f.frequency.setTargetAtTime(e.buf?12000:(300+rpm/mx*3200+throttle*900),t,.08);
     const vol=(EP.ev?.05:.085)*(e.E&&e.E.vol||1);
     e.g.gain.setTargetAtTime(vol*(.55+throttle*.6+r*.35),t,.08);
     e.ng.gain.setTargetAtTime((EP.ev?.012:.02)*(throttle*.8+r*.6),t,.1);

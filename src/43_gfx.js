@@ -95,3 +95,6 @@ Object.assign(window.__oosht||{},{POST,GFX});
   const at=(sec,after,row)=>{if(has(row[0]))return;const i=sec[1].findIndex(r=>r[0]===after);sec[1].splice(i<0?sec[1].length:i+1,0,row);};
   at(ctl,'steer',['tiltInv','Tilt direction','seg']);at(ctl,'steer',['steerSens','Steering sensitivity','seg']);
   at(dsp,'gfx',['post','Cinematic effects','seg']);}
+Object.assign(window.__oosht||{},{cityUse:c=>cityUse(c),enterVehicle:c=>enterVehicle(c),CAM,W});
+/* sound must never be able to stop a frame */
+(function(){for(const k of Object.keys(Snd)){const f=Snd[k];if(typeof f==='function'&&k!=='init'){Snd[k]=function(){try{return f.apply(this,arguments);}catch(e){if(!Snd._w){Snd._w=1;console.warn('snd',k,e);}}};}}})();

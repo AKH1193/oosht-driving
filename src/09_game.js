@@ -463,13 +463,14 @@ let lastT=performance.now(),fpsAcc=0,fpsN=0,dtS=1/60;
 function frame(t){
   /* smoothed frame time: one slow frame no longer makes the world lurch forward */
   const raw=Math.min(.05,Math.max(0,(t-lastT)/1000));lastT=t;dtS+=(raw-dtS)*(raw>dtS?.25:.5);const dt=Math.min(.05,dtS);
-  if(state==='play'){GT+=dt;update(dt);}
+  requestAnimationFrame(frame);
+  if(state==='play'){GT+=dt;try{update(dt);}catch(e){console.error('update',e);FRAME_ERR=(FRAME_ERR||0)+1;}}
   if(['play','pause','repair','outcome','fuel'].includes(state)){
     if(state!=='play')updateChunks(P.x,P.y,4);
     try{if(INT.on)renderInterior(dt);else renderScene(dt);}catch(e){console.error(e);}
   }
-  requestAnimationFrame(frame);
 }
+var FRAME_ERR=0;
 function update(dt){
   if(INT.on){updateInterior(dt);lifeUpdate(dt);if((hudT-=dt)<=0){hudT=.1;updateHud();}if((todT-=dt)<=0){todT=30;computeTod();}return;}
   if(FLY.on){updateAir(dt);updateAgents(dt);updatePeds(dt);updateAnimals(dt);updateCops(dt);lifeUpdate(dt);updateChunks(P.x,P.y,settings.gfx==='fast'?5:8);

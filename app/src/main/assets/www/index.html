@@ -796,11 +796,11 @@ const Snd={
     if(!this.eng)return;const e=this.eng,t=this.ctx.currentTime,EP=e.EP;const r=clamp(ratio,0,1.25);
     const gears=EP.gears||1;let rr=r;if(gears>1){const gp=Math.min(gears-1,Math.floor(r*gears));rr=(r*gears-gp)*.7+.22+gp*.04;}else rr=.2+r*.8;
     rr=Math.max(rr,throttle?.26:.1);
-    const rpm=EP.idle+(EP.max-EP.idle)*clamp(rr,0,1.1);
+    const idl=isFinite(EP.idle)?EP.idle:1200,mx=isFinite(EP.max)?EP.max:7000;const rpm=idl+(mx-idl)*clamp(rr,0,1.1);
     if(e.buf){e.src.playbackRate.setTargetAtTime(clamp(rpm/(EP.sampleRpm||3000),.35,3),t,.08);}
     else if(EP.ev){e.osc.frequency.setTargetAtTime(180+r*900,t,.08);}
     else e.osc.frequency.setTargetAtTime(rpm/60*EP.cyl/2,t,.05);
-    e.f.frequency.setTargetAtTime(e.buf?12000:(300+rpm/EP.max*3200+throttle*900),t,.08);
+    e.f.frequency.setTargetAtTime(e.buf?12000:(300+rpm/mx*3200+throttle*900),t,.08);
     const vol=(EP.ev?.05:.085)*(e.E&&e.E.vol||1);
     e.g.gain.setTargetAtTime(vol*(.55+throttle*.6+r*.35),t,.08);
     e.ng.gain.setTargetAtTime((EP.ev?.012:.02)*(throttle*.8+r*.6),t,.1);
@@ -3386,13 +3386,14 @@ let lastT=performance.now(),fpsAcc=0,fpsN=0,dtS=1/60;
 function frame(t){
   /* smoothed frame time: one slow frame no longer makes the world lurch forward */
   const raw=Math.min(.05,Math.max(0,(t-lastT)/1000));lastT=t;dtS+=(raw-dtS)*(raw>dtS?.25:.5);const dt=Math.min(.05,dtS);
-  if(state==='play'){GT+=dt;update(dt);}
+  requestAnimationFrame(frame);
+  if(state==='play'){GT+=dt;try{update(dt);}catch(e){console.error('update',e);FRAME_ERR=(FRAME_ERR||0)+1;}}
   if(['play','pause','repair','outcome','fuel'].includes(state)){
     if(state!=='play')updateChunks(P.x,P.y,4);
     try{if(INT.on)renderInterior(dt);else renderScene(dt);}catch(e){console.error(e);}
   }
-  requestAnimationFrame(frame);
 }
+var FRAME_ERR=0;
 function update(dt){
   if(INT.on){updateInterior(dt);lifeUpdate(dt);if((hudT-=dt)<=0){hudT=.1;updateHud();}if((todT-=dt)<=0){todT=30;computeTod();}return;}
   if(FLY.on){updateAir(dt);updateAgents(dt);updatePeds(dt);updateAnimals(dt);updateCops(dt);lifeUpdate(dt);updateChunks(P.x,P.y,settings.gfx==='fast'?5:8);
@@ -8432,6 +8433,9 @@ Object.assign(window.__oosht||{},{POST,GFX});
   const at=(sec,after,row)=>{if(has(row[0]))return;const i=sec[1].findIndex(r=>r[0]===after);sec[1].splice(i<0?sec[1].length:i+1,0,row);};
   at(ctl,'steer',['tiltInv','Tilt direction','seg']);at(ctl,'steer',['steerSens','Steering sensitivity','seg']);
   at(dsp,'gfx',['post','Cinematic effects','seg']);}
+Object.assign(window.__oosht||{},{cityUse:c=>cityUse(c),enterVehicle:c=>enterVehicle(c),CAM,W});
+/* sound must never be able to stop a frame */
+(function(){for(const k of Object.keys(Snd)){const f=Snd[k];if(typeof f==='function'&&k!=='init'){Snd[k]=function(){try{return f.apply(this,arguments);}catch(e){if(!Snd._w){Snd._w=1;console.warn('snd',k,e);}}};}}})();
 
 })();
 </script>
