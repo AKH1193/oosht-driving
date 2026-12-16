@@ -166,6 +166,7 @@ const TUT={i:-1,t:0,ok:0,el:null,steps:[
   {txt:'Tony, hold GO to drive',done:()=>P.s>3},
   {get txt(){return settings.steer==='arrows'?'Hold the arrows to steer':settings.steer==='tilt'?'Tilt the phone to steer':'Push the joystick left or right to steer';},done:()=>Math.abs(P.steer)>.35},
   {txt:'Hold HAND BRAKE while steering to drift',done:()=>P.drift},
+  {txt:'Stop, then keep holding BRAKE to reverse',done:()=>P.s<-1.5,max:9},
   {txt:'Swipe the screen to look around',done:()=>CAM.lookRel&&GT-CAM.lookRel<.8},
   {txt:'Follow the purple route home to Jayanagar',done:()=>false,max:7}]};
 function tutHint(txt){if(!TUT.el){const e=document.createElement('div');e.id='tutHint';e.style.cssText="position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:30;pointer-events:none;padding:6px 16px;border-radius:10px;background:rgba(8,6,16,.62);border:1px solid rgba(255,199,44,.6);font-family:WCDisplay,Impact,sans-serif;font-size:clamp(16px,3.2vw,22px);letter-spacing:.05em;text-transform:uppercase;color:#FFC72C;text-shadow:0 2px 0 #000;white-space:nowrap;transition:opacity .3s";document.body.appendChild(e);TUT.el=e;}

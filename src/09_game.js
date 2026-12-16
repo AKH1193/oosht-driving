@@ -71,10 +71,13 @@ function updatePlayer(dt){
   if(input.gas&&!back){if(P.s<-.3)P.s+=V.brake*dt;else if(P.s<cap){const f=1-Math.pow(clamp(P.s/cap,0,1),1.7);P.s+=V.accel*f*dt*(P.s<3?1.25:1);}}
   else if(input.gas&&back){if(P.s>.3)P.s-=V.brake*dt;else if(P.s>-Math.min(top*.4,8))P.s-=V.accel*.7*dt;}
   /* BRAKE always stops in a straight line: firm at first, full emergency braking (ABS) once held; HAND BRAKE locks the rear wheels and slides at speed */
-  P.bT=input.brake?(P.bT||0)+dt:0;P.hard=input.brake&&P.bT>.3&&Math.abs(P.s)>2;
+  P.bT=input.brake?(P.bT||0)+dt:0;P.hard=input.brake&&P.bT>.3&&P.s>2;
   P.drift=!!input.hb&&Math.abs(P.steer)>.2&&P.s>6;
   const wetK=P.wet||WX.rain>.3?.75:1;
-  if(input.brake){const k=(P.bT<.3?1.05+P.bT*1.6:1.55)*wetK;const dcl=Math.min(24,V.brake*k+Math.abs(P.s)*.14)*dt;if(Math.abs(P.s)>dcl)P.s-=Math.sign(P.s)*dcl;else P.s=0;}
+  /* BRAKE held once stopped reverses, as in GTA: works with the joystick, the arrows and tilt alike */
+  if(input.brake&&P.s<=.3){P.revT=(P.revT||0)+dt;if(P.revT>.35){if(P.s>-Math.min(top*.4,8))P.s-=V.accel*.7*dt;}else if(P.s>0)P.s=0;}
+  else if(input.brake){P.revT=0;const k=(P.bT<.3?1.05+P.bT*1.6:1.55)*wetK;const dcl=Math.min(24,V.brake*k+Math.abs(P.s)*.14)*dt;if(Math.abs(P.s)>dcl)P.s-=Math.sign(P.s)*dcl;else P.s=0;}
+  else P.revT=0;
   if(input.hb){const dcl=(P.drift?V.brake*.45:V.brake*1.2+Math.abs(P.s)*.1)*wetK*dt;if(Math.abs(P.s)>dcl)P.s-=Math.sign(P.s)*dcl;else P.s=0;}
   if(!input.gas&&!input.brake&&!input.hb){const c=(1.0+Math.abs(P.s)*.02)*dt;P.s=Math.abs(P.s)<c?0:P.s-Math.sign(P.s)*c;}
   if(P.s>top+.5)P.s-=4*dt;
