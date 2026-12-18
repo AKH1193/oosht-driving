@@ -118,8 +118,10 @@ function updateFoot(dt){
   if(false)FOOT.stam=0;else FOOT.stam=Math.min(maxStam(),FOOT.stam+(P.s<.3?12:6)*dt*(LIFE.boost>0?2:1));
   const fx=Math.sin(P.h),fy=-Math.cos(P.h);P.vx=fx*P.s;P.vy=fy*P.s;
   const ox=P.x,oy=P.y,sx=P.vx*dt,sy=P.vy*dt;
-  const treeAt2=(x,y)=>{const tq=[];gQuery(W.tG,x,y,2,tq);for(const t of tq){if(t.pole&&PDOWN.has(t.pole.key))continue;if(Math.hypot(t.x-x,t.y-y)<(t.r||.3)+.22)return true;}const pq=[];gQuery(W.pvG||new Map(),x,y,4,pq);if(LIFE.z+(P.elev||0)>.45)return false;for(const v of pq)if(!CITY.taken.has(v.key)&&carDist(v,v.len,v.wid,x,y)<.28)return true;return false;};
-  const blocked=(x,y)=>treeAt2(x,y)||inBuilding(x,y)||inBuilding(x+fx*.32,y+fy*.32)||inBuilding(x-fy*.24+fx*.1,y+fx*.24+fy*.1)||inBuilding(x+fy*.24+fx*.1,y-fx*.24+fy*.1);
+  /* an obstacle only blocks a step that goes deeper into it, so Tony can always walk out of anything he ended up overlapping */
+  const treeAt2=(x,y)=>{const tq=[];gQuery(W.tG,x,y,2,tq);for(const t of tq){if(t.pole&&PDOWN.has(t.pole.key))continue;const R=(t.r||.3)+.22,dn=Math.hypot(t.x-x,t.y-y);if(dn<R&&dn<Math.hypot(t.x-ox,t.y-oy)-1e-4)return true;}const pq=[];gQuery(W.pvG||new Map(),x,y,4,pq);if(LIFE.z+(P.elev||0)>.45)return false;for(const v of pq)if(!CITY.taken.has(v.key)){const dn=carDist(v,v.len,v.wid,x,y);if(dn<.28&&dn<carDist(v,v.len,v.wid,ox,oy)-1e-4)return true;}return false;};
+  const probes=(x,y)=>[[x+fx*.32,y+fy*.32],[x-fy*.24+fx*.1,y+fx*.24+fy*.1],[x+fy*.24+fx*.1,y-fx*.24+fy*.1]];const P0=probes(ox,oy).map(q=>!!inBuilding(q[0],q[1]));
+  const blocked=(x,y)=>treeAt2(x,y)||inBuilding(x,y)||probes(x,y).some((q,i)=>!P0[i]&&inBuilding(q[0],q[1]));
   if(metroWalk(ox,oy,sx,sy,dt)){}
   else if(inBuilding(ox,oy)){const o=pushOutOf(ox,oy);P.x=o[0];P.y=o[1];P.s*=.5;}
   else if(!blocked(ox+sx,oy+sy)){P.x=ox+sx;P.y=oy+sy;}
@@ -131,6 +133,7 @@ function updateFoot(dt){
     for(const c of COP.list)vehPush(c.x,c.y,c.h,4.55,1.86);
     if(typeof AMB!=='undefined')for(const m of AMB.list)vehPush(m.x,m.y,m.h,5.4,2.1);
     if(intruder)vehPush(intruder.x,intruder.y,intruder.h,intruder.t.len,intruder.t.wid);
+    for(const wk of CITY.works||[])vehPush(wk.x,wk.y,wk.h,7.6,2.4);
     if(FOOT.parked&&VEH[FOOT.parked.type||P.type]){const pk=FOOT.parked,pm=playerModel(pk.type||P.type);vehPush(pk.x,pk.y,pk.h,pm.len||4,pm.wid||1.8);}}
   for(const c of animals){const d=Math.hypot(c.x-P.x,c.y-P.y);const r=(c.kind==='cow'?1:.35)+.3;if(d<r){const nx=(P.x-c.x)/(d||1),ny=(P.y-c.y)/(d||1);if(c.kind==='cow'){P.x=c.x+nx*r;P.y=c.y+ny*r;}else{c.x=P.x-nx*r;c.y=P.y-ny*r;}}}
   const nr=nearestSeg(P.x,P.y,14);P.road=nr.seg;P.offroad=!nr.seg||nr.edge>1.4;
@@ -366,5 +369,6 @@ Object.assign(window.__oosht||{},{inBuilding,FOOT,profile,goFoot,findPath,nodeNe
 function vehPush(x,y,h,len,wid){if(len==null||wid==null)return;const dx=P.x-x,dy=P.y-y;if(dx*dx+dy*dy>(len*len+wid*wid)*.4+4)return;
   const fx=Math.sin(h),fy=-Math.cos(h),rx=Math.cos(h),ry=Math.sin(h);const u=dx*fx+dy*fy,w=dx*rx+dy*ry;const hl=len/2+.32,hw=wid/2+.32;
   if(Math.abs(u)>=hl||Math.abs(w)>=hw)return;const pu=hl-Math.abs(u),pw=hw-Math.abs(w);
-  const ok=(x,y)=>!inBuilding(x,y);const kw=(w<0?-1:1)*pw,ku=(u<0?-1:1)*pu;
-  const opts=pw<pu?[[rx*kw,ry*kw],[fx*ku,fy*ku]]:[[fx*ku,fy*ku],[rx*kw,ry*kw]];for(const[ax,ay]of opts)if(ok(P.x+ax,P.y+ay)){P.x+=ax;P.y+=ay;return;}}
+  const sw=w<0?-1:1,su=u<0?-1:1;
+  const opts=[[rx*sw*pw,ry*sw*pw,pw],[fx*su*pu,fy*su*pu,pu],[-rx*sw*(2*hw-pw),-ry*sw*(2*hw-pw),2*hw-pw],[-fx*su*(2*hl-pu),-fy*su*(2*hl-pu),2*hl-pu]].sort((a,b)=>a[2]-b[2]);
+  for(const[ax,ay]of opts)if(!inBuilding(P.x+ax,P.y+ay)){P.x+=ax;P.y+=ay;return;}P.x+=opts[0][0];P.y+=opts[0][1];}

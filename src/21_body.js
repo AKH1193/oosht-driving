@@ -3,7 +3,7 @@
 /* ---------- metro stations you can walk into ---------- */
 function stLocal(st,x,y){const dx=x-st.x,dy=y-st.y,c=Math.cos(st.h),s=Math.sin(st.h);return [dx*c+dy*s,-dx*s+dy*c];}
 function stHeight(u,v,cur){const au=Math.abs(u);
-  if(au>=11.9&&au<=14.8&&v>=-7&&v<=8.4)return clamp((v+6.4)*.86,0,12.05);      /* staircase, then the landing */
+  if(au>=12.1&&au<=14.7&&v>=STAIR.z0-1&&v<=STAIR.z0+16+2.1)return clamp((v-STAIR.z0)*12.05/16,0,12.05);   /* the flight, then the landing */
   if(au<11.9&&au>=4.6&&Math.abs(v)<31.5&&cur>6)return 12.05;
   if(au<4.6&&Math.abs(v)<31.5&&cur>6)return 10.6;                                 /* the track bed: a drop you cannot step down */                               /* platform level */
   return 0;}
@@ -15,8 +15,10 @@ function metroWalk(ox,oy,sx,sy,dt){
   if(cur<.3&&h0-cur>1.0)return false;/* at street level inside the stair footprint (thrown there, pushed there): walk normally, never trap */
   if(cur<.3){/* still at street level: only take over once a foot is on the stairs */
     const[u1,v1]=stLocal(st,ox+sx,oy+sy);const h1=stHeight(u1,v1,cur);if(h1<.3)return false;if(h1>1.3){P.s*=.5;return true;}}
-  const nx=ox+sx,ny=oy+sy;const[u,v]=stLocal(st,nx,ny);const h=stHeight(u,v,cur);
-  if(Math.abs(h-cur)>1.3){P.s*=.5;return true;}                                   /* edge of the stairs, the glass wall, the end of the platform */
+  /* edges (the handrails, the glass wall, the platform end) let you slide along them at full pace instead of stalling */
+  let nx=ox+sx,ny=oy+sy,[u,v]=stLocal(st,nx,ny),h=stHeight(u,v,cur);
+  if(Math.abs(h-cur)>1.3){const c=Math.cos(st.h),s=Math.sin(st.h);const along=-sx*s+sy*c;const tx=ox-s*along,ty=oy+c*along;[u,v]=stLocal(st,tx,ty);const h2=stHeight(u,v,cur);
+    if(Math.abs(h2-cur)>1.3||Math.abs(along)<1e-4){P.s*=.6;return true;}nx=tx;ny=ty;h=h2;}                                   /* edge of the stairs, the glass wall, the end of the platform */
   P.x=nx;P.y=ny;P.elev=h;
   P.metroSt=P.elev>6?st:null;return true;}
 /* street-level pillars under each station */

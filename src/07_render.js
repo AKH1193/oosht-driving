@@ -93,7 +93,7 @@ function stationAt(mb,dec,g){
 }
 function buildChunk(cx,cy){
   const x0=cx*CH,y0=cy*CH,x1=x0+CH,y1=y0+CH;const inC=(x,y)=>x>=x0&&x<x1&&y>=y0&&y<y1;
-  const cas=new MB(),asp=new MB(),mrk=new MB(),dec=new MB(),sol=new MB(),shp=new MB(),ads=new MB(),gls=new MB();const glow=[],shad=[];
+  const cas=new MB(),asp=new MB(),mrk=new MB(),dec=new MB(),sol=new MB(),shp=new MB(),ads=new MB(),gls=new MB(),brk=new MB();const glow=[],shad=[];
   const segs=[];gQuery(W.sG,x0+CH/2,y0+CH/2,CH*.75,segs);
   const mine=segs.filter(s=>inC((s.ax+s.bx)/2,(s.ay+s.by)/2)).sort((a,b)=>RANK[a.w.cls]-RANK[b.w.cls]);
   const verts=new Map();
@@ -150,6 +150,8 @@ function buildChunk(cx,cy){
     const p=b.pts,n=p.length/2,h=b.h,col=b.col;const ccw=polyArea(p)>0;
     const posh=h>7&&!b.kiosk&&poshAt(b.cx,b.cy)>.5&&((hash2(Math.round(b.cx),Math.round(b.cy))>>>0)%10<8);
     let run=0,adE=null;
+    const bh_=hash2(Math.round(b.cx*2),Math.round(b.cy*2))>>>0,brick=!posh&&!b.kiosk&&h>=4&&h<=26&&bh_%100<30,WM=brick?brk:sol;
+    const wcol=brick?[.9+(bh_%7)/70,.9+(bh_%5)/80,.9+(bh_%3)/60]:col;
     for(let i=0;i<n;i++){const j=(i+1)%n;const ax=p[2*i],ay=p[2*i+1],bx=p[2*j],by=p[2*j+1];const L=Math.hypot(bx-ax,by-ay);if(L<.05)continue;
       const ex=bx-ax,ey=by-ay;const out=ccw?[ey,0,-ex]:[-ey,0,ex];
       const u0=run/13.6,u1=(run+L)/13.6,v1=h/12.4;run+=L;
@@ -162,8 +164,14 @@ function buildChunk(cx,cy){
       const vy=(h-y0)/12.4;
       if(posh){const g0=run/12-L/12,g1=run/12,gv=(h-y0)/12,GC=[.9,.95,1];gls.rtri([ax,y0,ay],[bx,y0,by],[bx,h,by],GC,out,[g0,gv,g1,gv,g1,0]);gls.rtri([ax,y0,ay],[bx,h,by],[ax,h,ay],GC,out,[g0,gv,g1,0,g0,0]);
         if(y0>0){const sc=[.85,.84,.8];sol.rtri([ax,y0-.25,ay],[bx,y0-.25,by],[bx,y0+.05,by],sc,out,[.01,.01,.01,.01,.01,.01]);sol.rtri([ax,y0-.25,ay],[bx,y0+.05,by],[ax,y0+.05,ay],sc,out,[.01,.01,.01,.01,.01,.01]);}}
-      else{sol.rtri([ax,y0,ay],[bx,y0,by],[bx,h,by],col,out,[u0,vy,u1,vy,u1,0]);
-      sol.rtri([ax,y0,ay],[bx,h,by],[ax,h,ay],col,out,[u0,vy,u1,0,u0,0]);}
+      else{WM.rtri([ax,y0,ay],[bx,y0,by],[bx,h,by],wcol,out,[u0,vy,u1,vy,u1,0]);
+      WM.rtri([ax,y0,ay],[bx,h,by],[ax,h,ay],wcol,out,[u0,vy,u1,0,u0,0]);}
+      /* depth: a projecting cornice under the roofline and a darker plinth at the foot of the wall */
+      if(h>4&&L>1.2){const ol=Math.hypot(out[0],out[2])||1,ox=out[0]/ol,oz=out[2]/ol,U=[.01,.01,.01,.01,.01,.01];
+        const cc=brick?[.82,.79,.74]:col.map(v=>Math.min(1,v*1.06+.04)),co=.16,c0=h-.34;
+        sol.rtri([ax+ox*co,c0,ay+oz*co],[bx+ox*co,c0,by+oz*co],[bx+ox*co,h,by+oz*co],cc,out,U);sol.rtri([ax+ox*co,c0,ay+oz*co],[bx+ox*co,h,by+oz*co],[ax+ox*co,h,ay+oz*co],cc,out,U);
+        const dn=[0,-1,0],cs=cc.map(v=>v*.55);sol.rtri([ax,c0,ay],[bx,c0,by],[bx+ox*co,c0,by+oz*co],cs,dn,U);sol.rtri([ax,c0,ay],[bx+ox*co,c0,by+oz*co],[ax+ox*co,c0,ay+oz*co],cs,dn,U);
+        if(y0===0){const pc=brick?[.42,.36,.32]:col.map(v=>v*.62),po=.05;sol.rtri([ax+ox*po,0,ay+oz*po],[bx+ox*po,0,by+oz*po],[bx+ox*po,.55,by+oz*po],pc,out,U);sol.rtri([ax+ox*po,0,ay+oz*po],[bx+ox*po,.55,by+oz*po],[ax+ox*po,.55,ay+oz*po],pc,out,U);}}
     }
     if(adE&&h>=6&&h<=40){const hh=hash2(Math.round(b.cx*3),Math.round(b.cy*3));if((hh>>>0)%100<18)hoardingAt(sol,ads,b,adE[0],adE[1],adE[2],adE[3],adE[5],adE[6],hh>>>3);}
     const roof=posh?[.62,.64,.66]:col.map(v=>v*.78);const tri=triangulate(p);
@@ -171,9 +179,25 @@ function buildChunk(cx,cy){
     if(h>4){for(let i=0;i<n;i++){const j=(i+1)%n;const ax=p[2*i],ay=p[2*i+1],bx=p[2*j],by=p[2*j+1];if(Math.hypot(bx-ax,by-ay)<.5)continue;const ex=bx-ax,ey=by-ay;const out=ccw?[ey,0,-ex]:[-ey,0,ex];
       sol.rtri([ax,h,ay],[bx,h,by],[bx,h+.5,by],roof,out,[.01,.01,.01,.01,.01,.01]);sol.rtri([ax,h,ay],[bx,h+.5,by],[ax,h+.5,ay],roof,out,[.01,.01,.01,.01,.01,.01]);}}
     if(b.tank){const tx=b.cx+(b.minx-b.cx)*.45,ty=b.cy+(b.miny-b.cy)*.45;if(inPoly(tx,ty,p)){sol.cyl(tx,h+.75,ty,.6,1.1,'y',10,[.08,.08,.09]);sol.box(tx,h+.1,ty,1.1,.2,1.1,[.5,.5,.5]);}}
+    /* rooftop life: a stair and lift housing, AC condensers, an antenna on the tall ones */
+    if(h>6&&!b.kiosk){const rh=hash2(Math.round(b.cx*5),Math.round(b.cy*5))>>>0;const fit=(x,y,r)=>inPoly(x,y,p)&&inPoly(x+r,y+r,p)&&inPoly(x-r,y-r,p)&&inPoly(x+r,y-r,p)&&inPoly(x-r,y+r,p);
+      const hx=b.cx+(b.maxx-b.cx)*.28,hy=b.cy+(b.maxy-b.cy)*.18;
+      if(rh%4!==0&&fit(hx,hy,1.9)){const hc=brick?[.6,.34,.26]:col.map(v=>v*.93);sol.box(hx,h+1.3,hy,2.8,2.6,3.2,hc);sol.box(hx,h+2.67,hy,3.1,.14,3.5,[.55,.55,.56]);sol.box(hx+1.41,h+1.05,hy-.6,.04,2.0,.95,[.28,.24,.2]);}
+      for(let k=0;k<1+rh%3;k++){const fx=((rh>>>(k*3))%7)/7,fy=((rh>>>(k*3+9))%7)/7;const ax=b.minx+(b.maxx-b.minx)*(.2+.6*fx),ay=b.miny+(b.maxy-b.miny)*(.2+.6*fy);
+        if(fit(ax,ay,.8)&&Math.hypot(ax-hx,ay-hy)>2.6){sol.box(ax,h+.38,ay,1.0,.72,.72,[.8,.8,.78]);sol.cyl(ax+.15,h+.75,ay,.24,.03,'y',10,[.25,.25,.26]);}}
+      if(h>24&&rh%5===0&&fit(b.cx,b.cy,.5)){sol.cyl(b.cx,h+3.5,b.cy,.06,7,'y',6,[.45,.45,.47]);sol.box(b.cx,h+5.5,b.cy,1.2,.05,.05,[.45,.45,.47]);}}
+    /* tall rectangular blocks step back into a crown, so the skyline is not a row of plain boxes */
+    if(n===4&&h>=20&&!posh&&!b.kiosk){const cx=(p[0]+p[2]+p[4]+p[6])/4,cy=(p[1]+p[3]+p[5]+p[7])/4,sides=[0,1,2,3].map(i=>Math.hypot(p[2*((i+1)%4)]-p[2*i],p[2*((i+1)%4)+1]-p[2*i+1]));
+      const d=Math.min(1.8,Math.min(...sides)*.14),th=Math.min(9,Math.max(3.2,h*.14));
+      if(d>.6){const q=[];for(let i=0;i<4;i++){const vx=cx-p[2*i],vy=cy-p[2*i+1],vl=Math.hypot(vx,vy)||1;q.push(p[2*i]+vx/vl*d*1.41,p[2*i+1]+vy/vl*d*1.41);}
+        let run2=0;for(let i=0;i<4;i++){const j=(i+1)%4,ax=q[2*i],ay=q[2*i+1],bx=q[2*j],by=q[2*j+1],L=Math.hypot(bx-ax,by-ay);const ex=bx-ax,ey=by-ay,out=ccw?[ey,0,-ex]:[-ey,0,ex];const u0=run2/13.6,u1=(run2+L)/13.6,vv=th/12.4;run2+=L;
+          WM.rtri([ax,h,ay],[bx,h,by],[bx,h+th,by],wcol,out,[u0,vv,u1,vv,u1,0]);WM.rtri([ax,h,ay],[bx,h+th,by],[ax,h+th,ay],wcol,out,[u0,vv,u1,0,u0,0]);
+          sol.rtri([ax,h+th,ay],[bx,h+th,by],[bx,h+th+.45,by],roof,out,[.01,.01,.01,.01,.01,.01]);sol.rtri([ax,h+th,ay],[bx,h+th+.45,by],[ax,h+th+.45,ay],roof,out,[.01,.01,.01,.01,.01,.01]);}
+        const U=[.01,.01,.01,.01,.01,.01];if(ccw){sol.rtri([q[0],h+th,q[1]],[q[2],h+th,q[3]],[q[4],h+th,q[5]],roof,[0,1,0],U);sol.rtri([q[0],h+th,q[1]],[q[4],h+th,q[5]],[q[6],h+th,q[7]],roof,[0,1,0],U);}
+        else{sol.rtri([q[0],h+th,q[1]],[q[4],h+th,q[5]],[q[2],h+th,q[3]],roof,[0,1,0],U);sol.rtri([q[0],h+th,q[1]],[q[6],h+th,q[7]],[q[4],h+th,q[5]],roof,[0,1,0],U);}}}
   }
   /* centre median on two-way avenues: low painted kerb, soil bed, saplings and shrubs every 4.5 m (drive-through, no collision) */
-  for(const s of mine){const w=s.w;if(w.br||w.oneway||w.hw<8.5||s.len<24)continue;
+  for(const s of mine){const w=s.w;if(true||w.br||w.oneway||w.hw<8.5||s.len<24)continue;/* removed: OSM maps real medians as two one-way roads, so a median here would stand in live lanes */
     const dx=(s.bx-s.ax)/s.len,dy=(s.by-s.ay)/s.len,nx=-dy,ny=dx,h=hAng(dx,dy);const jA=isJunction(w.nodes[s.i]),jB=isJunction(w.nodes[s.i+1]);
     const t0=jA?w.hw+9:2,t1=jB?s.len-w.hw-9:s.len-2;if(t1-t0<6)continue;const rnd=mulberry32(hash2(Math.round(s.ax*7),Math.round(s.ay*7)));
     for(let t=t0;t<t1;t+=3){const L=Math.min(3,t1-t),cx=s.ax+dx*(t+L/2),cy=s.ay+dy*(t+L/2);const k=Math.floor(t/3)%2;
@@ -200,9 +224,9 @@ function buildChunk(cx,cy){
   if(W.court&&inC(W.court.sx,W.court.sy))courtAt(sol,W.court);
   cityChunk(sol,dec,mine,inC);
   doorsChunk(sol,inC,x0+CH/2,y0+CH/2);
-  return {cx,cy,v:W.version,gls:gls.mesh(),ads:ads.mesh(),cas:cas.mesh(),asp:asp.mesh(),mrk:mrk.mesh(),dec:dec.mesh(),sol:sol.mesh(),shp:shp.mesh(),glow:makeGlowMesh(glow),shad:makeGlowMesh(shad),heads};
+  return {cx,cy,v:W.version,gls:gls.mesh(),ads:ads.mesh(),cas:cas.mesh(),asp:asp.mesh(),mrk:mrk.mesh(),dec:dec.mesh(),sol:sol.mesh(),brk:brk.mesh(),shp:shp.mesh(),glow:makeGlowMesh(glow),shad:makeGlowMesh(shad),heads};
 }
-function freeChunk(c){for(const k of['cas','asp','mrk','dec','sol','shp','ads','gls','glow','shad'])freeMesh(c[k]);}
+function freeChunk(c){for(const k of['cas','asp','mrk','dec','sol','brk','shp','ads','gls','glow','shad'])if(c[k])freeMesh(c[k]);}
 function clearChunks(){for(const[,c]of CHUNKS)freeChunk(c);CHUNKS.clear();W.tG=new Map();for(const o of (typeof METRO!=='undefined'&&METRO.piers)||[])gAdd(W.tG,Math.floor(o.x/CELL),Math.floor(o.y/CELL),o);}
 function updateChunks(px,py,budgetMs){
   const R=settings.gfx==='fast'?360:settings.gfx==='ultra'?560:460;

@@ -3,6 +3,12 @@
 /* ---------- Tony is only "stuck" when he is actually inside a wall, tree or pillar; walking into a wall is not stuck ---------- */
 function tonyEmbedded(){const x=P.x,y=P.y;if(inBuilding(x,y))return true;
   const q=[];gQuery(W.tG,x,y,3,q);for(const t of q){if(t.pole&&PDOWN.has(t.pole.key))continue;if(Math.hypot(t.x-x,t.y-y)<(t.r||.3)+.12)return true;}
+  /* inside any vehicle's box counts too: parked, moving, his own bike, a work-site lorry */
+  const inBox=(vx,vy,h,len,wid)=>{const dx=x-vx,dy=y-vy,fx=Math.sin(h),fy=-Math.cos(h);return Math.abs(dx*fx+dy*fy)<len/2+.1&&Math.abs(dx*Math.cos(h)+dy*Math.sin(h))<wid/2+.1;};
+  const pq=[];gQuery(W.pvG||new Map(),x,y,6,pq);for(const v of pq)if(!CITY.taken.has(v.key)&&inBox(v.x,v.y,v.h,v.len,v.wid))return true;
+  for(const a of agents)if(Math.abs(a.x-x)<8&&Math.abs(a.y-y)<8&&inBox(a.x,a.y,a.h,a.t.len,a.t.wid))return true;
+  for(const w of CITY.works||[])if(inBox(w.x,w.y,w.h,7.6,2.4))return true;
+  if(FOOT.parked&&VEH[FOOT.parked.type||P.type]){const pm=playerModel(FOOT.parked.type||P.type);if(inBox(FOOT.parked.x,FOOT.parked.y,FOOT.parked.h,pm.len||4,pm.wid||1.8))return true;}
   return false;}
 
 /* ---------- parked vehicles have mass: a bike gets dragged along, a car gets shoved, a bus barely moves ---------- */
@@ -66,8 +72,8 @@ function carVsStations(){
   for(const st of METRO.stations){if(Math.abs(st.x-P.x)>40||Math.abs(st.y-P.y)>40)continue;
     const fx=Math.sin(P.h),fy=-Math.cos(P.h);
     for(const k of[-.45,0,.45]){const sx=P.x+fx*P.len*k,sy=P.y+fy*P.len*k;const[u,v]=stLocal(st,sx,sy);const au=Math.abs(u),r=P.wid*.4;
-      if(au>12.1-r&&au<14.8+r&&v>-6.6-r&&v<8.6+r){/* inside a staircase: push out the short way */
-        const c=Math.cos(st.h),s=Math.sin(st.h);const outs=[[Math.sign(u)*(14.8+r-au),0],[-Math.sign(u)*(au-(12.1-r)),0],[0,-(v-(-6.6-r))],[0,8.6+r-v]];
+      if(au>12.1-r&&au<14.8+r&&v>STAIR.z0-.1-r&&v<STAIR.z0+18.1+r){/* inside a staircase: push out the short way */
+        const c=Math.cos(st.h),s=Math.sin(st.h);const outs=[[Math.sign(u)*(14.8+r-au),0],[-Math.sign(u)*(au-(12.1-r)),0],[0,-(v-(STAIR.z0-.1-r))],[0,STAIR.z0+18.1+r-v]];
         let bo=outs[0];for(const o of outs)if(Math.hypot(o[0],o[1])<Math.hypot(bo[0],bo[1]))bo=o;
         P.x+=bo[0]*c-bo[1]*s;P.y+=bo[0]*s+bo[1]*c;const rel=Math.abs(P.s);P.s*=-.15;P.vx=P.vy=0;P.bumped=true;if(rel>2.5)crash(rel,'Hit the metro stairs!',rel>8?20:0);else Hap.rumble&&Hap.rumble();return;}}}}
 
@@ -78,7 +84,7 @@ function carVsStations(){
 const TH={cool:0};
 function trafficHitsTony(dt){
   TH.cool=Math.max(0,TH.cool-dt);
-  if(!FOOT.on||FOOT.ride||INT.on||METRO.ride||(P.elev||0)>1.5||LIFE.z>.45||LIFE.dead||TH.cool>0)return;
+  if(!FOOT.on||FOOT.ride||INT.on||METRO.ride||(P.elev||0)>1.5||LIFE.z>.45||LIFE.dead||TH.cool>0||LIFE.downT>0)return;
   if(typeof ROOF!=='undefined'&&ROOF.a)return;
   const list=[];for(const a of agents)list.push([a,a.t.len,a.t.wid,a.v||0]);for(const c of COP.list)list.push([c,4.55,1.86,c.v||0]);
   for(const[a,len,wid,sp]of list){if(sp<3.2)continue;const dx=P.x-a.x,dy=P.y-a.y;if(dx*dx+dy*dy>(len*len+wid*wid)*.35+4)continue;

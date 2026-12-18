@@ -68,7 +68,7 @@ function shadowPass(dt){
   const c=M4.xform(SHV.view,cx,0,cz),tx=2*ext/size,sx=Math.round(c[0]/tx)*tx,sy=Math.round(c[1]/tx)*tx;
   ortho(SHV.proj,sx-ext,sx+ext,sy-ext,sy+ext,1,800);M4.mul(SHV.lvp,SHV.proj,SHV.view);
   shadowBegin(SHV.lvp);
-  for(const[,ch]of CHUNKS){const d=Math.hypot((ch.cx+.5)*CH-cx,(ch.cy+.5)*CH-cz);if(d>ext*1.45+CH)continue;drawShadow(ch.sol);drawShadow(ch.ads);if(ch.gls)drawShadow(ch.gls);}
+  for(const[,ch]of CHUNKS){const d=Math.hypot((ch.cx+.5)*CH-cx,(ch.cy+.5)*CH-cz);if(d>ext*1.45+CH)continue;drawShadow(ch.sol);if(ch.brk&&ch.brk.n)drawShadow(ch.brk);drawShadow(ch.ads);if(ch.gls)drawShadow(ch.gls);}
   for(const s of METRO.sections)if(Math.hypot(s.x-cx,s.y-cz)<ext*1.5+160)drawShadow(s.mesh);
   for(const v of W.parkedV||[]){if(Math.hypot(v.x-cx,v.y-cz)>ext*1.4)continue;M4.model(TM,v.x,v.roll?Math.sin(Math.abs(v.roll))*.32:0,v.y,-v.h,0,v.roll||0);drawShadow(pvModel(v).body,TM);}
   if(dyn){
@@ -152,6 +152,7 @@ function metroBent(x,y){const sg=onCarriageway(x,y);if(!sg)return null;const dx=
 function stationCols(st){if(st.cols)return st.cols;const c=Math.cos(st.h),sn=Math.sin(st.h);st.cols=[];
   for(const z of[-24,-8,8,24])for(const s of[-1,1])for(const u of[7,11.2]){const x=st.x+c*u*s-sn*z,y=st.y+sn*u*s+c*z;if(!onCarriageway(x,y)){st.cols.push({u:u*s,z,x,y});break;}}
   return st.cols;}
+const STAIR={n:48,rise:12.05/48,tread:16/48,z0:-9.5};/* metro stairs: 25 cm risers, 33 cm treads, 16 m flight */
 function stationGeo(mb,st){
   mb.save();mb.tr(st.x,0,st.y);mb.rotY(-st.h);
   const wall=[.9,.89,.86],gl=[.35,.5,.6],col=hexRGB(st.l.col[0]);
@@ -160,8 +161,15 @@ function stationGeo(mb,st){
   mb.box(0,17.2,0,25,.5,66,[.85,.85,.86]);mb.tbox(0,17.4,0,25,66,10,60,2.2,[.78,.79,.82]);
   for(const cl of stationCols(st))mb.cyl(cl.u,4.8,cl.z,.7,9.6,'y',10,[.72,.71,.68]);
   /* staircases down to both footpaths */
-  for(const s of[-1,1]){for(let k=0;k<14;k++){const y=k*.72,zz=-6+k*.95;mb.box(s*13.4,y/2+.05,zz,2.6,y+.1,.95,[.75,.74,.71]);}
-    mb.box(s*12.4,5.6,7,.12,11.2,.12,[.5,.5,.5]);mb.box(s*14.6,5.6,7,.12,11.2,.12,[.5,.5,.5]);mb.box(s*13.5,11,6.5,3.2,.25,3.4,[.7,.69,.66]);}
+  const SR=STAIR.rise,ST=STAIR.tread,N=STAIR.n,Z0=STAIR.z0,ang=Math.atan2(SR,ST),run=N*ST,rl=Math.hypot(run,N*SR);
+  for(const s of[-1,1]){const u=s*13.4;
+    for(let k=0;k<N;k++){const top=(k+1)*SR,zz=Z0+(k+.5)*ST;mb.box(u,top/2,zz,2.6,top,ST+.01,k%2?[.74,.73,.7]:[.77,.76,.73]);mb.box(u,top+.004,zz-ST/2+.03,2.6,.012,.05,[.55,.5,.3]);}
+    mb.box(u,12.05/2,Z0+run+1.0,2.6,12.05,2.0,[.74,.73,.7]);                                 /* landing */
+    mb.box(u,10.2,Z0+run/2,2.9,.35,run+.2,[.62,.61,.58]);                                   /* stringer soffit under the flight */
+    for(const e of[-1.33,1.33]){const ux=u+e;
+      for(let t=0;t<=run+.01;t+=2.0){const y=Math.min(12.05,(t/ST)*SR);mb.box(ux,y+.5,Z0+t,.06,1.0,.06,[.32,.33,.35]);}     /* posts */
+      for(const hy of[1.0,.55]){mb.save();mb.tr(ux,hy+SR/2,Z0+run/2);mb.rotX(-ang);mb.box(0,0,0,.07,.07,rl,hy>.9?[.62,.63,.66]:[.35,.36,.38]);mb.restore();}   /* handrail and mid-rail */
+      mb.box(ux,12.05+1.0,Z0+run+1.0,.07,.07,2.0,[.62,.63,.66]);mb.box(ux,12.05+.5,Z0+run+2.0,.06,1.0,.06,[.32,.33,.35]);}}
   mb.restore();
 }
 function metroCar(colHex,front){
@@ -278,7 +286,7 @@ function buildCity(data){
   /* work sites: godowns with lorries to load or unload */
   CITY.works=[];CITY.workers=[];
   const segsN=W.segs.filter(s=>s.len>35&&!s.w.br&&s.w.hw>=3).map(s=>({s,d:Math.hypot((s.ax+s.bx)/2-P.x,(s.ay+s.by)/2-P.y)})).filter(o=>o.d>60&&o.d<900).sort((a,b)=>a.d-b.d);
-  const names=['Sri Lakshmi Traders godown','KR Market wholesale','Annapoorna Rice Depot','Balaji Cement Agency','Yeshwanthpur APMC yard','Ganesh Kirana Wholesale'];
+  const names=settings.city==='blr'?['Sri Lakshmi Traders godown','KR Market wholesale','Annapoorna Rice Depot','Balaji Cement Agency','Yeshwanthpur APMC yard','Ganesh Kirana Wholesale']:['Harbor Freight Depot','Dockside Wholesale','Bayline Produce Market','Coastal Cement Supply','Pier 9 Rice Warehouse','Westside Grocers Wholesale'];
   for(const o of segsN){if(CITY.works.length>=4)break;const s=o.s;for(const side of[1,-1]){const[x,y]=segPt(s,s.len*.5,(s.w.hw+1.6)*side);const ux=(x-(s.ax+s.bx)/2),uy=(y-(s.ay+s.by)/2),ul=Math.hypot(ux,uy)||1;
       const wf=wallFacing(x+ux/ul*2.5,y+uy/ul*2.5,-ux/ul,-uy/ul);if(!wf)continue;if(CITY.works.some(w=>Math.hypot(w.gx-x,w.gy-y)<250))continue;
       const h=side>0?s.h:s.h+Math.PI;const[lx,ly]=segPt(s,s.len*.5+(side>0?-3:3),(s.w.hw+1.0)*side);const fx=Math.sin(h),fy=-Math.cos(h);

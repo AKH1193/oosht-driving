@@ -399,6 +399,7 @@ function renderScene(dt){
   /* solid world */
   gl.enable(gl.DEPTH_TEST);gl.depthMask(true);
   for(const c of vis)drawLit(c.sol,null,{tex:TEX.wall,emTex:TEX.wallE,emiK:night*1.05});
+  for(const c of vis)if(c.brk&&c.brk.n)drawLit(c.brk,null,{tex:TEX.brick||TEX.wall,emTex:TEX.brickE||TEX.wallE,emiK:night*1.05});
   {const G=glassTex();for(const c of vis)if(c.gls&&c.gls.n)drawLit(c.gls,null,{tex:G.t,emTex:G.e,emiK:.08+night*.85});}
   gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(-1.5,-4);for(const c of vis)drawLit(c.shp,null,{tex:TEX.shop,emTex:TEX.shopE});
   {const at=adsTex().tex;for(const c of vis)drawLit(c.ads,null,{tex:at,emTex:at,emiK:.12+night*.5});}gl.polygonOffset(0,0);gl.disable(gl.POLYGON_OFFSET_FILL);

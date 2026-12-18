@@ -1,0 +1,1 @@
+const fs=require('fs');module.exports=async(p,E,shot)=>{const o=await E(()=>window.__oosht.facadePreview());for(const k in o)fs.writeFileSync(__dirname+'/fac_'+k+'.jpg',Buffer.from(o[k].split(',')[1],'base64'));};
