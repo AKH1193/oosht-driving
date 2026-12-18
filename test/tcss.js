@@ -1,0 +1,3 @@
+module.exports=async(p,E,shot)=>{await p.waitForTimeout(1000);
+  console.log(JSON.stringify(await E(()=>{const out=[];for(const id of['gCam','gPause','btnGas','joy']){const el=document.getElementById(id);if(!el){out.push({id,none:1});continue;}const cs=getComputedStyle(el);out.push({id,cls:el.className,bg:cs.backgroundImage.slice(0,50),bgc:cs.backgroundColor,bf:cs.backdropFilter,bd:cs.borderTopWidth+' '+cs.borderTopColor});}
+   const ss=[...document.styleSheets].map(s=>{try{return [...s.cssRules].filter(r=>r.selectorText&&/gCam|ctl-act/.test(r.selectorText)).map(r=>r.cssText.slice(0,160));}catch(e){return []}}).flat();out.push(ss.slice(0,8));return out;})));};

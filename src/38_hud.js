@@ -25,7 +25,7 @@ const pedalIco=g=>`<svg viewBox="0 0 40 52" class="gp" aria-hidden="true"><rect 
 #hud .hud-tc{top:calc(6px + env(safe-area-inset-top,0px))}
 #hud .sig{padding:3px 8px;gap:6px;background:rgba(0,0,0,.35);border:0}#hud .sig span{display:none}#hud .sig b{font-size:18px}#hud .sig .lamps i{width:9px;height:9px}
 /* the stat stack */
-#gStat{position:absolute;top:calc(8px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));display:flex;gap:10px;align-items:flex-start;pointer-events:none;z-index:3}
+#gStat{position:absolute;top:calc(8px + env(safe-area-inset-top,0px));right:calc(12px + 128px + 14px + env(safe-area-inset-right,0px));display:flex;gap:10px;align-items:flex-start;pointer-events:none;z-index:3}
 #gStat .col{display:grid;justify-items:end;gap:0;font-family:WCDisplay,Impact,sans-serif;font-weight:800;line-height:1;letter-spacing:.03em;
   text-shadow:-2px -2px 0 #000,2px -2px 0 #000,-2px 2px 0 #000,2px 2px 0 #000,0 3px 4px rgba(0,0,0,.5)}
 #gStat .clk{font-size:30px;color:#8FE6FF}#gStat .money{font-size:28px;color:#74F08A}
@@ -42,9 +42,9 @@ const pedalIco=g=>`<svg viewBox="0 0 40 52" class="gp" aria-hidden="true"><rect 
 #hud.m-drive #gStat .wbox,#hud.m-fly #gStat .wbox{display:none}
 #gTrip{position:absolute;top:calc(68px + env(safe-area-inset-top,0px));left:calc(16px + env(safe-area-inset-left,0px));max-width:260px;text-align:left;font:700 13px WCHud,system-ui;color:#fff;text-shadow:0 0 3px #000,0 1px 2px #000;pointer-events:none}
 #gTrip b{color:#FFC72C}
-/* radar bottom left, GTA style */
-#hud #mini{position:absolute;left:calc(16px + env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));width:128px;height:128px;border:3px solid #26282C;box-shadow:0 0 0 2px rgba(240,238,232,.9),0 3px 10px rgba(0,0,0,.5);opacity:1!important;z-index:4}
-#hud #wpChip{top:auto;left:calc(16px + 64px + env(safe-area-inset-left,0px));bottom:calc(150px + env(safe-area-inset-bottom,0px));padding:2px 8px;font-size:11px;background:rgba(0,0,0,.45);border:0;max-width:200px;overflow:hidden;text-overflow:ellipsis}
+/* radar top right, clear of the joystick; the stat stack sits to its left */
+#hud #mini{position:absolute;right:calc(12px + env(safe-area-inset-right,0px));top:calc(10px + env(safe-area-inset-top,0px));left:auto;bottom:auto;width:128px;height:128px;border:3px solid #26282C;box-shadow:0 0 0 2px rgba(240,238,232,.9),0 3px 10px rgba(0,0,0,.5);opacity:1!important;z-index:4}
+#hud #wpChip{top:calc(10px + 128px + 10px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));left:auto;bottom:auto;max-width:180px;padding:2px 8px;font-size:11px;background:rgba(0,0,0,.45);border:0;max-width:200px;overflow:hidden;text-overflow:ellipsis}
 #hud .trip{display:none!important}
 /* top-left pause and phone */
 #gTL{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));left:calc(14px + env(safe-area-inset-left,0px));display:flex;gap:10px;z-index:4}
