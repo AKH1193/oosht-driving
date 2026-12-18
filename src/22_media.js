@@ -101,7 +101,7 @@ function introSound(k){const c=Snd.ctx;if(!c||c.state!=='running')return;const t
 function introRun(){
   const cv=$('#intro'),c=cv.getContext('2d');const dpr=Math.min(2,devicePixelRatio||1);const w=cv.clientWidth*dpr,h=cv.clientHeight*dpr;cv.width=w;cv.height=h;
   MOV.started=false;INTRO.t0=performance.now();
-  const go=()=>{INTRO.t0=performance.now();MOV.started=false;const frame=()=>{if(INTRO.done)return;const t=(performance.now()-INTRO.t0)/1000;let end=false;try{end=introFilm(c,w,h,dpr,t);}catch(e){console.error(e);end=true;}if(end){introEnd();return;}requestAnimationFrame(frame);};requestAnimationFrame(frame);};
+  let w2=w,h2=h;const go=()=>{INTRO.t0=performance.now();MOV.started=false;const frame=()=>{if(INTRO.done)return;const nw=cv.clientWidth*dpr,nh=cv.clientHeight*dpr;if(nw&&nh&&(nw!==w2||nh!==h2)){w2=nw;h2=nh;cv.width=nw;cv.height=nh;}const t=(performance.now()-INTRO.t0)/1000;let end=false;try{end=introFilm(c,w2,h2,dpr,t);}catch(e){console.error(e);end=true;}if(end){introEnd();return;}requestAnimationFrame(frame);};requestAnimationFrame(frame);};
   /* wait (briefly) for the game fonts so the first titles never flash in a fallback face */
   const fl=document.fonts&&document.fonts.load?Promise.all(['WCDisplay','WCLogo','WCScript','WCHud'].map(f=>document.fonts.load(`40px ${f}`))):Promise.resolve();
   Promise.race([fl,new Promise(r=>setTimeout(r,700))]).then(go,go);}

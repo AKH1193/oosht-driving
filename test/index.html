@@ -166,7 +166,7 @@ button:focus-visible{outline:2px solid var(--auto-yellow);outline-offset:2px}
 #btnRadio{font-size:10px;letter-spacing:.06em}
 #intro{position:absolute;inset:0;width:100%;height:100%;display:block}
 #splash .tap{position:absolute;bottom:calc(18px + env(safe-area-inset-bottom,0px));left:0;right:0;text-align:center;color:rgba(237,235,228,.55);font-size:12px;letter-spacing:.2em;font-family:var(--ui)}
-#splash .ttl{display:none;position:relative;display:flex;flex-direction:column;align-items:center;gap:14px;mix-blend-mode:screen}
+#splash .ttl{display:none!important}
 button.padfocus{outline:3px solid var(--auto-yellow);outline-offset:2px}
 #padChip{position:absolute;left:50%;bottom:calc(10px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);padding:4px 12px;font-size:12px;font-weight:700;white-space:nowrap}
 
@@ -6530,7 +6530,7 @@ function introSound(k){const c=Snd.ctx;if(!c||c.state!=='running')return;const t
 function introRun(){
   const cv=$('#intro'),c=cv.getContext('2d');const dpr=Math.min(2,devicePixelRatio||1);const w=cv.clientWidth*dpr,h=cv.clientHeight*dpr;cv.width=w;cv.height=h;
   MOV.started=false;INTRO.t0=performance.now();
-  const go=()=>{INTRO.t0=performance.now();MOV.started=false;const frame=()=>{if(INTRO.done)return;const t=(performance.now()-INTRO.t0)/1000;let end=false;try{end=introFilm(c,w,h,dpr,t);}catch(e){console.error(e);end=true;}if(end){introEnd();return;}requestAnimationFrame(frame);};requestAnimationFrame(frame);};
+  let w2=w,h2=h;const go=()=>{INTRO.t0=performance.now();MOV.started=false;const frame=()=>{if(INTRO.done)return;const nw=cv.clientWidth*dpr,nh=cv.clientHeight*dpr;if(nw&&nh&&(nw!==w2||nh!==h2)){w2=nw;h2=nh;cv.width=nw;cv.height=nh;}const t=(performance.now()-INTRO.t0)/1000;let end=false;try{end=introFilm(c,w2,h2,dpr,t);}catch(e){console.error(e);end=true;}if(end){introEnd();return;}requestAnimationFrame(frame);};requestAnimationFrame(frame);};
   /* wait (briefly) for the game fonts so the first titles never flash in a fallback face */
   const fl=document.fonts&&document.fonts.load?Promise.all(['WCDisplay','WCLogo','WCScript','WCHud'].map(f=>document.fonts.load(`40px ${f}`))):Promise.resolve();
   Promise.race([fl,new Promise(r=>setTimeout(r,700))]).then(go,go);}
