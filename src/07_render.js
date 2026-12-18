@@ -67,6 +67,8 @@ function signalPole(mb,S,arm,heads){
   heads.push({x,y,ang:oa,arm});
 }
 function shedAt(mb,g){
+  {const c=Math.cos(g.h),s=Math.sin(g.h),W2=(lx,lz)=>[g.sx+c*lx-s*lz,g.sy+s*lx+c*lz];/* the shed walls are solid; the front stays open */
+   for(let z=-1.9;z<=1.91;z+=.95)for(const x of[-2.9,2.9])colAdd(...W2(x,z),.32);for(let x=-2.4;x<=2.41;x+=.95)colAdd(...W2(x,2.05),.32);}
   mb.save();mb.tr(g.sx,0,g.sy);mb.rotY(-g.h);
   const tin=[.3,.42,.55],wall=[.62,.6,.55];
   mb.box(-2.9,1.6,0,.15,3.2,4.2,wall);mb.box(2.9,1.6,0,.15,3.2,4.2,wall);mb.box(0,1.6,2.05,5.9,3.2,.15,wall);

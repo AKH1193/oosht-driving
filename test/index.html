@@ -2369,6 +2369,8 @@ function signalPole(mb,S,arm,heads){
   heads.push({x,y,ang:oa,arm});
 }
 function shedAt(mb,g){
+  {const c=Math.cos(g.h),s=Math.sin(g.h),W2=(lx,lz)=>[g.sx+c*lx-s*lz,g.sy+s*lx+c*lz];/* the shed walls are solid; the front stays open */
+   for(let z=-1.9;z<=1.91;z+=.95)for(const x of[-2.9,2.9])colAdd(...W2(x,z),.32);for(let x=-2.4;x<=2.41;x+=.95)colAdd(...W2(x,2.05),.32);}
   mb.save();mb.tr(g.sx,0,g.sy);mb.rotY(-g.h);
   const tin=[.3,.42,.55],wall=[.62,.6,.55];
   mb.box(-2.9,1.6,0,.15,3.2,4.2,wall);mb.box(2.9,1.6,0,.15,3.2,4.2,wall);mb.box(0,1.6,2.05,5.9,3.2,.15,wall);
@@ -5042,7 +5044,7 @@ function cityChunk(sol,dec,mine,inC){
     if(false&&r()<.12&&!poshS){const t=s.len*(.2+r()*.6),sd=r()<.5?1:-1;const x=s.ax+dx*t+dy*(w.hw+1.3)*sd,y=s.ay+dy*t-dx*(w.hw+1.3)*sd;if(!inBuilding(x,y)&&roadClear(x,y,.4)){
       {const hk=W.props._hk||(W.props._hk=new Set());const key='heap'+Math.round(x*10)+'_'+Math.round(y*10);if(!hk.has(key)){hk.add(key);for(let k=0;k<7;k++){const a=r()*TAU,rr=r()*.8;const kk=key+'_'+k;const st=LIFE.propState.get(kk);const o={key:kk,kind:'bag',x:x+Math.cos(a)*rr,y:y+Math.sin(a)*rr,h:r()*TAU,z:0,vx:0,vy:0,vz:0,down:false,pitch:0,col:k%5};if(st)Object.assign(o,st);W.props.push(o);gAddBox(W.prG,o.x,o.y,o.x,o.y,o);}}}
       dec.quad([x-1.3,.04,y-1.1],[x+1.3,.04,y-1.1],[x+1.3,.04,y+1.1],[x-1.3,.04,y+1.1],[.24,.22,.18],[0,1,0]);}}
-    else if(r()<.04){const t=s.len*(.2+r()*.6),sd=r()<.5?1:-1;const x=s.ax+dx*t+dy*(w.hw+1.2)*sd,y=s.ay+dy*t-dx*(w.hw+1.2)*sd;if(!inBuilding(x,y)){sol.save();sol.tr(x,0,y);sol.rotY(-s.h);
+    else if(r()<.04){const t=s.len*(.2+r()*.6),sd=r()<.5?1:-1;const x=s.ax+dx*t+dy*(w.hw+1.2)*sd,y=s.ay+dy*t-dx*(w.hw+1.2)*sd;if(!inBuilding(x,y)&&roadClear(x,y,.7)&&!nearSignal(x,y,5)){{const ch=Math.cos(s.h),sh=Math.sin(s.h);for(const q of[-.4,.4])colAdd(x+ch*q,y+sh*q,.42);}sol.save();sol.tr(x,0,y);sol.rotY(-s.h);
       sol.box(-.4,.5,0,.7,1,.6,[.15,.45,.2]);sol.box(.4,.5,0,.7,1,.6,[.2,.35,.7]);sol.box(-.4,1.03,0,.74,.06,.64,[.1,.3,.15]);sol.box(.4,1.03,0,.74,.06,.64,[.12,.22,.5]);sol.restore();}}
   }
   for(const b of W.busStops||[]){if(!inC(b.x,b.y))continue;{const fx=Math.sin(b.h),fy=-Math.cos(b.h),nx=-Math.cos(b.h)*b.side,ny=-Math.sin(b.h)*b.side;for(const k of[-1.6,0,1.6])colAdd(b.x+fx*k+nx*.9,b.y+fy*k+ny*.9,.45);}}
@@ -10384,6 +10386,38 @@ html body #hud #mini{border:3px solid rgba(255,255,255,.55)!important;box-shadow
 `;document.head.appendChild(st);
  /* stay last in the head so nothing added later outranks it */
  setTimeout(()=>document.head.appendChild(st),1500);addEventListener('load',()=>document.head.appendChild(st));}
+
+/* ================= GTA 69: things stand where they would in real life, and they are solid.
+   Vendors, food carts, sitters, kiosks, bins, props and pickups only on footpaths: never in a carriageway, never on
+   highways or wide arterials. Bins, garage sheds and people block Tony instead of letting him walk through ================= */
+const BIGROAD=new Set(['motorway','trunk','primary']);
+function onFootpath(x,y,m){return roadClear(x,y,m)&&!inBuilding(x,y);}
+/* static street people (vendors with carts, people sitting or lying) */
+{const _ssP=spawnStatic;spawnStatic=function(){const o=_ssP();if(!o)return o;
+  if(o.s&&BIGROAD.has(o.s.w.cls))return null;
+  if(!onFootpath(o.x,o.y,.5))return null;
+  if(o.cart!=null&&!onFootpath(o.cx,o.cy,.75))return null;
+  return o;};}
+/* kiosks and food carts at venues */
+{const _vaP=venueAtPoint;venueAtPoint=function(kind,name,px,py,real,seg,side){const v=_vaP(kind,name,px,py,real,seg,side);if(!v)return v;
+  if(!roadClear(v.x,v.y,.35))return null;
+  if(v.cart){const n=nearestSeg(v.cx,v.cy,30,q=>!q.w.br);if(n.seg&&BIGROAD.has(n.seg.w.cls))return null;if(!onFootpath(v.cx,v.cy,.7))return null;}
+  return v;};}
+/* props and pickups: off the carriageway */
+{const _blP=buildLifeWorld;buildLifeWorld=function(){const r=_blP.apply(this,arguments);try{
+  W.props=W.props.filter(o=>roadClear(o.x,o.y,.4));W.prG=new Map();for(const o of W.props)gAddBox(W.prG,o.x,o.y,o.x,o.y,o);
+  W.pick=W.pick.filter(k=>k.temp||roadClear(k.x,k.y,.3));}catch(e){}return r;};}
+
+/* ---------- people are bodies: Tony bumps into them and nudges them aside ---------- */
+function footVsPeople(){
+  if(!FOOT.on||FOOT.ride||INT.on||METRO.ride||(P.elev||0)>.8||LIFE.z>.4)return;
+  for(const p of peds){if(p.dead)continue;const dx=P.x-p.x,dy=P.y-p.y;if(Math.abs(dx)>1.2||Math.abs(dy)>1.2)continue;
+    const R=p.state==='static'&&p.kind==='lie'?.75:p.state==='down'?.6:.5,d=Math.hypot(dx,dy);if(d>=R||d<1e-4)continue;
+    const push=R-d,nx=dx/d,ny=dy/d;const movable=p.state!=='static'&&p.state!=='down'&&p.cart==null;
+    const k=movable?.55:1;const tx=P.x+nx*push*k,ty=P.y+ny*push*k;if(!inBuilding(tx,ty)){P.x=tx;P.y=ty;}
+    if(movable){const qx=p.x-nx*push*.45,qy=p.y-ny*push*.45;if(!inBuilding(qx,qy)){p.x=qx;p.y=qy;}}}}
+{const _ufP=updateFoot;updateFoot=function(dt){_ufP(dt);try{footVsPeople();}catch(e){}};}
+Object.assign(window.__oosht||{},{footVsPeople,onFootpath});
 
 })();
 </script>
