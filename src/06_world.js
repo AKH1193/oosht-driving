@@ -2,7 +2,7 @@
 const HW={motorway:10.5,trunk:10,primary:9,secondary:7,tertiary:5.5,unclassified:4.4,residential:4.2,living_street:3.4,service:3};
 const RANK={motorway:6,trunk:5,primary:4,secondary:3,tertiary:2,unclassified:1,residential:1,living_street:0,service:0};
 const LIMIT={motorway:100,trunk:80,primary:60,secondary:50,tertiary:50,unclassified:40,residential:30,living_street:20,service:20};
-const BCOL=['#F7A8C8','#9FE3C9','#7FD6E0','#FFC9A3','#FFE48A','#C9B6F2','#FF9F8E','#A8D8FF','#F7F3EA','#B8F0A6','#FFD1E8','#8FD3C8','#F9B97A','#E6E1FF'];
+const BCOL=['#E8E2D6','#D9D2C3','#C9C4BA','#BDB7AD','#E3D5BC','#D4C3A3','#B9A58C','#A8A29A','#9E8E7E','#B07D62','#C2A68A','#DAD6CF','#CFC6B2','#BFC4C4','#D8CDB6','#A99E8C'];/* stucco, concrete, sandstone, brick, faded paint */
 const GARAGE_NAMES=['Sri Manjunatha Auto Works','Lakshmi Puncture Shop','Balaji Two Wheeler Service','Sri Ganesh Motors','Annappa Garage','Venkateshwara Auto Repairs','Raju Mechanic Shed','Basava Auto Garage','Maruthi Service Point','Chamundi Motor Works'];
 const W={ways:[],segs:[],nodes:new Map(),sG:new Map(),bld:[],bG:new Map(),areas:[],hz:[],hG:new Map(),sigs:[],sigG:new Map(),garages:[],pois:[],pG:new Map(),places:[],tG:new Map(),
   source:'demo',label:'',bounds:{x0:-1,y0:-1,x1:1,y1:1},version:0,realSignals:null,center:{x:0,y:0},radius:1300};

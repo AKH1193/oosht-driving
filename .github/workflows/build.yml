@@ -50,18 +50,18 @@ jobs:
           exit 1
 
       - name: Name the APK
-        run: cp app/build/outputs/apk/release/app-release.apk wise-city.apk
+        run: cp app/build/outputs/apk/release/app-release.apk gta-69.apk
 
       - uses: actions/upload-artifact@v4
         with:
-          name: wise-city.apk
-          path: wise-city.apk
+          name: gta-69.apk
+          path: gta-69.apk
 
       - name: Publish the download
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0.${{ github.run_number }}
-          name: Wise City 1.0.${{ github.run_number }}
-          body: Install wise-city.apk on your Android phone.
-          files: wise-city.apk
+          name: GTA 69 1.0.${{ github.run_number }}
+          body: Install gta-69.apk on your Android phone.
+          files: gta-69.apk
           make_latest: true

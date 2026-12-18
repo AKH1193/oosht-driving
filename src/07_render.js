@@ -234,13 +234,13 @@ function solar(date,lat,lon){
 const TODFIX={dawn:{el:-2,az:-1.7,haH:-6},noon:{el:78,az:.3,haH:0},evening:{el:6,az:1.6,haH:5.4},night:{el:-25,az:2.5,haH:9}};
 /* keyframes by sun elevation: sky top, horizon, ground ambient, sky ambient, sun colour */
 const TODK=[
-  /* vivid palette: violet nights, magenta and orange dusks, deep blue tropical noons */
-  [-14,{top:[.06,.04,.2],hor:[.3,.14,.4],sky:[.34,.3,.52],gnd:[.17,.14,.22],sun:[.4,.4,.66],fog:[.2,.12,.34]}],
-  [-5,{top:[.16,.1,.4],hor:[.85,.32,.55],sky:[.42,.34,.52],gnd:[.22,.16,.22],sun:[.55,.38,.55],fog:[.6,.3,.52]}],
-  [2,{top:[.3,.3,.7],hor:[1,.5,.36],sky:[.52,.44,.52],gnd:[.27,.2,.18],sun:[1,.58,.36],fog:[.98,.6,.5]}],
-  [10,{top:[.22,.5,.95],hor:[1,.78,.55],sky:[.58,.56,.6],gnd:[.33,.28,.22],sun:[1.05,.82,.58],fog:[.95,.82,.7]}],
-  [25,{top:[.12,.48,1],hor:[.62,.86,1],sky:[.6,.64,.7],gnd:[.36,.32,.26],sun:[1.05,.98,.86],fog:[.68,.86,1]}],
-  [60,{top:[.08,.45,1],hor:[.66,.88,1],sky:[.62,.66,.72],gnd:[.38,.34,.28],sun:[1.1,1.04,.92],fog:[.72,.88,1]}],
+  /* natural palette: dark navy nights with moonlight, warm low-sun dusks, clear blue days */
+  [-14,{top:[.012,.02,.05],hor:[.05,.07,.12],sky:[.2,.22,.28],gnd:[.11,.11,.12],sun:[.28,.32,.42],fog:[.05,.065,.1]}],
+  [-5,{top:[.05,.09,.22],hor:[.42,.34,.34],sky:[.3,.31,.37],gnd:[.17,.16,.16],sun:[.46,.4,.4],fog:[.26,.25,.28]}],
+  [2,{top:[.16,.28,.55],hor:[.92,.6,.4],sky:[.48,.46,.48],gnd:[.26,.22,.19],sun:[1,.62,.4],fog:[.8,.64,.52]}],
+  [10,{top:[.24,.45,.78],hor:[.88,.78,.66],sky:[.55,.56,.59],gnd:[.31,.28,.24],sun:[1.02,.86,.68],fog:[.8,.78,.74]}],
+  [25,{top:[.24,.47,.82],hor:[.7,.8,.9],sky:[.6,.62,.66],gnd:[.34,.31,.27],sun:[1.04,.97,.88],fog:[.72,.79,.86]}],
+  [60,{top:[.2,.43,.8],hor:[.7,.8,.9],sky:[.62,.64,.68],gnd:[.36,.33,.29],sun:[1.06,1.01,.93],fog:[.74,.8,.87]}],
 ];
 let TOD={el:40,phase:'day',label:'Day',night:0,sunDir:[0,1,0]};
 function computeTod(){

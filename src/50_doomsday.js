@@ -4,7 +4,7 @@
    motif that resolves down into minor, bending trombones, taiko and anvils, rising violins, an analog arpeggio and a dark
    choir. The same engine plays the 2:30 main-menu theme, a 30-second loading loop and a Rift sting ================= */
 const DOOM={bus:null,verb:null,img:null,imgOk:false};
-{const im=new Image();im.onload=()=>{DOOM.imgOk=true;};im.src='wisecity_logo.jpg';DOOM.img=im;}
+{const im=new Image();im.onload=()=>{DOOM.imgOk=true;};im.src='gta69_logo.jpg';DOOM.img=im;}
 const STEP88=60/88/4;
 /* the arrangement, by seconds: intro is the score compressed to 38 s, the menu theme runs the full 2:30 */
 const DOOM_INTRO={name:'doom-intro',doom:true,bpm:88,len:38,sec:[['omen',0],['motif',8.18],['incursion',16.36],['climax',25.9],['after',32.73]]};
@@ -110,7 +110,7 @@ function dSil(c,w,h,k){c.save();c.translate(w/2,h*.78);const s=Math.min(w,h)/380
 function dBackdrop(w,h){if(DF.bd&&DF.bd.w===w&&DF.bd.h===h)return DF.bd.cv;const cv=document.createElement('canvas');cv.width=w;cv.height=h;const c=cv.getContext('2d');const im=DOOM.img,ar=im.width/im.height;
   let dw=w,dh=w/ar;if(dh<h){dh=h;dw=h*ar;}try{c.filter='blur('+Math.round(h*.04)+'px) brightness(.55)';}catch(e){}c.drawImage(im,(w-dw)/2,(h-dh)/2-dh*.08,dw,dh*1.16);c.filter='none';
   const g=c.createRadialGradient(w/2,h/2,h*.3,w/2,h/2,w*.6);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.6)');c.fillStyle=g;c.fillRect(0,0,w,h);DF.bd={w,h,cv};return cv;}
-function dLogo(c,w,h,u,T,dpr){if(!DOOM.imgOk){c.save();c.font=`900 ${Math.round(h*.22)}px WCDisplay,Impact`;c.textAlign='center';c.fillStyle='#9AA';c.fillText('WISE CITY',w/2,h*.55);c.restore();return;}
+function dLogo(c,w,h,u,T,dpr){if(!DOOM.imgOk){c.save();c.font=`900 ${Math.round(h*.22)}px WCDisplay,Impact`;c.textAlign='center';c.fillStyle='#9AA';c.fillText('GTA 69',w/2,h*.55);c.restore();return;}
   const im=DOOM.img,ar=im.width/im.height;c.drawImage(dBackdrop(w,h),0,0);
   /* the full title card, fitted (never cropped), with a soft edge into the blurred backdrop */
   let dh=h,dw=h*ar;if(dw>w){dw=w;dh=w/ar;}const z=1.12-Math.min(1,u/1.2)*.12+u*.006;dw*=z;dh*=z;
@@ -119,7 +119,7 @@ function dLogo(c,w,h,u,T,dpr){if(!DOOM.imgOk){c.save();c.font=`900 ${Math.round(
   for(const[s0,dir]of[[x0,1],[x0+dw,-1]]){const g=c.createLinearGradient(s0,0,s0+dir*dw*.12,0);g.addColorStop(0,'rgba(2,8,6,1)');g.addColorStop(1,'rgba(2,8,6,0)');c.fillStyle=g;c.fillRect(Math.min(s0,s0+dir*dw*.12),y0,dw*.12,dh);}
   /* CITY breathes with emerald energy */const p=.5+.5*Math.sin(T*5.2);c.save();c.globalCompositeOperation='lighter';const g=c.createRadialGradient(w/2,y0+dh*.72,h*.05,w/2,y0+dh*.72,dw*.38);g.addColorStop(0,`rgba(60,255,140,${.1+p*.12})`);g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(0,0,w,h);c.restore();}
 /* extreme close-ups of the title metal for the rapid cuts */
-const DCROPS=[[.30,.40,.2,.3],[.34,.72,.17,.3],[.47,.40,.16,.3],[.46,.72,.15,.3],[.57,.41,.17,.3],[.55,.72,.15,.3],[.71,.40,.2,.3],[.65,.73,.17,.3]];
+const DCROPS=[[.27,.40,.17,.3],[.62,.44,.17,.3],[.38,.36,.16,.3],[.73,.48,.16,.3],[.48,.47,.17,.3],[.45,.66,.3,.22],[.37,.44,.26,.42],[.68,.44,.24,.42]];/* close-ups of G, 6, T, 9, A, the strapline, GTA, 69 */
 function dCrop(c,w,h,k,fr){if(!DOOM.imgOk)return false;const im=DOOM.img,[cx,cy,cw,ch]=DCROPS[k%DCROPS.length];const z=1+fr*.12;
   const sw=im.width*cw/z,sh=sw*h/w;const sx=im.width*cx-sw/2+fr*sw*.08,sy=Math.max(0,Math.min(im.height-sh,im.height*cy-sh/2));c.drawImage(im,sx,sy,sw,sh,0,0,w,h);
   c.save();c.globalCompositeOperation='multiply';c.fillStyle='rgba(120,200,160,1)';c.fillRect(0,0,w,h);c.restore();return true;}

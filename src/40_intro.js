@@ -49,7 +49,7 @@ function panel(c,w,h,k,dpr){/* a quick comic-style frame from around the city */
   /* speed lines */c.save();c.globalAlpha=.25;c.strokeStyle='#fff';c.lineWidth=2*dpr;for(let i=0;i<14;i++){const a=i/14*TAU+k;c.beginPath();c.moveTo(w/2+Math.cos(a)*w*.32,h/2+Math.sin(a)*h*.32);c.lineTo(w/2+Math.cos(a)*w,h/2+Math.sin(a)*h);c.stroke();}c.restore();}
 function chromeLogo(c,w,h,t,dpr){const px=Math.round(Math.min(h*.3,w*.15));const sc=t<.25?1.5-ease(t/.25)*.5:1;
   c.save();c.translate(w/2,h*.46);c.scale(sc,sc);c.font=`900 ${px}px WCDisplay,Impact,sans-serif`;c.textAlign='center';c.textBaseline='middle';
-  const txt='WISE CITY';try{c.letterSpacing=Math.round(px*.04)+'px';}catch(e){}
+  const txt='GTA 69';try{c.letterSpacing=Math.round(px*.04)+'px';}catch(e){}
   /* deep extrusion */for(let d=10;d>0;d--){c.fillStyle=`rgb(${40+d*4},0,${8+d})`;c.fillText(txt,d*dpr*.9,d*dpr*.9);}
   /* chrome-red face */const g=c.createLinearGradient(0,-px*.5,0,px*.5);g.addColorStop(0,'#FFE3E3');g.addColorStop(.18,'#FF5A5A');g.addColorStop(.5,'#C8001E');g.addColorStop(.52,'#7A0012');g.addColorStop(.8,'#E0182F');g.addColorStop(1,'#FFB0B0');
   c.lineWidth=px*.06;c.strokeStyle='#F4F4F6';c.strokeText(txt,0,0);c.fillStyle=g;c.fillText(txt,0,0);

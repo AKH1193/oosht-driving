@@ -201,7 +201,7 @@ function drawVenues(ex,ez,night,A){
 
 /* rooftop hoardings: one atlas of made-up local adverts */
 function adsTex(){return textTex('ads',(c,w,h)=>{
-  const ads=[['#0D47A1','WISE CITY FM','98.3 · Namma hits all day','#FFEB3B'],['#1B5E20','MALNAD COFFEE','Strong filter kaapi','#FFF'],['#B71C1C','DOSA EXPRESS','Ghee roast in 5 minutes','#FFE082'],['#4A148C','SAMPIGE SILKS','Wedding sale · 40% off','#FFD54F'],
+  const ads=[['#0D47A1','GTA 69 FM','98.3 · Namma hits all day','#FFEB3B'],['#1B5E20','MALNAD COFFEE','Strong filter kaapi','#FFF'],['#B71C1C','DOSA EXPRESS','Ghee roast in 5 minutes','#FFE082'],['#4A148C','SAMPIGE SILKS','Wedding sale · 40% off','#FFD54F'],
     ['#E65100','GARDEN CITY REALTY','2 BHK near metro','#FFF'],['#263238','SHAKTI CEMENT','Builds Bengaluru','#FFC107'],['#00695C','RIDE THE METRO','Beat the traffic','#FFF'],['#880E4F','CHAMUNDI GOLD','Hallmarked jewellery','#FFE082']];
   const cw=w/4,ch=h/2;ads.forEach((a,i)=>{const x=(i%4)*cw,y=Math.floor(i/4)*ch;c.fillStyle=a[0];c.fillRect(x,y,cw,ch);c.fillStyle='rgba(255,255,255,.08)';c.beginPath();c.arc(x+cw*.85,y+ch*.2,ch*.6,0,TAU);c.fill();
     c.strokeStyle='#F5F5F5';c.lineWidth=6;c.strokeRect(x+4,y+4,cw-8,ch-8);c.fillStyle=a[3];c.textAlign='center';c.textBaseline='middle';let fs=40;c.font=`800 ${fs}px "Barlow Semi Condensed", Arial, sans-serif`;

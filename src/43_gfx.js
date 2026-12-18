@@ -34,7 +34,7 @@ void main(){vec3 c=texture(uT,vUv).rgb;
   /* filmic curve: deeper shadows, rolled-off highlights */
   c=c/(1.0+max(c-vec3(0.85),0.0)*1.6);c=clamp(c,0.0,1.0);c=mix(c,c*c*(3.0-2.0*c),0.28);
   /* vibrance: boost muted colours more than vivid ones */
-  float l=dot(c,vec3(0.2126,0.7152,0.0722));float sat=max(c.r,max(c.g,c.b))-min(c.r,min(c.g,c.b));c=mix(vec3(l),c,1.0+0.32*(1.0-sat));
+  float l=dot(c,vec3(0.2126,0.7152,0.0722));float sat=max(c.r,max(c.g,c.b))-min(c.r,min(c.g,c.b));c=mix(vec3(l),c,1.0+0.08*(1.0-sat));
   /* gentle warm highlights and cool shadows */
   c+=vec3(0.018,0.006,-0.012)*smoothstep(0.4,1.0,l)-vec3(0.006,0.0,-0.014)*(1.0-smoothstep(0.0,0.35,l));
   /* vignette */
@@ -67,14 +67,14 @@ function postFinish(){const w=POST.w,h=POST.h;POST.active=false;
   _bindFB(gl.READ_FRAMEBUFFER,POST.fbM);_bindFB(gl.DRAW_FRAMEBUFFER,POST.fbT);gl.blitFramebuffer(0,0,w,h,0,0,w,h,gl.COLOR_BUFFER_BIT,gl.NEAREST);
   /* bloom: bright parts at quarter size, blurred twice */
   const bw=POST.bw,bh=POST.bh;gl.viewport(0,0,bw,bh);gl.activeTexture(gl.TEXTURE0);
-  _bindFB(gl.FRAMEBUFFER,POST.fbA);gl.useProgram(PB.p);gl.uniform1i(PB.u.uT,0);gl.uniform2f(PB.u.uPx,1/w,1/h);gl.uniform1f(PB.u.uTh,TOD.night>.4?.62:.9);gl.bindTexture(gl.TEXTURE_2D,POST.tT);fsq(PB);
+  _bindFB(gl.FRAMEBUFFER,POST.fbA);gl.useProgram(PB.p);gl.uniform1i(PB.u.uT,0);gl.uniform2f(PB.u.uPx,1/w,1/h);gl.uniform1f(PB.u.uTh,TOD.night>.4?.78:.93);gl.bindTexture(gl.TEXTURE_2D,POST.tT);fsq(PB);
   gl.useProgram(PBL.p);gl.uniform1i(PBL.u.uT,0);
   for(let i=0;i<2;i++){_bindFB(gl.FRAMEBUFFER,POST.fbB);gl.uniform2f(PBL.u.uDir,(1+i)/bw,0);gl.bindTexture(gl.TEXTURE_2D,POST.tA);fsq(PBL);gl.useProgram(PBL.p);
     _bindFB(gl.FRAMEBUFFER,POST.fbA);gl.uniform2f(PBL.u.uDir,0,(1+i)/bh);gl.bindTexture(gl.TEXTURE_2D,POST.tB);fsq(PBL);gl.useProgram(PBL.p);}
   /* compose to the screen */
   _bindFB(gl.FRAMEBUFFER,null);gl.viewport(0,0,glc.width,glc.height);gl.useProgram(PC.p);
   gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,POST.tA);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,POST.tT);
-  gl.uniform1i(PC.u.uT,0);gl.uniform1i(PC.u.uB,1);gl.uniform2f(PC.u.uPx,1/w,1/h);gl.uniform1f(PC.u.uBloom,.22+TOD.night*.35);gl.uniform1f(PC.u.uSharp,settings.gfx==='ultra'?.45:.3);
+  gl.uniform1i(PC.u.uT,0);gl.uniform1i(PC.u.uB,1);gl.uniform2f(PC.u.uPx,1/w,1/h);gl.uniform1f(PC.u.uBloom,.1+TOD.night*.16);gl.uniform1f(PC.u.uSharp,settings.gfx==='ultra'?.45:.3);
   gl.uniform1f(PC.u.uTime,(GT%100));gl.uniform1f(PC.u.uNight,TOD.night);fsq(PC);
   gl.enable(gl.DEPTH_TEST);curProg=null;}
 {const _rsG=renderScene;renderScene=function(dt){

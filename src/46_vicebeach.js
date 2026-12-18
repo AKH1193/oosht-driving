@@ -93,8 +93,8 @@ if(VICE.on){
   function tzGuess(){const o=MAP.origin;if(!o)return 'America/New_York';const h=Math.round(o.lon/15);return h===0?'UTC':`Etc/GMT${h>0?'-':'+'}${Math.abs(h)}`;}
   /* traffic: pastel 80s cars, yellow cabs, scooters; hardly any autos, no tractors */
   const TW={auto:.015,hatch:.15,sedan:.15,suv:.07,taxi:.08,sakhi:.04,pratham:.03,maharaja:.02,veloce:.06,zephyr:.07,regent:.05,monarch:.04,bus:.05,lorry:.02,tractor:0,truck:.03,tanker:.01};
-  const TC={hatch:['#F7C6D9','#9FE3E0','#FFFFFF','#FFD166','#2EC4B6','#E63946','#F1FAEE'],sedan:['#FFFFFF','#B8E0F6','#F4A7B9','#1B1B1F','#C9A227'],suv:['#FFFFFF','#2A9D8F','#264653','#E9C46A'],
-    veloce:['#FFFFFF','#E63946','#1B1B1F','#FF4FA3','#2EC4B6','#F2B705'],zephyr:['#FF4FA3','#1B1B1F','#FFFFFF','#118AB2'],regent:['#FFFFFF','#F4D35E','#1B1B1F','#E0B1CB'],monarch:['#FFFFFF','#1B1B1F','#5FA8D3']};
+  const RC=['#F2F2F0','#C8CACC','#8E9295','#3A3D41','#16171A','#1F2F4A','#6B1E1E','#9C2A26','#D8D2C4','#3E4A3C','#4A5A6E'];/* real-world car colours: white, silver, greys, black, navy, maroon, red, beige, green, steel blue */
+  const TC={hatch:RC,sedan:RC,suv:RC,veloce:['#16171A','#F2F2F0','#9C2A26','#C8CACC','#1F2F4A','#B8860B'],zephyr:['#16171A','#F2F2F0','#9C2A26','#3A3D41'],regent:RC,monarch:['#F2F2F0','#16171A','#1F2F4A','#3A3D41']};
   for(const t of TT){if(TW[t.k]!=null)t.w=TW[t.k];if(TC[t.k])t.cols=TC[t.k];}
   {const _tm=trafficModel;trafficModel=function(t,col){if(t.k==='taxi'){const key='t:vtaxi';let m=MODELS.get(key);if(!m){m=buildCar('sedan','#F5C518',{taxi:true});MODELS.set(key,m);}return m;}return _tm(t,col);};}
   /* left-hand traffic countries: Japan, Australia, UK and Ireland, South Africa, India and neighbours */

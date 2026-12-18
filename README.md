@@ -1,4 +1,4 @@
-# Wise City
+# GTA 69
 
 An Anirudh Production (ARK Creations).
 
@@ -42,7 +42,7 @@ Yellow-and-black stunt ramps sit on long main roads. Hit one fast to fly; landin
 
 ## Sound and music
 
-The game opens on a night city: a car tears past, gunshots ring out, and AN ANIRUDH PRODUCTION (ARK CREATIONS) lands over it with a boom and vibration. A short intro film follows (dusk over Bengaluru with a metro crossing, an auto chased by a Hoysala, rain and neon, then the Wise City title) with its own music; Skip intro jumps straight to the menu, and Watch intro on the title screen replays it. Menus have their own music. A speaker button on the title screen and in the game turns all sound on or off. In cars, autos, buses and lorries the RADIO button cycles six stations (Kannada film hits, electronic, Carnatic, dollu folk, lo-fi and a talk station with traffic updates) and off; keyboard R. The city has distant traffic, horns, birds by day and dogs at night.
+The game opens on a night city: a car tears past, gunshots ring out, and AN ANIRUDH PRODUCTION (ARK CREATIONS) lands over it with a boom and vibration. A short intro film follows (dusk over Bengaluru with a metro crossing, an auto chased by a Hoysala, rain and neon, then the GTA 69 title) with its own music; Skip intro jumps straight to the menu, and Watch intro on the title screen replays it. Menus have their own music. A speaker button on the title screen and in the game turns all sound on or off. In cars, autos, buses and lorries the RADIO button cycles six stations (Kannada film hits, electronic, Carnatic, dollu folk, lo-fi and a talk station with traffic updates) and off; keyboard R. The city has distant traffic, horns, birds by day and dogs at night.
 
 ## Street life
 

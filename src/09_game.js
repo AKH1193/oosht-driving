@@ -398,10 +398,10 @@ function renderScene(dt){
   gl.disable(gl.BLEND);
   /* solid world */
   gl.enable(gl.DEPTH_TEST);gl.depthMask(true);
-  for(const c of vis)drawLit(c.sol,null,{tex:TEX.wall,emTex:TEX.wallE,emiK:night*1.8});
-  {const G=glassTex();for(const c of vis)if(c.gls&&c.gls.n)drawLit(c.gls,null,{tex:G.t,emTex:G.e,emiK:.15+night*1.6});}
+  for(const c of vis)drawLit(c.sol,null,{tex:TEX.wall,emTex:TEX.wallE,emiK:night*1.05});
+  {const G=glassTex();for(const c of vis)if(c.gls&&c.gls.n)drawLit(c.gls,null,{tex:G.t,emTex:G.e,emiK:.08+night*.85});}
   gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(-1.5,-4);for(const c of vis)drawLit(c.shp,null,{tex:TEX.shop,emTex:TEX.shopE});
-  {const at=adsTex().tex;for(const c of vis)drawLit(c.ads,null,{tex:at,emTex:at,emiK:.2+night*.7});}gl.polygonOffset(0,0);gl.disable(gl.POLYGON_OFFSET_FILL);
+  {const at=adsTex().tex;for(const c of vis)drawLit(c.ads,null,{tex:at,emTex:at,emiK:.12+night*.5});}gl.polygonOffset(0,0);gl.disable(gl.POLYGON_OFFSET_FILL);
   /* live signal lamps */
   for(const c of vis)for(const hd of c.heads){if(Math.hypot(hd.x-ex,hd.y-ez)>200)continue;
     const st=sigState(hd.arm.S,hd.arm.ph,GT);const i=st[0]==='R'?0:st[0]==='A'?1:2;
@@ -592,22 +592,22 @@ const TBG={raf:0,L:null,w:0,h:0,t0:0};
 function tbgLayers(w,h,dpr){const r=mulberry32(77);const mk=(n,minW,maxW,minH,maxH,gap,col,win)=>{const a=[];let x=0;for(let i=0;i<n;i++){const bw=(minW+r()*(maxW-minW))*dpr,bh=h*(minH+r()*(maxH-minH));
     a.push({x,bw,bh,win:win?[...Array(40)].map(()=>r()<.4):null,col,ant:r()<.12,dome:r()<.05});x+=bw+r()*gap*dpr;}return {a,len:x};};
   return [Object.assign(mk(60,20,50,.1,.34,6,'rgba(28,22,52,.9)',false),{sp:.06}),
-          Object.assign(mk(40,40,110,.12,.42,10,'#1A1530',true),{sp:.28}),
-          Object.assign(mk(30,60,150,.05,.2,40,'#120F22',true),{sp:.75})];}
+          Object.assign(mk(40,40,110,.12,.42,10,'#171B21',true),{sp:.28}),
+          Object.assign(mk(30,60,150,.05,.2,40,'#0E1115',true),{sp:.75})];}
 function titleFrame(now){if(state!=='menu'||$('#title').hidden){TBG.raf=0;return;}TBG.raf=requestAnimationFrame(titleFrame);
   const t=$('#titlebg'),c=t.getContext('2d');const dpr=Math.min(2,devicePixelRatio||1);const w=t.clientWidth*dpr,h=t.clientHeight*dpr;if(!w)return;
   if(t.width!==w||t.height!==h||!TBG.L){t.width=w;t.height=h;TBG.L=tbgLayers(w,h,dpr);}
   const T=(now-TBG.t0)/1000,V=w*.9;/* pixels per second at the nearest layer */const base=h*.78;
-  const sky=c.createLinearGradient(0,0,0,base);sky.addColorStop(0,'#1C1A3A');sky.addColorStop(.55,'#4A2048');sky.addColorStop(1,'#E0784A');c.fillStyle=sky;c.fillRect(0,0,w,base);
+  const sky=c.createLinearGradient(0,0,0,base);sky.addColorStop(0,'#0E1420');sky.addColorStop(.55,'#2E3646');sky.addColorStop(.86,'#7A6150');sky.addColorStop(1,'#B5794C');c.fillStyle=sky;c.fillRect(0,0,w,base);
   /* the sun sits still, like it does from a moving car */
-  const sg=c.createRadialGradient(w*.18,base-h*.06,0,w*.18,base-h*.06,h*.32);sg.addColorStop(0,'rgba(255,190,120,.55)');sg.addColorStop(1,'rgba(255,120,80,0)');c.fillStyle=sg;c.fillRect(0,0,w,base);
+  const sg=c.createRadialGradient(w*.18,base-h*.06,0,w*.18,base-h*.06,h*.32);sg.addColorStop(0,'rgba(240,180,120,.35)');sg.addColorStop(1,'rgba(240,150,100,0)');c.fillStyle=sg;c.fillRect(0,0,w,base);
   TBG.L.forEach((L,li)=>{const off=(T*V*L.sp)%L.len;for(let k=0;k<2;k++)for(const b of L.a){const x=b.x-off+k*L.len;if(x>w||x+b.bw<0)continue;
       c.fillStyle=b.col;c.fillRect(x,base-b.bh,b.bw,b.bh);if(b.ant){c.fillRect(x+b.bw/2-1.5*dpr,base-b.bh-h*.06,3*dpr,h*.06);}
       if(b.dome){c.beginPath();c.arc(x+b.bw/2,base-b.bh,b.bw*.35,Math.PI,0);c.fill();}
       if(b.win){c.fillStyle=li===2?'rgba(255,200,110,.55)':'rgba(255,205,120,.4)';const cols=Math.max(2,Math.floor(b.bw/(14*dpr)));
         for(let i=0;i<b.win.length;i++){if(!b.win[i])continue;const cx=x+5*dpr+(i%cols)*(b.bw-10*dpr)/cols,cy=base-b.bh+8*dpr+Math.floor(i/cols)*16*dpr;if(cy<base-10*dpr)c.fillRect(cx,cy,5*dpr,7*dpr);}}}});
   /* road and rushing lane dashes */
-  c.fillStyle='#14121F';c.fillRect(0,base,w,h-base);c.fillStyle='#2A2438';c.fillRect(0,base,w,4*dpr);
+  c.fillStyle='#131518';c.fillRect(0,base,w,h-base);c.fillStyle='#282B30';c.fillRect(0,base,w,4*dpr);
   const dash=w*.07,dsp=(T*V*1.6)%(dash*2);c.fillStyle='#F2C230';for(let x=-dsp;x<w;x+=dash*2)c.fillRect(x,base+(h-base)*.45,dash,4*dpr);
   /* lamp posts and trees whip past in the foreground, slightly blurred */
   const pg=w*.42,poff=(T*V*2.4)%pg;for(let x=-poff;x<w+pg;x+=pg){const px=x;c.fillStyle='rgba(10,8,18,.92)';c.fillRect(px,h*.18,5*dpr,base-h*.18+h*.04);c.fillRect(px,h*.18,h*.07,4*dpr);

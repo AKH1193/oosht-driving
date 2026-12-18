@@ -43,7 +43,7 @@ const pedalIco=g=>`<svg viewBox="0 0 40 52" class="gp" aria-hidden="true"><rect 
 #gTrip{position:absolute;top:calc(68px + env(safe-area-inset-top,0px));left:calc(16px + env(safe-area-inset-left,0px));max-width:260px;text-align:left;font:700 13px WCHud,system-ui;color:#fff;text-shadow:0 0 3px #000,0 1px 2px #000;pointer-events:none}
 #gTrip b{color:#FFC72C}
 /* radar bottom left, GTA style */
-#hud #mini{position:absolute;left:calc(16px + env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));width:128px;height:128px;border:3px solid #FF4FB0;box-shadow:0 0 0 2px #000,0 3px 10px rgba(0,0,0,.5);opacity:1!important;z-index:4}
+#hud #mini{position:absolute;left:calc(16px + env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));width:128px;height:128px;border:3px solid #26282C;box-shadow:0 0 0 2px rgba(240,238,232,.9),0 3px 10px rgba(0,0,0,.5);opacity:1!important;z-index:4}
 #hud #wpChip{top:auto;left:calc(16px + 64px + env(safe-area-inset-left,0px));bottom:calc(150px + env(safe-area-inset-bottom,0px));padding:2px 8px;font-size:11px;background:rgba(0,0,0,.45);border:0;max-width:200px;overflow:hidden;text-overflow:ellipsis}
 #hud .trip{display:none!important}
 /* top-left pause and phone */
