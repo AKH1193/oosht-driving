@@ -1,5 +1,12 @@
-module.exports=async(p,E,shot)=>{const r=await E(()=>{const o=window.__oosht,P=o.P,I=o.input,out={};
-  for(const st of['arrows','tilt','buttons']){o.settings.steer=st;P.s=0;I.gas=1;for(let i=0;i<30;i++)o.update(.05);I.gas=0;const f=P.s;I.brake=1;const tr=[];for(let i=0;i<60;i++){o.update(.05);if(i%10==9)tr.push(+(P.s*3.6).toFixed(1));}I.brake=0;
-    /* steer while reversing with the right arrow */
-    I.brake=1;I.R=1;const h=P.h;for(let i=0;i<20;i++)o.update(.05);I.R=0;I.brake=0;out[st]={fwd:+(f*3.6).toFixed(0),kmh:tr,turn:+(P.h-h).toFixed(2)};for(let i=0;i<40;i++)o.update(.05);}
-  return out;});console.log(JSON.stringify(r));};
+module.exports=async(p,E,shot)=>{
+  // overlap a pole/tree with the car's front corner, then try reverse and forward
+  const r=await E(()=>{const O=window.__oosht,P=O.P;let t=null;for(const[,a]of O.W.tG)for(const o of a)if(o.col&&o.r<.3&&!o.pier){t=o;break;}window.__t=t;
+    P.h=0;P.x=t.x+.1;P.y=t.y+P.len*.5+3;P.s=0;return {r:t.r,len:P.len,wid:P.wid};});
+  console.log('SETUP',JSON.stringify(r));
+  const pos=()=>E(()=>{const P=window.__oosht.P,t=window.__t;return {dy:(P.y-t.y).toFixed(2),dx:(P.x-t.x).toFixed(2),s:P.s.toFixed(2)};});
+  await E(()=>{const O=window.__oosht;O.input.brake=0;O.input.gas=1;});await p.waitForTimeout(3500);console.log('FORWARD',JSON.stringify(await pos()));
+  await E(()=>{const O=window.__oosht;O.input.gas=0;O.input.brake=1;});await p.waitForTimeout(800);await E(()=>{const O=window.__oosht;O.input.brake=0;});await p.waitForTimeout(300);
+  await E(()=>{const O=window.__oosht;O.P.h+=0.5;});
+  await E(()=>{const O=window.__oosht;O.input.gas=0;O.input.brake=1;});await p.waitForTimeout(2500);console.log('REVERSE2',JSON.stringify(await pos()));
+  await E(()=>{window.__oosht.input.brake=0;});
+};

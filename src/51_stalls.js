@@ -25,9 +25,10 @@ function stallTick(){
         if(ox<oz){const k=Math.sign(L.lx)||1;P.x+=L.xx*ox*k;P.y+=L.xy*ox*k;}else{const k=Math.sign(L.lz)||1;P.x+=L.zx*oz*k;P.y+=L.zy*oz*k;}
         M4.model(P.M,P.x,LIFE.z+(P.elev||0),P.y,-P.h,0,0);}}
     else if(!FOOT.on){const fx=Math.sin(P.h),fy=-Math.cos(P.h);const hl=(P.len||4)/2,hw=(P.wid||1.7)/2;
+      const pen=(x,y,s)=>{const dx=s.x-x,dy=s.y-y;const u=dx*fx+dy*fy,v=-dx*fy+dy*fx;return Math.min(hl+.7-Math.abs(u),hw+.7-Math.abs(v));};
       for(const s of near){const dx=s.x-P.x,dy=s.y-P.y;const u=dx*fx+dy*fy,v=-dx*fy+dy*fx;if(Math.abs(u)>hl+.7||Math.abs(v)>hw+.7)continue;
         if(Math.abs(P.s)>7){knockStall(s);P.s*=.6;}
-        else if(STALL.px!=null){P.x=STALL.px;P.y=STALL.py;P.s=Math.sign(P.s)*-.5;try{Snd.thud(.25);}catch(e){}M4.model(P.M,P.x,P.jz||0,P.y,-P.h,0,0);}
+        else if(STALL.px!=null&&pen(P.x,P.y,s)>pen(STALL.px,STALL.py,s)+1e-4){/* only a move deeper into the stall is undone; backing away always works */P.x=STALL.px;P.y=STALL.py;P.s=Math.sign(P.s)*-.5;try{Snd.thud(.25);}catch(e){}M4.model(P.M,P.x,P.jz||0,P.y,-P.h,0,0);}
         break;}}}
   STALL.px=P.x;STALL.py=P.y;}
 {const _lu=lifeUpdate;lifeUpdate=function(dt){_lu(dt);try{stallTick();}catch(e){}};}

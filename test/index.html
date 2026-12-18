@@ -3068,10 +3068,14 @@ function updatePlayer(dt){
     const ox=P.x,oy=P.y;P.x+=P.vx*dt/n;P.y+=P.vy*dt/n;
     const sg=Math.sign(P.s||1);const px=P.x+fx*P.len*.5*sg,py=P.y+fy*P.len*.5*sg;
     if(inBuilding(px,py)||inBuilding(P.x,P.y)||(!P.ovl&&carCorners(P.x,P.y,fx,fy))){if(slideWall(ox,oy,fx,fy,sg,n,dt))continue;P.x=ox;P.y=oy;const rel=Math.abs(P.s);P.s*=-.25;P.vx=P.vy=0;P.bumped=true;if(rel>2.5)crash(rel,'Hit a wall!',rel>8?25:0);else Hap.rumble();break;}
-    gQuery(W.tG,P.x,P.y,P.len*.5+2,tq);let tree=null;for(const t of tq){if(t.pole&&PDOWN.has(t.pole.key))continue;{const ddx=t.x-P.x,ddy=t.y-P.y,rr=(t.r||.45);if(Math.abs(ddx*fx+ddy*fy)<P.len*.5+rr&&Math.abs(-ddx*fy+ddy*fx)<P.wid*.5+rr)tree=t;}}
+    /* trees, poles, posts, pillars: the car's whole body counts, but only a move that digs deeper is stopped,
+       so reversing or steering away from something you are touching always works */
+    gQuery(W.tG,P.x,P.y,P.len*.5+2,tq);let tree=null;
+    for(const t of tq){if(t.pole&&PDOWN.has(t.pole.key))continue;const pn=obPen(t,P.x,P.y,fx,fy);if(pn<=0)continue;if(pn>obPen(t,ox,oy,fx,fy)+1e-4)tree=t;}
       if(tree&&tree.pole&&Math.abs(P.s)>3.5){knockPole(tree.pole,P.vx,P.vy);P.s*=.62;damage(2);CAM.shake=Math.max(CAM.shake,4);tree=null;}
     if(tree){P.x=ox;P.y=oy;const rel=Math.abs(P.s);P.s*=-.2;P.vx=P.vy=0;P.bumped=true;if(rel>1.5){crash(rel,'Hit a tree!');if(!tree.pier&&!tree.col)damage(rel*1.3);}else Hap.rumble();break;}
   }
+  {const dq=[];gQuery(W.tG,P.x,P.y,P.len*.5+2,dq);for(const t of dq){if(t.pole&&PDOWN.has(t.pole.key))continue;const o=obOut(t,P.x,P.y,fx,fy);if(!o)continue;const k=Math.min(o[2],.12);const nx2=P.x+o[0]*k,ny2=P.y+o[1]*k;if(!inBuilding(nx2,ny2)){P.x=nx2;P.y=ny2;}}}
   /* stuck against a wall with the throttle open: put the vehicle back on the road */
   if(P.bumped&&(input.gas||input.brake))P.stuckT=(P.stuckT||0)+dt;else P.stuckT=Math.max(0,(P.stuckT||0)-dt);P.bumped=false;
   if(P.stuckT>2.2){P.stuckT=0;const n=nearestSeg(P.x,P.y,60,s=>!s.w.br);if(n.seg){const s=n.seg;const t=clamp(((P.x-s.ax)*(s.bx-s.ax)+(P.y-s.ay)*(s.by-s.ay))/(s.len*s.len),0,1);P.x=s.ax+(s.bx-s.ax)*t;P.y=s.ay+(s.by-s.ay)*t;const hh=s.h+(Math.cos(angDiff(P.h,s.h))<0?Math.PI:0);P.h=hh;P.s=0;P.vx=P.vy=0;toast('Back on the road','', 'unstuck',2000);}}
@@ -3089,14 +3093,14 @@ function updatePlayer(dt){
     if(a.t.len>6){for(let s2=-1;s2<=1;s2+=.5){const x2=a.x+afx*a.t.len*.42*s2,y2=a.y+afy*a.t.len*.42*s2;const d=Math.hypot(P.x-x2,P.y-y2);if(d<pr+ar&&d<md){md=d;hit=true;nx=(P.x-x2)/(d||1);ny=(P.y-y2)/(d||1);}}}
     if(hit&&a.t.two&&!a.fallen&&VEH[P.type].cat!=='two'&&Math.abs(P.s)>6.5){knockBiker(a,nx,ny);continue;}
     if(hit&&a.fallen)continue;
-    if(hit){const push=(pr+ar-md)+.05;P.x+=nx*push;P.y+=ny*push;const rel=Math.hypot(P.vx-afx*a.v,P.vy-afy*a.v);P.s*=-.2;P.vx=P.vy=0;a.stop=2.5;a.v=0;
+    if(hit){const push=(pr+ar-md)+.05;P.x+=nx*push;P.y+=ny*push;const closing=-((P.vx-afx*a.v)*nx+(P.vy-afy*a.v)*ny);if(closing<=.2){continue;}const rel=Math.hypot(P.vx-afx*a.v,P.vy-afy*a.v);P.s*=-.2;P.vx=P.vy=0;a.stop=2.5;a.v=0;
       if(rel>1.8){P.hitN=[nx,ny];try{dmgAgent(a,nx,ny,rel);}catch(e){}}if(rel>1.8)crash(rel,{auto:'Hit an auto!',bus:'Hit a bus!',truck:'Hit a truck!',tanker:'Hit a water tanker!',hatch:'Hit a car!',sedan:'Hit a car!',suv:'Hit an SUV!',taxi:'Hit a taxi!'}[a.t.k]||'Hit a two-wheeler!',rel>7?35:10);}
   }
   /* pedestrians */
   for(const p of peds){if(p.state==='down')continue;
     if(p.cart!=null){const d=Math.hypot(p.cx-P.x,p.cy-P.y);if(d<1.1+P.wid*.5){const rel=Math.abs(P.s);const nx=(P.x-p.cx)/(d||1),ny=(P.y-p.cy)/(d||1);P.x=p.cx+nx*(1.12+P.wid*.5);P.y=p.cy+ny*(1.12+P.wid*.5);P.s*=.1;P.vx=P.vy=0;if(rel>1.5)crash(rel,'Hit a vendor cart!',25);}}
     const dx=p.x-P.x,dy=p.y-P.y;const al=dx*fx+dy*fy,ac=Math.abs(dx*-fy+dy*fx);const pr=p.state==='static'&&p.kind==='lie'?.9:.3;
-    if(Math.abs(al)<P.len*.5+pr&&ac<P.wid*.5+pr){if(Math.abs(P.s)>1.2)hitPed(p);else if(p.state!=='static'){p.x+=(-fy)*Math.sign(dx*-fy+dy*fx||1)*.5;p.y+=fx*Math.sign(dx*-fy+dy*fx||1)*.5;}else{P.s=0;P.vx=P.vy=0;}}}
+    if(Math.abs(al)<P.len*.5+pr&&ac<P.wid*.5+pr){if(Math.abs(P.s)>1.2)hitPed(p);else if(p.state!=='static'){p.x+=(-fy)*Math.sign(dx*-fy+dy*fx||1)*.5;p.y+=fx*Math.sign(dx*-fy+dy*fx||1)*.5;}else if(al*Math.sign(P.s||1)>0){P.s=0;P.vx=P.vy=0;}}}
   
   P.bounce*=Math.pow(.02,dt);P.air=Math.max(0,P.air-dt);
   session.m+=Math.hypot(P.vx,P.vy)*dt;
@@ -3698,6 +3702,14 @@ $('#setBtn1').addEventListener('click',openSettings);$('#setBtn2').addEventListe
 
 /* ---------- controls ---------- */
 /* the four corners and the middle of each side of the player's vehicle, so no part of the body can sink into a building */
+/* how far a round obstacle (tree, pole, post) sits inside the car's box, and the shortest way out */
+function obLocal(t,x,y,fx,fy){const dx=t.x-x,dy=t.y-y;return [dx*fx+dy*fy,-dx*fy+dy*fx];}
+function obPen(t,x,y,fx,fy){const rr=t.r||.45,L=P.len*.5,Wd=P.wid*.5;const[lo,la]=obLocal(t,x,y,fx,fy);const cx=clamp(lo,-L,L),cy=clamp(la,-Wd,Wd),d=Math.hypot(lo-cx,la-cy);
+  if(d>0)return rr-d;return rr+Math.min(L-Math.abs(lo),Wd-Math.abs(la));}
+function obOut(t,x,y,fx,fy){const pn=obPen(t,x,y,fx,fy);if(pn<=0)return null;const rr=t.r||.45,L=P.len*.5,Wd=P.wid*.5;const[lo,la]=obLocal(t,x,y,fx,fy);const cx=clamp(lo,-L,L),cy=clamp(la,-Wd,Wd),d=Math.hypot(lo-cx,la-cy);
+  let nl,nc;if(d>1e-4){nl=(cx-lo)/d;nc=(cy-la)/d;}else if(L-Math.abs(lo)<Wd-Math.abs(la)){nl=-Math.sign(lo||1);nc=0;}else{nl=0;nc=-Math.sign(la||1);}
+  /* local (along, across) back to world: across axis is (-fy,fx) */
+  return [fx*nl+(-fy)*nc,fy*nl+fx*nc,pn];}
 function carCorners(x,y,fx,fy){const L=(P.len||4)*.5-.12,Wd=(P.wid||1.8)*.5-.08,rx=-fy,ry=fx;
   for(const[a,b]of[[L,Wd],[L,-Wd],[-L,Wd],[-L,-Wd],[0,Wd],[0,-Wd]])if(inBuilding(x+fx*a+rx*b,y+fy*a+ry*b))return true;return false;}
 function hold(e,on,off){
@@ -9901,9 +9913,10 @@ function stallTick(){
         if(ox<oz){const k=Math.sign(L.lx)||1;P.x+=L.xx*ox*k;P.y+=L.xy*ox*k;}else{const k=Math.sign(L.lz)||1;P.x+=L.zx*oz*k;P.y+=L.zy*oz*k;}
         M4.model(P.M,P.x,LIFE.z+(P.elev||0),P.y,-P.h,0,0);}}
     else if(!FOOT.on){const fx=Math.sin(P.h),fy=-Math.cos(P.h);const hl=(P.len||4)/2,hw=(P.wid||1.7)/2;
+      const pen=(x,y,s)=>{const dx=s.x-x,dy=s.y-y;const u=dx*fx+dy*fy,v=-dx*fy+dy*fx;return Math.min(hl+.7-Math.abs(u),hw+.7-Math.abs(v));};
       for(const s of near){const dx=s.x-P.x,dy=s.y-P.y;const u=dx*fx+dy*fy,v=-dx*fy+dy*fx;if(Math.abs(u)>hl+.7||Math.abs(v)>hw+.7)continue;
         if(Math.abs(P.s)>7){knockStall(s);P.s*=.6;}
-        else if(STALL.px!=null){P.x=STALL.px;P.y=STALL.py;P.s=Math.sign(P.s)*-.5;try{Snd.thud(.25);}catch(e){}M4.model(P.M,P.x,P.jz||0,P.y,-P.h,0,0);}
+        else if(STALL.px!=null&&pen(P.x,P.y,s)>pen(STALL.px,STALL.py,s)+1e-4){/* only a move deeper into the stall is undone; backing away always works */P.x=STALL.px;P.y=STALL.py;P.s=Math.sign(P.s)*-.5;try{Snd.thud(.25);}catch(e){}M4.model(P.M,P.x,P.jz||0,P.y,-P.h,0,0);}
         break;}}}
   STALL.px=P.x;STALL.py=P.y;}
 {const _lu=lifeUpdate;lifeUpdate=function(dt){_lu(dt);try{stallTick();}catch(e){}};}
