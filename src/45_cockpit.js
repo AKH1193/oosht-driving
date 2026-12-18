@@ -115,7 +115,7 @@ function cabDynamic(cab,MW){
   for(let i=0;i<2;i++){const c=cab.dial[i];M4.model(CABM.a,c[0],c[1],c[2],0,0,ang[i]);M4.mul(CABM.b,P.M,CABM.a);drawLit(U.needle,CABM.b,{emiK:.8+n*.6,noHL:true});}
   /* hands follow the wheel up to a point, then hold on */
   const w=cab.wheel,roll=-P.steer*1.9,hr=clamp(roll,-1.05,1.05);
-  M4.model(CABM.w,w[0],w[1],w[2],0,-.42,hr);M4.mul(CABM.w,P.M,CABM.w);
+  M4.model(CABM.w,w[0],w[1],w[2],0,cab.tilt??-.42,hr);M4.mul(CABM.w,P.M,CABM.w);if(cab.wheelMesh)drawLit(cab.wheelMesh,CABM.w,{noHL:true,emiK:.3+n*.4});
   const skin=(SKINS[2]||[.55,.38,.26]).map(v=>v*.82),sleeve=hexTint(PLOOK.jacket||PLOOK.shirt||'#2F6FB2'),longS=!PLOOK.tee||!!PLOOK.jacket||!!PLOOK.hoodie;
   const tint=k=>k.map(v=>v*(1+n*1.2));
   for(let i=0;i<2;i++){const s=i?1:-1,phi=s*1.05;

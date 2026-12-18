@@ -8739,7 +8739,7 @@ function cabDynamic(cab,MW){
   for(let i=0;i<2;i++){const c=cab.dial[i];M4.model(CABM.a,c[0],c[1],c[2],0,0,ang[i]);M4.mul(CABM.b,P.M,CABM.a);drawLit(U.needle,CABM.b,{emiK:.8+n*.6,noHL:true});}
   /* hands follow the wheel up to a point, then hold on */
   const w=cab.wheel,roll=-P.steer*1.9,hr=clamp(roll,-1.05,1.05);
-  M4.model(CABM.w,w[0],w[1],w[2],0,-.42,hr);M4.mul(CABM.w,P.M,CABM.w);
+  M4.model(CABM.w,w[0],w[1],w[2],0,cab.tilt??-.42,hr);M4.mul(CABM.w,P.M,CABM.w);if(cab.wheelMesh)drawLit(cab.wheelMesh,CABM.w,{noHL:true,emiK:.3+n*.4});
   const skin=(SKINS[2]||[.55,.38,.26]).map(v=>v*.82),sleeve=hexTint(PLOOK.jacket||PLOOK.shirt||'#2F6FB2'),longS=!PLOOK.tee||!!PLOOK.jacket||!!PLOOK.hoodie;
   const tint=k=>k.map(v=>v*(1+n*1.2));
   for(let i=0;i<2;i++){const s=i?1:-1,phi=s*1.05;
@@ -10189,6 +10189,272 @@ function buildFacades(){
 try{if(typeof gl!=='undefined'&&gl&&TEX.wall)buildFacades();}catch(e){}
 
 Object.assign(window.__oosht||{},{facadePreview:()=>{const o={};for(const[k,f]of[['plaster',facadePlaster],['brick',facadeBrick],['shops',facadeShops]]){const[a,b]=f();o[k]=a.toDataURL('image/jpeg',.85);o[k+'E']=b.toDataURL('image/jpeg',.7);}return o;}});
+
+/* ================= GTA 69: real cabs for the city bus, the lorry and the truck. A big split or one-piece windscreen,
+   a wide dashboard with switches and a hooded cluster, a large steering wheel laid almost flat, A-pillars, header,
+   visor, roof lining, door cards and side glass frames; mirrors on arms and wipers outside ================= */
+const HCAB={
+  bus:  {W:2.55,yFloor:1.0,yDash:1.42,yWin:1.12,yRoof:2.98,dd:.62,tilt:-1.02,R:.25,split:true, eyeUp:0, kind:'bus'},
+  lorry:{W:2.4, yFloor:1.2,yDash:1.62,yWin:1.52,yRoof:2.42,dd:.5, tilt:-.86,R:.23,split:false,eyeUp:-.12,kind:'lorry'},
+  truck:{W:2.35,yFloor:1.0,yDash:1.6, yWin:1.56,yRoof:2.42,dd:.5, tilt:-.86,R:.23,split:false,eyeUp:-.08,kind:'truck'}};
+function buildHeavyCab(k,m){
+  const S=HCAB[k];if(!S||!m||!m.eye)return;
+  const W=S.W,dw=W-.12;
+  /* the glass: the bus front is the body front, cab-overs have the cab face; the driver sits a metre and more behind it */
+  const zF=k==='bus'?-m.len/2+.06:(k==='lorry'?(-m.len/2+1.0)-.93:(-m.len/2+.9)-.88);
+  const yR=S.yRoof,yW=S.yWin,yF=S.yFloor;
+  const eye=[m.eye[0],Math.min(m.eye[1],yR-.45),zF+(k==='bus'?1.32:1.18)],dx=eye[0];
+  /* what a seated driver actually sees: the dash top just under the wheel rim, the wheel in the lower third of the view */
+  const zD=eye[2]-.72,yD=eye[1]-.36;
+  const dash=[.17,.17,.18],dashTop=[.1,.1,.11],trim=[.42,.43,.46],panel=[.62,.62,.6],pillar=[.2,.2,.21],floor=[.12,.12,.12];
+  const ck=new MB(),ex=new MB();
+  /* floor */
+  ck.box(0,yF-.02,(zF+eye[2]+1.4)/2,dw,.04,eye[2]+1.4-zF,floor);
+  /* dashboard: body, top and the face toward the driver */
+  ck.box(0,(yF+yD)/2,(zF+zD)/2,dw,yD-yF,zD-zF,dash);
+  q4(ck,[-dw/2,yD-.03,zF+.02],[-dw/2,yD,zD],[dw/2,yD,zD],[dw/2,yD-.03,zF+.02],dashTop,[0,1,0]);
+  ck.box(0,yD-.01,zD+.01,dw,.03,.03,trim);
+  /* hooded cluster in front of the driver */
+  ck.box(dx,yD+.05,zD-.05,.5,.16,.16,[.07,.07,.08]);ck.box(dx,yD+.135,zD-.02,.54,.02,.24,dashTop);
+  /* switch banks and vents across the dash */
+  const sx0=dx>0?-.35:.35;
+  for(let i=0;i<10;i++){const x=sx0-.32+i*.07;ck.box(x,yD-.08,zD+.012,.045,.06,.02,[.08,.08,.09]);ck.box(x,yD-.07,zD+.024,.03,.02,.006,i%4===0?[.9,.3,.2]:i%4===1?[.3,.8,.35]:[.75,.75,.7],.35);}
+  for(const s of[-1,1]){const vx=s*(dw/2-.2);ck.box(vx,yD-.07,zD+.01,.16,.07,.02,trim);for(let i=0;i<4;i++)ck.box(vx,yD-.09+i*.014,zD+.022,.14,.004,.004,[.25,.25,.27]);}
+  ck.box(sx0,yD-.2,zD+.012,.22,.08,.01,[.05,.25,.3],.8);                                   /* radio / destination controller */
+  /* steering column */
+  limb(ck,[dx,yD-.25,zD-.02],[dx,eye[1]-.36,eye[2]-.5],.05,[.08,.08,.09]);
+  /* cab-overs: engine hump with a tall gear lever; the bus: a gear selector pod and a fare box by the door */
+  if(k!=='bus'){ck.box(0,yF+.28,(zD+eye[2]+.7)/2,.72,.56,eye[2]+.7-zD,[.24,.24,.25]);limb(ck,[0,yF+.56,eye[2]-.15],[dx*.12,yF+1.05,eye[2]-.3],.022,[.15,.15,.16]);ck.ell(dx*.12,yF+1.08,eye[2]-.3,.05,.045,.05,[.08,.08,.09],10,8);}
+  else{ck.box(dx-Math.sign(dx||1)*.42,yD-.12,zD+.18,.22,.14,.26,[.2,.2,.21]);for(let i=0;i<4;i++)ck.box(dx-Math.sign(dx||1)*.42-.06+i*.04,yD-.04,zD+.18,.03,.02,.04,['#CC3333','#EEEEEE','#EEEEEE','#33AA33'].map(hexRGB)[i]);
+    const fx=-Math.sign(dx||1)*(dw/2-.45);ck.cyl(fx,(yF+yD+.1)/2,zD+.35,.05,yD+.1-yF,'y',10,[.3,.3,.32]);ck.box(fx,yD+.2,zD+.35,.32,.4,.26,[.22,.24,.27]);ck.box(fx,yD+.28,zD+.48,.2,.1,.01,[.1,.6,.3],.9);
+    /* yellow grab pole at the entrance */
+    ck.cyl(-Math.sign(dx||1)*(dw/2-.15),(yF+yR)/2,eye[2]+.3,.022,yR-yF,'y',10,[.95,.75,.1]);}
+  /* A-pillars, split pillar, header with a destination box, roof lining with lights */
+  for(const s of[-1,1])ck.box(s*(dw/2-.04),(yW+yR)/2,zF+.03,.1,yR-yW,.1,pillar);
+  if(S.split)ck.box(0,(yW+yR)/2,zF+.02,.06,yR-yW,.06,pillar);
+  ck.box(0,yR-.11,zF+.12,dw,.22,.22,pillar);
+  if(k==='bus')ck.box(0,yR-.33,zF+.28,dw-.3,.24,.3,[.1,.1,.11]);
+  ck.box(0,yR+.005,(zF+eye[2]+1.4)/2,dw,.03,eye[2]+1.4-zF,panel);
+  for(const z of[eye[2]-.1,eye[2]+.9])ck.box(0,yR-.02,z,.9,.02,.16,[.95,.95,.9],.6);
+  /* sun visor over the driver */
+  ck.box(dx,yR-.13,zF+.3,.62,.02,.28,[.35,.35,.33]);
+  /* door cards and side window frames */
+  for(const s of[-1,1]){const xi=s*(dw/2-.02),z0=zF+.05,z1=eye[2]+1.3;
+    ck.box(xi,(yF+yW)/2,(z0+z1)/2,.06,yW-yF,z1-z0,[.22,.22,.23]);ck.box(s*(dw/2-.07),yW+.02,(z0+z1)/2,.12,.04,z1-z0,dashTop);
+    ck.box(xi,yR-.06,(z0+z1)/2,.06,.12,z1-z0,pillar);ck.box(xi,(yW+yR)/2,z1,.06,yR-yW,.08,pillar);ck.box(xi,(yW+yR)/2,(eye[2]+.25),.05,yR-yW,.05,pillar);
+    if(!(k==='bus'&&s===-Math.sign(dx||1)))ck.box(s*(dw/2-.12),yW-.15,eye[2]+.1,.08,.06,.36,[.28,.28,.29]);}            /* armrest */
+  /* outside: mirrors on arms, wipers resting at the bottom of the glass */
+  for(const s of[-1,1]){const ax=s*(W/2),ay=k==='bus'?yR-.15:yW+.35,az=zF-.02;
+    if(k==='bus'){limb(ex,[ax-s*.1,ay,az],[ax+s*.08,ay+.05,az-.45],.025,[.08,.08,.09]);limb(ex,[ax+s*.08,ay+.05,az-.45],[ax+s*.15,ay-.35,az-.5],.025,[.08,.08,.09]);ex.box(ax+s*.15,ay-.62,az-.5,.24,.5,.06,[.06,.06,.07]);ex.box(ax+s*.15,ay-.62,az-.465,.2,.45,.004,[.6,.68,.76],.35);}
+    else{limb(ex,[ax,ay,az+.3],[ax+s*.38,ay,az+.2],.02,[.08,.08,.09]);limb(ex,[ax,ay-.5,az+.3],[ax+s*.38,ay-.5,az+.2],.02,[.08,.08,.09]);ex.box(ax+s*.4,ay-.25,az+.2,.2,.5,.06,[.06,.06,.07]);ex.box(ax+s*.4,ay-.25,az+.235,.17,.45,.004,[.6,.68,.76],.35);}
+    limb(ex,[s*.12,yW+.04,zF-.05],[s*(dw/2-.25),yW+.1,zF-.05],.016,[.04,.04,.045]);}
+  /* the steering wheel: big, two spokes, padded hub */
+  const sw=new MB(),R=S.R;sw.ring(0,0,0,R,.024,44,[.1,.1,.11]);sw.box(0,0,.01,.12,.1,.05,[.1,.1,.11]);sw.cyl(0,0,.04,.04,.01,'z',14,[.16,.16,.17]);
+  for(const s of[-1,1])sw.box(s*R*.55,-.02,0,R*.9,.05,.024,[.09,.09,.1]);
+  const wheel=[dx,eye[1]-.33,eye[2]-.45];
+  const cab={ext:ex.mesh(),eye,wheel,R,tilt:S.tilt,wheelMesh:sw.mesh(),
+    gauge:(()=>{const g=new MB();const x0=dx-.2,x1=dx+.2,y0=yD-.06,y1=yD+.11,z=zD+.012;g.quad([x0,y0,z],[x1,y0,z],[x1,y1,z],[x0,y1,z],[1,1,1],[0,0,1],[0,1,1,1,1,0,0,0]);return g.mesh();})(),
+    dial:[[dx-.1,yD+.025,zD+.016],[dx+.1,yD+.025,zD+.016]],
+    elbows:[[dx-.37,eye[1]-.62,eye[2]-.02],[dx+.37,eye[1]-.62,eye[2]-.02]]};
+  const cmesh=ck.mesh();cmesh.__ckw=cab;
+  m.cockpit=cmesh;m.steer=null;m.steerPos=null;m.eye=eye;m.cab=cab;m.body.__cab=cab;
+}
+{const _pmH=playerModel;playerModel=function(k){const m=_pmH(k);if(HCAB[k]&&m&&!m.cab){try{buildHeavyCab(k,m);}catch(e){console.warn('heavycab',e);}}return m;};}
+Object.assign(window.__oosht||{},{buildHeavyCab,playerModelX:k=>playerModel(k)});
+
+/* ================= GTA 69: manual gearbox. A clutch pedal, a shifter (R, N, 1 to 5, or 6 on heavy vehicles), clutch slip
+   when you pull away, per-gear top speeds, engine braking, grinding if you shift without the clutch, and stalling if you
+   let the clutch out without throttle or lug the engine in too high a gear. START restarts it with the clutch in or in N.
+   Settings > Controls > Gearbox switches back to automatic. Two-wheelers and electric vehicles stay automatic ================= */
+if(settings.gearbox==null)settings.gearbox='manual';
+SETS.push(['gearbox','Gearbox',[['manual','Manual (clutch)'],['auto','Automatic']]]);
+try{UIS[1][1].push(['gearbox','Gearbox','seg']);}catch(e){}
+const MAN={gear:0,eng:1,rpm:900,free:900,stalled:false,type:null,active:false,grindT:0,warnT:0};
+const MAN_IDLE=850,MAN_RED=6500;
+function manApplies(){const V=VEH[P.type];return state==='play'&&!FOOT.on&&!FLY.on&&settings.gearbox!=='auto'&&!!V&&!V.ev&&V.cat!=='two'&&P.type!=='bicycle';}
+function manGears(){const V=VEH[P.type];return V&&V.cat==='heavy'?6:5;}
+function manRatio(g){const G=manGears();return G===6?[0,.16,.27,.4,.56,.76,1][g]:[0,.25,.42,.62,.82,1][g];}
+function manPull(g){const G=manGears();return G===6?[0,1.5,1.25,1.05,.85,.7,.55][g]:[0,1.4,1.12,.92,.72,.56][g];}
+function manBrakeK(g){return [0,2.4,1.7,1.2,.9,.7,.55][g]||.5;}
+function manReset(){MAN.gear=0;MAN.eng=1;MAN.stalled=false;MAN.rpm=MAN_IDLE;MAN.free=MAN_IDLE;MAN.type=P.type;}
+function manGrind(msg){Snd.burst&&Snd.burst(.22,3200,1.2,.12,'bandpass');Hap.tick&&Hap.tick();if(msg)toast(msg,'bad','grind',1600);}
+function manShift(d){if(!MAN.active)return;
+  if(!input.clutch){manGrind('Press the clutch to change gear');return;}
+  const G=manGears();let g=MAN.gear+d;g=clamp(g,-1,G);
+  if(g===-1&&P.s>1){manGrind('Stop before selecting reverse');return;}
+  if(MAN.gear===-1&&g>0&&P.s<-1){manGrind('Stop before selecting a forward gear');return;}
+  MAN.gear=g;Snd.burst&&Snd.burst(.05,900,.8,.06,'lowpass');Hap.tick&&Hap.tick();}
+function manStart(){if(!MAN.active||!MAN.stalled)return;
+  if(!(input.clutch||MAN.gear===0)){toast('Press the clutch (or shift to N) to start','bad','mstart',1800);return;}
+  MAN.stalled=false;MAN.rpm=MAN_IDLE;MAN.free=MAN_IDLE;try{Snd.burst(.5,180,1,.18,'lowpass');Snd.startEngine(VEH[P.type].engine,P.type);}catch(e){}toast('Engine started','good','mstart',1000);}
+function manStall(why){if(MAN.stalled)return;MAN.stalled=true;MAN.rpm=0;try{Snd.stopEngine();Snd.thud&&Snd.thud(.25);}catch(e){}Hap.crash&&Hap.crash();CAM.shake=Math.max(CAM.shake,1.5);
+  toast(why||'Stalled! Clutch in, then tap START','bad','stall',2600);}
+
+{const _upM=updatePlayer;updatePlayer=function(dt){
+  if(!manApplies()){MAN.active=false;manUI();return _upM(dt);}
+  if(!MAN.active||MAN.type!==P.type){manReset();}MAN.active=true;
+  const V=VEH[P.type];let top=V.top/3.6;if(P.cond<50)top*=.55+.45*P.cond/50;
+  const gas=!!input.gas,brk=!!input.brake;
+  /* the clutch bites gradually as you lift your foot, and drops out at once when you press */
+  MAN.eng=input.clutch?Math.max(0,MAN.eng-dt*8):Math.min(1,MAN.eng+dt*1.7);
+  const running=!MAN.stalled,g=MAN.gear,eng=MAN.eng;
+  /* what the stock physics may do this frame: no drive without the engine connected; reverse only in R; brakes never reverse */
+  input.gas=gas&&running&&g>0&&(eng>.05);
+  let ownBrake=false;if(brk&&P.s<=.3){input.brake=false;ownBrake=true;}
+  const s0=P.s;
+  try{_upM(dt);}finally{input.gas=gas;input.brake=brk;}
+  if(ownBrake){const d=V.brake*1.3*dt;P.s=Math.abs(P.s)<d?0:P.s-Math.sign(P.s)*d;P.vx=Math.sin(P.h)*P.s;P.vy=-Math.cos(P.h)*P.s;}
+  /* forward gears: pull by gear, the limiter at each gear's top, slipping clutch still pulls while you rev */
+  if(g>0&&running){const vmax=top*manRatio(g)*1.02,ds=P.s-s0;const wr=Math.abs(P.s)/(top*manRatio(g))*MAN_RED;
+    const slipK=gas?Math.max(eng,.85):eng,lug=wr<1300&&eng>.9?.55:1;
+    if(ds>0&&gas)P.s=s0+ds*manPull(g)*slipK*lug;
+    if(P.s>vmax)P.s-=(P.s-vmax)*Math.min(1,dt*6);
+    if(!gas&&eng>.5&&Math.abs(P.s)>.4)P.s-=Math.sign(P.s)*manBrakeK(g)*eng*dt;}
+  /* reverse gear */
+  if(g===-1&&running&&gas&&eng>.05){const k=Math.max(eng,.85);if(P.s>.3)P.s-=V.accel*.7*k*dt;else P.s=Math.max(P.s-V.accel*.75*k*dt,-top*.2);P.vx=Math.sin(P.h)*P.s;P.vy=-Math.cos(P.h)*P.s;}
+  /* a stalled engine in gear with the clutch out drags the car to a stop */
+  if(!running&&g!==0&&eng>.6)P.s*=Math.pow(.25,dt);
+  /* engine speed: wheels through the gearbox, blended with the free-revving engine while the clutch slips */
+  MAN.free+=(((gas&&running)?MAN_RED*.82:running?MAN_IDLE:0)-MAN.free)*Math.min(1,dt*(gas?3.2:2.2));
+  let wr=0;if(g>0)wr=Math.abs(P.s)/(top*manRatio(g))*MAN_RED;else if(g===-1)wr=Math.abs(P.s)/(top*.2)*MAN_RED*.75;
+  MAN.rpm=running?clamp(g===0?MAN.free:eng*wr+(1-eng)*MAN.free,0,MAN_RED*1.02):0;
+  if(running&&g!==0&&eng>.6)MAN.rpm=Math.max(MAN.rpm,gas?MAN_IDLE:MAN.rpm);
+  /* stalling: the clutch fully out with the engine turning too slowly to keep going */
+  if(running&&g!==0&&eng>.92){const limit=gas?260:440;if(wr<limit){MAN.warnT+=dt;if(MAN.warnT>(gas?.35:.12)){MAN.warnT=0;manStall(Math.abs(P.s)<.5?'Stalled! Give it some gas as you lift the clutch':'Stalled! Too high a gear for this speed');}}else MAN.warnT=0;}
+  /* new to the stick: GO in neutral at a standstill gets a hint */
+  if(running&&g===0&&gas&&Math.abs(P.s)<.3){MAN.hintT=(MAN.hintT||0)+dt;if(MAN.hintT>1.2){MAN.hintT=-6;toast('In neutral: hold CLUTCH, tap ▲ for 1st, then ease off the clutch with GO','', 'mhint',4200);}}else if(MAN.hintT>0)MAN.hintT=0;
+  manUI();};}
+
+/* engine sound and the tachometer follow the real engine speed */
+{const _enM=Snd.engine.bind(Snd);Snd.engine=function(ratio,thr){if(!MAN.active)return _enM(ratio,thr);if(MAN.stalled||!this.eng)return;
+  const EP=this.eng.EP,idl=isFinite(EP.idle)?EP.idle:1200,mx=isFinite(EP.max)?EP.max:7000;const want=idl+(mx-idl)*clamp((MAN.rpm-MAN_IDLE)/(MAN_RED-MAN_IDLE),0,1.05);
+  const rr=(want-idl)/(mx-idl),g0=EP.gears;EP.gears=1;try{_enM(clamp((rr-.2)/.8,0,1.25),thr&&MAN.gear!==0&&MAN.eng>.5?thr:thr*.6);}finally{EP.gears=g0;}};}
+{const _crM=cabRpm;cabRpm=function(kmh){return MAN.active?MAN.rpm/1000:_crM(kmh);};}
+
+/* ---------- controls: CLUTCH pedal, the shifter and START ---------- */
+{const st=document.createElement('style');st.textContent=`
+#hud .ctl-right .pedal.clutch{width:64px!important}#hud .ctl-right .pedal.clutch.on{background:rgba(120,190,255,.35)!important}
+#gearBox{display:flex;flex-direction:column;align-items:center;gap:6px;margin-right:2px}
+#gearBox button{width:52px;height:44px;border-radius:12px;border:2px solid rgba(255,255,255,.8);background:rgba(0,0,0,.26);color:#fff;font:800 20px/1 var(--ui,system-ui);touch-action:none}
+#gearBox button:active{background:rgba(255,255,255,.28)}
+#gearBox .gl{min-width:52px;text-align:center;font:900 26px/1 WCHud,'Roboto Mono',monospace;color:#fff;text-shadow:0 2px 4px rgba(0,0,0,.6)}
+#gearBox .gl.n{color:#7CFFB0}#gearBox .gl.r{color:#FF9A7A}#gearBox .gl.x{color:#FF5A4E;font-size:15px}
+#btnStart{position:absolute;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(150px + env(safe-area-inset-bottom,0px));padding:12px 18px;border-radius:14px;border:2px solid #FF5A4E;background:rgba(120,10,10,.55);color:#fff;font:800 15px/1 var(--ui,system-ui);letter-spacing:.1em;z-index:6}
+`;document.head.appendChild(st);
+ const cr=$('#hud .ctl-right')||document.querySelector('.ctl-right');
+ if(cr){const gb=document.createElement('div');gb.id='gearBox';gb.innerHTML='<button id="gUp" aria-label="Shift up">▲</button><div class="gl n" id="gLbl">N</div><button id="gDn" aria-label="Shift down">▼</button>';
+   const cl=document.createElement('button');cl.className='pedal clutch hit';cl.id='btnClutch';cl.setAttribute('aria-label','Clutch');cl.innerHTML='<span style="font:800 11px/1 var(--ui,system-ui);letter-spacing:.08em;color:#fff">CLUTCH</span>';
+   const br=$('#btnBrake');cr.insertBefore(gb,br);cr.insertBefore(cl,br);
+   hold(cl,()=>{input.clutch=1;},()=>{input.clutch=0;});
+   const tap=(el,fn)=>el.addEventListener('pointerdown',ev=>{ev.preventDefault();ev.stopPropagation();fn();});tap($('#gUp'),()=>manShift(1));tap($('#gDn'),()=>manShift(-1));
+   const sb=document.createElement('button');sb.id='btnStart';sb.className='hit';sb.textContent='START';sb.hidden=true;(document.getElementById('hud')||document.body).appendChild(sb);tap(sb,manStart);}
+ /* keyboard: C hold for clutch, Q and E to shift, V to start */
+ addEventListener('keydown',e=>{if(e.repeat)return;if(e.code==='KeyC')input.clutch=1;else if(e.code==='KeyE'&&MAN.active)manShift(1);else if(e.code==='KeyQ'&&MAN.active)manShift(-1);else if(e.code==='KeyV')manStart();});
+ addEventListener('keyup',e=>{if(e.code==='KeyC')input.clutch=0;});}
+function manUI(){const on=MAN.active;const gb=$('#gearBox'),cl=$('#btnClutch'),sb=$('#btnStart');if(!gb)return;
+  if(gb.hidden===on)gb.hidden=!on;if(cl.hidden===on)cl.hidden=!on;const ss=!(on&&MAN.stalled);if(sb.hidden!==ss)sb.hidden=ss;if(!on)return;
+  const l=$('#gLbl'),t=MAN.stalled?'STALL':MAN.gear===-1?'R':MAN.gear===0?'N':String(MAN.gear),c='gl'+(MAN.stalled?' x':MAN.gear===0?' n':MAN.gear===-1?' r':'');
+  if(l.textContent!==t)l.textContent=t;if(l.className!==c)l.className=c;}
+{const _raM=releaseAll;releaseAll=function(){input.clutch=0;return _raM.apply(this,arguments);};}
+/* a new vehicle starts in neutral with the engine running */
+{const _evM=enterVehicle;enterVehicle=function(c){const r=_evM(c);MAN.type=null;return r;};}
+Object.assign(window.__oosht||{},{MAN,manShift:d=>manShift(d),manStart:()=>manStart(),manApplies:()=>manApplies()});
+
+/* ================= GTA 69: American and Mexican everyday life everywhere. Clothing, street-food carts and vendors,
+   diner, taqueria, café and bar menus, garages and gas stations, house chatter, vehicles and liveries, and any Indian
+   word left in a message. Nothing Indian remains in the world ================= */
+
+/* ---------- clothing: every look that was Indian becomes something you would see in Miami or LA ---------- */
+const AM_TOPS=['#F2F2F0','#1F2F4A','#B71C1C','#2E7D32','#F9A825','#5D4037','#455A64','#AD1457','#00838F','#6A1B9A'];
+const AM_DENIM=['#2F4A6B','#3B5A80','#1E2A3A','#4A4F57','#8B7D5C','#2B2B2B'];
+function amLook(l,i){
+  const indian=l.saree||l.salwar||l.kurta||l.dhoti||l.lungi||l.dupatta||l.bindi||l.blouse&&l.saree;if(!indian)return l;
+  const h=(i*7919)>>>0,fem=l.female!=null?l.female:!!(l.saree||l.salwar||l.frock||l.kurta&&l.kind==='office');
+  const top=l.blouse||l.kurta||l.shirt||AM_TOPS[h%AM_TOPS.length];
+  delete l.saree;delete l.salwar;delete l.dupatta;delete l.dhoti;delete l.lungi;delete l.bindi;delete l.bangles;
+  if(l.kurta){delete l.kurta;}
+  if(fem){l.blouse=undefined;l.shirt=top;
+    if(l.kind==='kid'){l.frock=true;l.pants=l.pants||top;}
+    else if(h%3===0){l.frock=true;l.pants=AM_TOPS[(h>>3)%AM_TOPS.length];}        /* a summer dress */
+    else{l.pants=AM_DENIM[(h>>2)%AM_DENIM.length];}}                               /* blouse and jeans */
+  else{l.shirt=top;l.pants=l.kind==='elder'?'#8B7D5C':AM_DENIM[(h>>2)%AM_DENIM.length];if(l.kind==='elder'&&h%2)l.cap=l.cap||'#F2F2F0';}
+  return l;}
+try{PED_LOOKS.forEach(amLook);}catch(e){}
+try{for(const k in LOOKS)amLook(LOOKS[k],k.length*13);}catch(e){}
+
+/* ---------- street food: stainless hot dog, taco and paleta carts with umbrellas ---------- */
+function buildCartUS(kind){
+  const mb=new MB();const steel=[.78,.8,.82],dark=[.18,.18,.2];
+  mb.box(0,.55,0,1.0,.7,1.6,steel);mb.box(0,.92,0,1.04,.04,1.64,[.86,.88,.9]);
+  for(const s of[-1,1]){wheel(mb,s*.52,.28,.5,.28,.06,[.15,.15,.16]);mb.box(s*.4,.12,-.65,.06,.24,.06,dark);}
+  limb(mb,[0,.85,.82],[0,.95,1.25],.03,dark);
+  if(kind===0){/* hot dogs: a steam tray, bottles of ketchup and mustard */
+    mb.box(0,.97,-.2,.8,.06,.7,[.6,.6,.62]);for(let i=0;i<6;i++)mb.cyl(-.3+i*.12,1.02,-.2,.025,.5,'z',8,[.75,.35,.22]);
+    mb.cyl(.3,1.08,.45,.04,.16,'y',8,[.85,.1,.1]);mb.cyl(.4,1.08,.45,.04,.16,'y',8,[.95,.8,.1]);}
+  else if(kind===1){/* tacos: glass case of toppings, a griddle, a comal */
+    mb.box(0,1.1,-.3,.9,.3,.6,[.75,.85,.9],.08);for(let i=0;i<5;i++)mb.box(-.32+i*.16,1.0,-.3,.13,.06,.5,[[.2,.6,.2],[.9,.9,.85],[.85,.2,.15],[.95,.75,.2],[.55,.35,.2]][i]);
+    mb.box(0,.97,.4,.8,.03,.6,[.12,.12,.13]);}
+  else{/* paletas: a white freezer box with a painted side and bells */
+    mb.box(0,.6,0,1.02,.62,1.62,[.95,.95,.93]);mb.box(.52,.6,0,.01,.4,1.2,[.95,.35,.45],.1);mb.box(-.52,.6,0,.01,.4,1.2,[.25,.6,.85],.1);
+    for(const z of[-.5,.5])mb.ell(0,1.0,z,.05,.05,.05,[.9,.75,.2],8,6);}
+  mb.box(0,1.6,0,.04,1.5,.04,[.3,.3,.3]);
+  const uc=[[.95,.75,.1],[.75,.12,.12],[.2,.55,.3]][kind%3];for(let i=0;i<8;i++){const a0=i/8*TAU,a1=(i+1)/8*TAU;
+    mb.tri([0,2.45,0],[Math.cos(a0)*1.1,2.2,Math.sin(a0)*1.1],[Math.cos(a1)*1.1,2.2,Math.sin(a1)*1.1],i%2?uc:[.96,.96,.94],[0,1,0]);
+    mb.tri([0,2.44,0],[Math.cos(a1)*1.1,2.19,Math.sin(a1)*1.1],[Math.cos(a0)*1.1,2.19,Math.sin(a0)*1.1],i%2?uc:[.96,.96,.94],[0,-1,0]);}
+  return mb.mesh();}
+{const _amM=animalModels;animalModels=function(){const A=_amM.apply(this,arguments);
+  if(A&&!A.__am){A.__am=true;try{
+    A.sit=[{shirt:'#455A64',pants:'#2F4A6B',grey:true},{shirt:'#AD1457',pants:'#3B5A80'},{shirt:'#8B7D5C',pants:'#4A4F57'}].map((l,i)=>buildSit(l,SKINS[(i+3)%SKINS.length]));
+    A.vendor=[buildPed({kind:'walk',shirt:'#F2F2F0',pants:'#2F4A6B',cap:'#B71C1C'},0,SKINS[3]),buildPed({kind:'walk',shirt:'#B71C1C',pants:'#1E2A3A'},0,SKINS[1])];
+    A.cart=[0,1,2].map(buildCartUS);
+    A.ped=PED_LOOKS.map((l,i)=>{const run=l.kind==='run'||l.kind==='kid';return [buildPed(l,0,SKINS[i%SKINS.length],run),buildPed(l,1,SKINS[i%SKINS.length],run)];});}catch(e){console.warn('americana',e);}}
+  return A;};}
+/* buying from a cart: what each cart sells */
+const AM_CART=[['Hot dog',4,{hp:15}],['Two street tacos',5,{hp:20}],['Paleta (fruit ice pop)',3,{hp:8,st:25}]];
+chaiCtx=function(){if(!FOOT.on||FOOT.ride||INT.on)return null;for(const p of peds){if(p.kind!=='vendor'||p.state!=='static'||p.dead)continue;
+  if(Math.hypot(p.x-P.x,p.y-P.y)<2.3||(p.cx!=null&&Math.hypot(p.cx-P.x,p.cy-P.y)<2.3)){const it=AM_CART[(p.cart==null?0:p.cart)%3];return {k:'item',it:{fn:()=>buyChai(p)},label:`Buy ${it[0].toLowerCase()} $${it[1]}`};}}return null;};
+buyChai=function(p){const it=AM_CART[(p.cart==null?0:p.cart)%3];if(profile.wallet<it[1]){toast(`You need $${it[1]}`,'bad');return;}profile.wallet-=it[1];saveProfile();
+  LIFE.hp=Math.min(100,LIFE.hp+(it[2].hp||0));if(it[2].st)FOOT.stam=Math.min(maxStam(),FOOT.stam+it[2].st*2);toast(`${it[0]} · +${it[2].hp||0} health`,'good');Snd.chime();try{say('vendor','vendor',true);}catch(e){}};
+
+/* ---------- menus: diner, Mexican restaurant, café, taqueria stand, bar ---------- */
+Object.assign(FOODCOL,{taco:[.9,.75,.4],burger:[.6,.38,.2],fries:[.95,.8,.3],pizza:[.9,.55,.25],burrito:[.92,.85,.65],eggs:[.98,.9,.5],soda:[.4,.15,.1],beer:[.9,.7,.2],cafe:[.45,.28,.15]});
+MENUS.hotel=[['Cheeseburger and fries',9,{hp:45,st:40,f:'burger'}],['Pancakes with syrup',7,{hp:30,st:35,f:'eggs'}],['Bacon and eggs',8,{hp:35,st:35,f:'eggs'}],['Cuban sandwich',9,{hp:40,st:35,f:'burger'}],['Club sandwich',8,{hp:35,st:30,f:'burger'}],['Chili dog',6,{hp:25,st:25,f:'burger'}],['Apple pie',4,{hp:12,st:15,f:'pizza'}],['Milkshake',5,{st:35,f:'soda',drink:1}],['Bottomless coffee',2,{st:25,boost:60,f:'cafe',drink:1}]];
+MENUS.restaurant=[['Carne asada plate',16,{hp:80,st:70,f:'burrito'}],['Enchiladas verdes',13,{hp:60,st:55,f:'burrito'}],['Chicken mole',15,{hp:70,st:60,f:'red'}],['Pozole',12,{hp:55,st:50,f:'red'}],['Chiles rellenos',13,{hp:55,st:50,f:'green'}],['Fish tacos (3)',11,{hp:45,st:45,f:'taco'}],['Churros with chocolate',6,{hp:15,st:25,f:'fries'}],['Horchata',4,{st:30,f:'drink',drink:1}]];
+MENUS.cafe=[['Cafecito (Cuban espresso)',3,{st:30,boost:90,f:'cafe',drink:1}],['Café con leche',4,{st:30,boost:80,f:'cafe',drink:1}],['Iced coffee',5,{st:45,boost:90,f:'cafe',drink:1}],['Pastelito de guayaba',3,{hp:12,st:15,f:'fries'}],['Bagel and cream cheese',4,{hp:18,st:20,f:'eggs'}],['Blueberry muffin',3,{hp:12,st:15,f:'pizza'}],['Breakfast burrito',7,{hp:40,st:40,f:'burrito'}]];
+MENUS.juice=[['Tacos al pastor (3)',6,{hp:30,st:30,f:'taco'}],['Elote (street corn)',4,{hp:15,st:20,f:'fries'}],['Quesadilla',6,{hp:25,st:25,f:'taco'}],['Burrito',9,{hp:50,st:45,f:'burrito'}],['Nachos',6,{hp:20,st:20,f:'fries'}],['Fresh coconut water',4,{st:45,hp:10,f:'green',drink:1}],['Agua fresca',3,{st:35,f:'green',drink:1}],['Smoothie',6,{st:40,hp:10,maxst:4,f:'green',drink:1}]];
+MENUS.bar=[['Draft beer',6,{hp:5,drunk:45,f:'beer',drink:1}],['Margarita',9,{drunk:55,f:'green',drink:1}],['Tequila shot',6,{drunk:50,f:'beer',drink:1}],['Rum and Coke',8,{drunk:55,f:'soda',drink:1}],['Mojito',9,{drunk:50,f:'green',drink:1}],['Buffalo wings',11,{hp:30,st:25,f:'red'}],['Loaded nachos',10,{hp:25,st:20,f:'fries'}],['Lime soda',3,{st:20,f:'green',drink:1}]];
+try{VSUB.restaurant='Restaurant · Mexican';VSUB.juice='Taqueria · Street food';VNAMES.juice=['Taqueria El Güero','Tacos La Esquina','Elote Man','Mariscos El Faro','Taco Loco'];
+  VNAMES.restaurant=['Casa Oaxaca','La Cantina','El Mariachi','Cielito Lindo','Hacienda Grill'];}catch(e){}
+
+/* ---------- garages, gas stations, house chatter ---------- */
+GARAGE_NAMES.splice(0,GARAGE_NAMES.length,"Mike's Auto Repair",'Lopez Brothers Garage','Quick Lube & Tire','Sunset Body Shop','Precision Auto Care','El Rápido Mufflers','Coastline Collision','Ace Transmission','Bayside Tire Center','Garcia Auto Works');
+try{FUEL_BRANDS.splice(0,FUEL_BRANDS.length,'Gulf Breeze Gas','Palm Fuel','SunStop','Coast Petroleum','Rapid Gas');}catch(e){}
+HOMELINES.splice(0,HOMELINES.length,...[['Hey, come on in. Make yourself at home.'],['You want a soda? There is cold ones in the fridge.'],['Ay, mijo, take your shoes off!'],['The game is on, sit down.'],['Shh, the baby is sleeping.'],['Who are you? Get out of my house!'],['Mi casa es su casa, I guess.']].map(([t])=>[t,t]));
+
+/* ---------- vehicles: no auto-rickshaws in the showroom or traffic; American names and liveries ---------- */
+Object.assign(VEH.saathi,{name:'Cruz 50'});Object.assign(VEH.sakhi,{name:'Bella 110'});Object.assign(VEH.bijli,{name:'Volt e-Scoot'});Object.assign(VEH.pratham,{name:'Pronto 100'});
+Object.assign(VEH.maharaja,{name:'Sheriff 350'});Object.assign(VEH.nandi,{name:'Mesa 450 ADV'});Object.assign(VEH.kesari,{name:'Diablo 390'});Object.assign(VEH.garuda,{name:'Halcón 155R'});Object.assign(VEH.agni,{name:'Fuego 1000RR'});
+Object.assign(VEH.lorry,{name:'Box Truck',sub:'Delivery truck'});Object.assign(VEH.truck,{name:'Flatbed Truck',sub:'Goods carrier'});Object.assign(VEH.suv,{sub:'Off-road ready'});
+for(const k of['saathi','sakhi','bijli','pratham','rocket','maharaja','nandi','kesari','garuda','agni'])if(TWO_SPECS[k]&&VEH[k])TWO_SPECS[k].name=VEH[k].name;
+{const i=VCATS.findIndex(c=>c[0]==='three');if(i>=0)VCATS.splice(i,1);const h=VCATS.find(c=>c[0]==='heavy');if(h)h[1]='Bus & trucks';}
+if(profile.vehicle==='auto'||!VEH[profile.vehicle]){profile.vehicle='hatch';saveProfile();}
+try{if(selVeh==='auto'){selVeh='hatch';vcat='car';}}catch(e){}
+if(P.type==='auto')P.type='hatch';
+for(const t of TT)if(t.k==='auto'||t.k==='tractor')t.w=0;
+lorryTex=function(){return textTex('freight69',(c,w,h)=>{c.fillStyle='#F2F2F0';c.fillRect(0,0,w,h);c.fillStyle='#1F2F4A';c.fillRect(0,h*.72,w,h*.28);c.fillStyle='#B71C1C';c.fillRect(0,h*.66,w,h*.06);
+  c.fillStyle='#1F2F4A';c.textAlign='center';c.textBaseline='middle';c.font='900 62px Arial, sans-serif';c.fillText('COASTAL',w/2,h*.26);c.font='700 40px Arial, sans-serif';c.fillText('FREIGHT CO.',w/2,h*.5);
+  c.fillStyle='#F2F2F0';c.font='600 26px Arial, sans-serif';c.fillText('Moving the bay since 1969',w/2,h*.86);});};
+
+/* ---------- words: any Indian term left in a message becomes its local equivalent ---------- */
+const AM_WORDS=[[/challans/g,'tickets'],[/Challans/g,'Tickets'],[/challan/g,'ticket'],[/Challan/g,'Ticket'],[/\bchai\b/g,'coffee'],[/\bChai\b/g,'Coffee'],[/cutting chai/gi,'coffee'],
+  [/masala dosa|dosa/gi,'taco'],[/\bidli\b/gi,'tamale'],[/\bvada\b/gi,'churro'],[/pani puri/gi,'tacos'],[/biryani/gi,'burrito bowl'],[/lassi/gi,'horchata'],[/tender coconut/gi,'coconut water'],
+  [/\bkaapi\b/gi,'coffee'],[/tiffin/gi,'lunch'],[/kirana/gi,'grocery'],[/darshini/gi,'diner'],[/\btemple\b/g,'church'],[/\bTemple\b/g,'Church'],[/\bKannada\b/g,'Spanish'],
+  [/\bSaar\b/g,'Sir'],[/\bsaar\b/g,'sir'],[/\bguru\b/g,'buddy'],[/\bbhai\b/gi,'bro'],[/baniyan/g,'tank top'],[/Namaskara/g,'Hola'],[/auto-?rickshaws?|\bTuk-Tuks?\b/gi,'taxi'],
+  [/Devanahalli/g,'the airport'],[/\blakh\b/g,'hundred thousand'],[/\bcrore\b/g,'ten million'],[/Old Monk/g,'rum'],[/Kingfisher/g,'beer'],[/Indian Oil/g,'Gulf Breeze Gas'],
+  [/Karnataka/g,'the state'],[/Mysore|Mysuru/g,'Palm Valley'],[/Lalbagh/g,'Bayfront Park'],[/Cubbon Park/g,'Bayfront Park'],[/\bcricket\b/g,'baseball'],[/\bCricket\b/g,'Baseball'],[/Horn OK Please/gi,'Delivery truck'],[/District Magistrate Court/g,'Traffic Court'],[/Magistrate/g,'Traffic'],[/\blicence\b/g,'license'],[/\bLicence\b/g,'License'],[/\bRTO\b/g,'DMV'],[/\bpetrol\b/g,'gas'],[/\bPetrol\b/g,'Gas']];
+const AM_RE=/challan|chai|dosa|idli|vada|pani puri|biryani|lassi|tender coconut|kaapi|tiffin|kirana|darshini|temple|Kannada|Saar|guru|bhai|baniyan|Namaskara|rickshaw|Tuk-Tuk|Devanahalli|lakh|crore|Old Monk|Kingfisher|Indian Oil|Karnataka|Mysore|Mysuru|Lalbagh|Cubbon|cricket|Horn OK|Magistrate|licence|RTO|petrol/i;
+{const _vbA=vbText;vbText=function(s){s=_vbA(s);if(!s||!AM_RE.test(s))return s;for(const[a,b]of AM_WORDS)s=s.replace(a,b);return s;};}
+Object.assign(window.__oosht||{},{amLook,buildCartUS,vbTextX:s=>vbText(s)});
 
 })();
 </script>

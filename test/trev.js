@@ -1,6 +1,6 @@
 module.exports=async(p,E,shot)=>{
   // overlap a pole/tree with the car's front corner, then try reverse and forward
-  const r=await E(()=>{const O=window.__oosht,P=O.P;let t=null;for(const[,a]of O.W.tG)for(const o of a)if(o.col&&o.r<.3&&!o.pier){t=o;break;}window.__t=t;
+  const r=await E(()=>{window.__oosht.settings.gearbox='auto';});const r0=1;await E(()=>{const O=window.__oosht,P=O.P;let t=null;for(const[,a]of O.W.tG)for(const o of a)if(o.col&&o.r<.3&&!o.pier){t=o;break;}window.__t=t;
     P.h=0;P.x=t.x+.1;P.y=t.y+P.len*.5+3;P.s=0;return {r:t.r,len:P.len,wid:P.wid};});
   console.log('SETUP',JSON.stringify(r));
   const pos=()=>E(()=>{const P=window.__oosht.P,t=window.__t;return {dy:(P.y-t.y).toFixed(2),dx:(P.x-t.x).toFixed(2),s:P.s.toFixed(2)};});
