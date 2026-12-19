@@ -1,0 +1,13 @@
+module.exports=async(p,E,shot)=>{await p.waitForTimeout(3000);
+  const errs=[];p.on('pageerror',e=>errs.push(e.message));
+  console.log(await E(()=>{const O=window.__oosht,P=O.P;O.goFootZ(null,true);const b=O.W.bld.find(b=>O.doorOf(b)&&O.kindOf(b)==='apartment');if(!b)return 'noapt';window.__b=b;O.enterBuildingV(b);
+    return 'floors='+O.floorsOf(b)+' h='+b.h.toFixed(0)+' items='+O.INT.items.map(i=>i.label).join(' | ');}));
+  await p.waitForTimeout(800);await shot('tfl_lobby');
+  console.log(await E(()=>{const O=window.__oosht;const it=O.INT.items.find(i=>/stairs up/.test(i.label));it.fn();return 'floor='+O.INT.floor+' items='+O.INT.items.map(i=>i.label).join(' | ');}));
+  await p.waitForTimeout(900);await shot('tfl_flat');
+  console.log(await E(()=>{const O=window.__oosht;const it=O.INT.items.find(i=>/lift/.test(i.label));it.fn();return 'floor='+O.INT.floor+' '+O.INT.items.map(i=>i.label).join(' | ');}));
+  console.log(await E(()=>{const O=window.__oosht;const it=O.INT.items.find(i=>/lift/.test(i.label));it.fn();const t=O.floorsOf(window.__b);O.goFloor(t);const r=O.INT.items.find(i=>/roof/.test(i.label));r.fn();return 'onRoof='+O.BR.on+' elev='+O.P.elev.toFixed(1)+' int='+O.INT.on;}));
+  await p.waitForTimeout(900);await shot('tfl_roof');
+  console.log(await E(()=>{const O=window.__oosht;const c=O.findContextV();return c&&c.label;}));
+  console.log('errors',JSON.stringify(errs.slice(0,4)));
+};

@@ -69,3 +69,7 @@ function buildHeavyCab(k,m){
 }
 {const _pmH=playerModel;playerModel=function(k){const m=_pmH(k);if(HCAB[k]&&m&&!m.cab){try{buildHeavyCab(k,m);}catch(e){console.warn('heavycab',e);}}return m;};}
 Object.assign(window.__oosht||{},{buildHeavyCab,playerModelX:k=>playerModel(k)});
+/* a bus, lorry or truck taken from traffic carries the traffic body; for the cockpit view it borrows the full cab of its type */
+{const _cmH=curModel;curModel=function(){const m=_cmH();
+  if(CAM.mode==='cockpit'&&!FOOT.on&&P.skin&&m&&(HCAB[P.type]||!m.eye||!m.cockpit)){try{const own=playerModel(P.type);if(own&&own.eye&&own.cockpit)return own;}catch(e){}}
+  return m;};}

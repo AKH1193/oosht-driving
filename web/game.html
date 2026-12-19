@@ -100,7 +100,8 @@ button:focus-visible{outline:2px solid var(--auto-yellow);outline-offset:2px}
 .wchip{font-size:12px;font-weight:700;padding:3px 9px;border-radius:8px;background:rgba(255,255,255,.12);color:var(--text);border:1px solid rgba(255,255,255,.2)}
 .hpbars .bar{position:relative}.hpbars #arbar{position:absolute;left:0;bottom:0;height:3px;background:#64B5F6}
 #hitfx{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 55%,rgba(200,0,0,.65) 100%);transition:opacity .1s}
-.vitems{display:grid;gap:8px;max-height:52vh;overflow:auto}
+.vitems{display:grid;gap:8px;max-height:52vh;overflow:auto;grid-auto-rows:max-content;align-content:start;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.vitem{min-height:max-content}
 .vitem{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;gap:2px 12px;text-align:left;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--text)}
 .vitem .n{font-weight:700;font-size:15px}.vitem .e{grid-row:2;font-size:12px;color:var(--muted)}.vitem b{grid-row:1 / span 2;grid-column:2;align-self:center;color:var(--auto-yellow);font-size:15px}
 .vitem:disabled{opacity:.45}
@@ -5601,7 +5602,7 @@ function buildInterior(k,r,posh){
     put(-Wd/2+.4,-5.6,m=>{m.box(0,1,0,.6,2,1,[.6,.62,.65]);});obst(-Wd/2+.4,5.6,.6);
     fan.save();fan.box(0,0,0,1.4,.02,.14,[.85,.85,.85]);fan.box(0,0,0,.14,.02,1.4,[.85,.85,.85]);fan.restore();INT.fanAt=IL(0,4);
     npc(.8,8.6,L(3),'pose',0);npc(-2.6,2.6,L(6),'seat',Math.PI);npc(1.5,2.2,L(16),'walk0',1.2);
-    INT.items.push({ix:-Wd/2+.9,iz:5.6,label:'Search the almirah',fn:()=>{const amt=Math.round(500+r()*4500);profile.wallet+=amt;saveProfile();toast(`Found ₹${fmtINR(amt)} in the almirah`,'gold');say('help','woman',true);crime('theft',2);INT.items=INT.items.filter(i=>i.label!=='Search the almirah');}},
+    INT.items.push({ix:-Wd/2+.9,iz:5.6,label:'Search the closet',fn:()=>{const amt=Math.round(500+r()*4500);profile.wallet+=amt;saveProfile();toast(`Found ₹${fmtINR(amt)} in the closet`,'gold');say('help','woman',true);crime('theft',2);INT.items=INT.items.filter(i=>i.label!=='Search the almirah');}},
       {ix:1.5,iz:D-1,label:'Grab a snack from the fridge',fn:()=>{LIFE.hp=Math.min(100,LIFE.hp+10);toast('+10 health','good');}},
       {ix:2,iz:4.6,label:'Sit at the table',fn:()=>sitAt(INT.tables[0])});
   }else if(k==='apartment'||k==='office'){
@@ -5709,7 +5710,7 @@ MENUS.bar=[['Draught beer (pint)',320,{hp:5,drunk:45,f:'drink',drink:1}],['Old M
 VSUB.restaurant='Restaurant · Meals';VCOL.restaurant=['#8B1A1A','#FFE082'];
 for(const k of['hotel','restaurant','cafe','bar','arms','gym','juice'])if(MENUS[k])MENUS[k].forEach(it=>{if(!it._base)it._base=it[1];});
 const _openVenue=openVenue;
-openVenue=function(v){const posh=poshAt(P.x,P.y)>.5||INT.posh;for(const k in MENUS)for(const it of MENUS[k]){if(it._base==null)it._base=it[1];it[1]=Math.round(it._base*(posh&&k!=='arms'?1.6:1)/5)*5;}_openVenue(v);$('#vnTitle').textContent=v.name+' · Menu';};
+openVenue=function(v){const posh=poshAt(P.x,P.y)>.5||INT.posh;for(const k in MENUS)for(const it of MENUS[k]){if(it._base==null)it._base=it[1];{const x=it._base*(posh&&k!=='arms'?1.6:1);it[1]=x<25?Math.max(1,Math.round(x)):Math.round(x/5)*5;}}_openVenue(v);$('#vnTitle').textContent=v.name+' · Menu';};
 const _applyEffect=applyEffect;
 applyEffect=function(e,v){
   if(e.f&&!e.wpn&&!e.ammo&&!e.armor&&!e.gym){startEat(e);return;}
@@ -10255,6 +10256,10 @@ function buildHeavyCab(k,m){
 }
 {const _pmH=playerModel;playerModel=function(k){const m=_pmH(k);if(HCAB[k]&&m&&!m.cab){try{buildHeavyCab(k,m);}catch(e){console.warn('heavycab',e);}}return m;};}
 Object.assign(window.__oosht||{},{buildHeavyCab,playerModelX:k=>playerModel(k)});
+/* a bus, lorry or truck taken from traffic carries the traffic body; for the cockpit view it borrows the full cab of its type */
+{const _cmH=curModel;curModel=function(){const m=_cmH();
+  if(CAM.mode==='cockpit'&&!FOOT.on&&P.skin&&m&&(HCAB[P.type]||!m.eye||!m.cockpit)){try{const own=playerModel(P.type);if(own&&own.eye&&own.cockpit)return own;}catch(e){}}
+  return m;};}
 
 /* ================= GTA 69: American and Mexican everyday life everywhere. Clothing, street-food carts and vendors,
    diner, taqueria, café and bar menus, garages and gas stations, house chatter, vehicles and liveries, and any Indian
@@ -10872,6 +10877,321 @@ function standUpInt(){const s=LIFE.seated;if(!s)return;LIFE.seated=null;if(LIFE.
 {const _lb=leaveBuilding;leaveBuilding=function(){LIFE.seated=null;return _lb.apply(this,arguments);};}
 
 Object.assign(window.__oosht||{},{camApply,standUpInt,FOOTCAMS,updateInteriorZ:dt=>updateInterior(dt),interiorContextZ:()=>interiorContext(),goFootZ:(a,b)=>goFoot(a,b),leaveFootZ:()=>leaveFoot()});
+
+/* ================= GTA 69: water is water. Cars and bikes that drive in sink, Tony swims and can drown,
+   and boats and ships are moored along the shore to take out on the water ================= */
+
+/* ---------- fast "is this water?" lookup over the water areas ---------- */
+const WQ={n:-1,cell:96,grid:new Map(),big:[],cache:new Map()};
+function wqBuild(){WQ.n=W.areas.length;WQ.grid.clear();WQ.big.length=0;WQ.cache.clear();
+  for(const a of W.areas){if(a.kind!=='water'||a.pts.length<6)continue;let x0=1e18,y0=1e18,x1=-1e18,y1=-1e18;const p=a.pts;
+    for(let i=0;i<p.length;i+=2){if(p[i]<x0)x0=p[i];if(p[i]>x1)x1=p[i];if(p[i+1]<y0)y0=p[i+1];if(p[i+1]>y1)y1=p[i+1];}
+    a._bb=[x0,y0,x1,y1];const cx0=Math.floor(x0/WQ.cell),cx1=Math.floor(x1/WQ.cell),cy0=Math.floor(y0/WQ.cell),cy1=Math.floor(y1/WQ.cell);
+    if((cx1-cx0+1)*(cy1-cy0+1)>6000){WQ.big.push(a);continue;}
+    for(let cx=cx0;cx<=cx1;cx++)for(let cy=cy0;cy<=cy1;cy++){const k=cx*73856093^cy*19349663;let l=WQ.grid.get(k);if(!l)WQ.grid.set(k,l=[]);l.push(a);}}}
+function wet(x,y){
+  if(W.areas.length!==WQ.n)wqBuild();
+  const ck=Math.floor(x/2.5)*100003+Math.floor(y/2.5);const c=WQ.cache.get(ck);if(c!==undefined)return c;
+  let r=false;const k=Math.floor(x/WQ.cell)*73856093^Math.floor(y/WQ.cell)*19349663;
+  for(const a of WQ.grid.get(k)||[]){const b=a._bb;if(x<b[0]||x>b[2]||y<b[1]||y>b[3])continue;if(inPoly(x,y,a.pts)){r=true;break;}}
+  if(!r)for(const a of WQ.big){const b=a._bb;if(x<b[0]||x>b[2]||y<b[1]||y>b[3])continue;if(inPoly(x,y,a.pts)){r=true;break;}}
+  if(WQ.cache.size>30000)WQ.cache.clear();WQ.cache.set(ck,r);return r;}
+/* bridges and causeways cross water: on a road or its footpath you are not in the water */
+function overWater(x,y,foot){if(!wet(x,y))return false;const n=nearestSeg(x,y,14);if(n.seg&&n.edge<(foot?3.2:1.2))return false;return true;}
+
+/* ---------- vehicles that drive into water sink, Tony comes up swimming ---------- */
+const SINKS=[];
+const WATERV={t:0};
+{const _up=updatePlayer;updatePlayer=function(dt){_up(dt);
+  if(FOOT.on||FLY.on||state!=='play'||(P.elev||0)>.5){WATERV.t=0;return;}
+  if(overWater(P.x,P.y,false)){WATERV.t+=dt;P.s*=Math.exp(-dt*2.6);P.vx*=Math.exp(-dt*2.6);P.vy*=Math.exp(-dt*2.6);
+    if(WATERV.t<dt*1.5){Snd.splash&&Snd.splash(1);Hap.water&&Hap.water(1);CAM.shake=Math.max(CAM.shake||0,.6);}
+    if(WATERV.t>.9)sinkCar();}else WATERV.t=0;};}
+function sinkCar(){
+  const m=curModel();SINKS.push({m,x:P.x,y:P.y,h:P.h,t:0,pitch:0});
+  Snd.stopEngine&&Snd.stopEngine();Snd.splash&&Snd.splash(1);WATERV.t=0;
+  goFoot(null,true);FOOT.parked=null;LIFE.z=0;P.elev=0;
+  toast('Your ride sank! Swim to the shore','bad','sink',2600);}
+RLAYERS.push(()=>{for(let i=SINKS.length-1;i>=0;i--){const s=SINKS[i];s.t+=1/60;const d=Math.min(3.2,s.t*.55);
+  if(s.t>9){SINKS.splice(i,1);continue;}M4.model(TM,s.x,-d,s.y,-s.h,Math.min(.35,s.t*.06),Math.sin(s.t*.8)*.05);
+  try{drawLit(s.m.body,TM,{emiK:.3});if(s.m.glass)drawLit(s.m.glass,TM);}catch(e){}}});
+
+/* ---------- swimming and drowning ---------- */
+const SWIM={on:false,t:0,warn:0,air:100};
+{const _uf=updateFoot;updateFoot=function(dt){
+  if(BOAT.on){boatStep(dt);return;}
+  const ox=P.x,oy=P.y;_uf(dt);
+  if(!FOOT.on||INT.on||FOOT.ride||(P.elev||0)>.5||LIFE.z>.6){if(SWIM.on)swimOff();return;}
+  const inW=overWater(P.x,P.y,true);
+  if(inW&&!SWIM.on){SWIM.on=true;SWIM.t=0;Snd.splash&&Snd.splash(.7);toast('Swimming · get to the shore before you run out of breath','', 'swim',2600);}
+  if(!inW&&SWIM.on)swimOff();
+  if(!SWIM.on)return;
+  SWIM.t+=dt;
+  /* water is slow going */
+  const dx=P.x-ox,dy=P.y-oy,d=Math.hypot(dx,dy),mx=1.7*dt;if(d>mx){P.x=ox+dx/d*mx;P.y=oy+dy/d*mx;}
+  P.s=Math.min(Math.abs(P.s),1.7);LIFE.z=0;M4.model(P.M,P.x,0,P.y,-P.h,0,0);
+  SWIM.air=Math.max(0,SWIM.air-(d>.001?4.2:3)*dt);FOOT.stam=Math.min(FOOT.stam||0,SWIM.air*maxStam()/100);
+  if(SWIM.air<35&&SWIM.air+4.2*dt>=35)toast('Running out of breath!','bad','swim',1600);
+  if(SWIM.air<=0){LIFE.hp-=11*dt;if(GT>SWIM.warn){SWIM.warn=GT+3;toast('Drowning! Get out of the water!','bad','swim',1800);Hap.tick&&Hap.tick();}
+    if(LIFE.hp<=0){LIFE.hp=0;swimOff();hospital('drowned');}}};}
+/* the water surface does not hide what is under it, so a patch of water is laid around Tony to cover his body below the waterline */
+let SWIMRING=null;
+function swimRing(x,z){if(!SWIMRING){const mb=new MB();const c=COL&&COL.water||[.12,.62,.72];mb.disc(0,0,0,2.35,36,[.5,.74,.82]);mb.disc(0,.006,0,2.22,36,c);mb.disc(0,.012,0,.95,24,[.3,.7,.8]);mb.disc(0,.018,0,.82,24,c);SWIMRING=mb.mesh();}
+  const w=Math.sin(GT*3)*.08;M4.model(TM,x,.04,z,GT*.4,0,0,1+w);try{drawLit(SWIMRING,TM,{emiK:.25+TOD.night*.2});}catch(e){}}
+function swimOff(){SWIM.on=false;SWIM.air=100;}
+/* in the water only Tony's head and shoulders show, arms stroking */
+{const _dr=drawPlayerRig;drawPlayerRig=function(M,pose,wk){
+  if(SWIM.on&&FOOT.on&&!BOAT.on&&!INT.on){const m=M.slice?M.slice():Array.from(M);m[13]=(m[13]||0)-1.22;const st=Math.floor(GT*2.2)%2;const r=_dr(m,st?'swing0':'punch',null);swimRing(m[12],m[14]);return r;}
+  return _dr(M,pose,wk);};}
+
+/* ---------- boats and ships ---------- */
+const BOAT_T={
+  speedboat:{ck:[0,1.75,.5],name:'speedboat',len:6.4,wid:2.3,top:26,acc:7,turn:1.25,helm:[.0,.55,.6],deck:.5,w:.6},
+  fishing:{ck:[0,2.3,-2.8],name:'fishing boat',len:9,wid:3,top:12,acc:3.2,turn:.75,helm:[.5,1.05,-1.2],deck:.75,w:.25},
+  yacht:{ck:[0,3.4,-4.7],name:'yacht',len:15,wid:4.4,top:16,acc:2.6,turn:.55,helm:[.9,2.6,-1.8],deck:1.1,w:.15},
+  ship:{ck:[0,16,20.6],name:'cargo ship',len:62,wid:11,top:9,acc:.7,turn:.16,helm:[3,10.8,22],deck:3,w:.04}};
+const BOAT_MESH={};
+function boatMesh(kind,v){const key=kind+v;if(BOAT_MESH[key])return BOAT_MESH[key];const mb=new MB();const T=BOAT_T[kind];
+  const pal=[[.95,.95,.93],[.12,.3,.6],[.75,.12,.12],[.1,.1,.12],[.9,.75,.2]];const hc=kind==='ship'?[[.55,.1,.08],[.08,.2,.38],[.12,.12,.14]][v%3]:pal[v%pal.length];
+  const trim=kind==='yacht'?[.12,.14,.18]:[.95,.95,.93];
+  /* hull: a box tapering to the bow in steps, with a keel under the waterline */
+  const L=T.len,Wd=T.wid,H=kind==='ship'?6:kind==='yacht'?1.8:kind==='fishing'?1.5:1.1,base=-H*.45;
+  const body=L*.62;mb.box(0,base+H/2,L/2-body/2,Wd,H,body,hc);
+  const steps=6;for(let i=0;i<steps;i++){const f=1-(i+1)/(steps+1);const len=(L-body)/steps;mb.box(0,base+H/2+i*.02*H,L/2-body-len*(i+.5),Wd*Math.max(.12,f),H*(1-i*.04),len,hc);}
+  mb.box(0,base+H-.02,L/2-body/2,Wd*1.02,.08,body,trim);
+  mb.box(0,base+.05,0,Wd*.85,.1,L*.92,[.6,.12,.1]);
+  if(kind==='speedboat'){mb.box(0,base+H+.02,.2,Wd*.9,.05,L*.6,[.82,.78,.7]);mb.box(0,base+H+.35,-.6,Wd*.8,.5,.06,[.35,.5,.6],.2);
+    for(const x of[-.5,.5])mb.box(x,base+H+.25,.6,.6,.4,.6,[.2,.2,.22]);mb.box(0,base+H+.25,L/2-.05,.5,.9,.5,[.08,.08,.09]);mb.box(0,base+H-.2,L/2+.2,.25,.9,.3,[.08,.08,.09]);}
+  else if(kind==='fishing'){mb.box(0,base+H+.95,-1.2,Wd*.7,1.9,2.6,[.95,.95,.92]);mb.box(0,base+H+1.4,-2.5,Wd*.66,.6,.05,[.3,.45,.55],.3);mb.box(0,base+H+1.95,-1.2,Wd*.76,.1,2.8,[.8,.15,.12]);
+    mb.cyl(0,base+H+2.5,1.6,.08,5,'y',8,[.6,.6,.6]);mb.box(0,base+H+.3,2.6,Wd*.8,.6,1.4,[.55,.45,.3]);}
+  else if(kind==='yacht'){mb.box(0,base+H+.8,-.5,Wd*.86,1.6,L*.5,[.97,.97,.96]);mb.box(0,base+H+.85,-.5,Wd*.88,.55,L*.48,[.1,.14,.2],.35);
+    mb.box(0,base+H+2.1,-1.5,Wd*.7,1.1,L*.3,[.97,.97,.96]);mb.box(0,base+H+2.15,-1.5,Wd*.72,.4,L*.28,[.1,.14,.2],.35);mb.cyl(0,base+H+3.4,-1.5,.06,1.6,'y',6,[.8,.8,.8]);}
+  else if(kind==='ship'){mb.box(0,base+H+5,L/2-6,Wd*.95,10,9,[.95,.95,.92]);for(let r=0;r<4;r++)mb.box(0,base+H+1.6+r*2.2,L/2-10.6,Wd*.9,.7,.1,[.15,.2,.3],.4);
+    mb.box(0,base+H+11,L/2-6,Wd*.5,2,3,[.2,.2,.22]);mb.cyl(0,base+H+13,L/2-3,1,3,'y',10,[.15,.15,.15]);
+    const cc=[[.75,.2,.15],[.15,.35,.6],[.2,.5,.3],[.85,.6,.15],[.5,.5,.55]];let n=0;
+    for(let z=-L/2+8;z<L/2-12;z+=6.4)for(let x=-1;x<=1;x++)for(let y=0;y<2+((n*7)%2);y++){mb.box(x*3.3,base+H+1.3+y*2.6,z,3.1,2.5,6,cc[(n++*5+y)%cc.length]);}}
+  return BOAT_MESH[key]=mb.mesh();}
+const BOATS=[];const BOAT={on:false,b:null,s:0,steer:0,spawnT:0};
+function boatSpot(){
+  /* walk out along rays from Tony until land turns into water; moor the boat just off that shore */
+  for(let tries=0;tries<10;tries++){const a=Math.random()*TAU;let land=false,prev=null;
+    for(let r=50;r<900;r+=7){const x=P.x+Math.cos(a)*r,y=P.y+Math.sin(a)*r;const w=wet(x,y);
+      if(!w){land=!inBuilding(x,y);prev=[x,y];continue;}
+      if(land&&prev){const kindR=Math.random();let kind=kindR<.5?'speedboat':kindR<.75?'fishing':kindR<.92?'yacht':'ship';
+        const T=BOAT_T[kind];const off=T.wid/2+3;const bx=x+Math.cos(a)*off,by=y+Math.sin(a)*off;
+        const h=a+Math.PI/2;const fx=Math.sin(h),fy=-Math.cos(h);
+        let ok=wet(bx,by)&&wet(bx+fx*T.len/2,by+fy*T.len/2)&&wet(bx-fx*T.len/2,by-fy*T.len/2)&&wet(bx+Math.cos(a)*T.wid,by+Math.sin(a)*T.wid);
+        if(!ok&&kind!=='speedboat'){kind='speedboat';}
+        const T2=BOAT_T[kind];ok=wet(bx,by)&&wet(bx+fx*T2.len/2,by+fy*T2.len/2)&&wet(bx-fx*T2.len/2,by-fy*T2.len/2);
+        if(ok&&!BOATS.some(b=>Math.hypot(b.x-bx,b.y-by)<(b.T.len+T2.len)/2+8))return {kind,x:bx,y:by,h};}
+      land=false;prev=null;if(r>500)break;}}
+  return null;}
+function boatsTick(dt){
+  if((BOAT.spawnT-=dt)>0)return;BOAT.spawnT=2.5;
+  for(let i=BOATS.length-1;i>=0;i--){const b=BOATS[i];if(b!==BOAT.b&&Math.hypot(b.x-P.x,b.y-P.y)>1600)BOATS.splice(i,1);}
+  const near=BOATS.filter(b=>Math.hypot(b.x-P.x,b.y-P.y)<900).length;
+  if(near<6){const s=boatSpot();if(s){const v=Math.floor(Math.random()*5);const b={kind:s.kind,T:BOAT_T[s.kind],x:s.x,y:s.y,h:s.h,s:0,v,bob:Math.random()*TAU};BOATS.push(b);}}}
+function boatSolidAt(b,x,y){const T=b.T,fx=Math.sin(b.h),fy=-Math.cos(b.h);
+  for(const k of[0,.5,-.5,.32,-.32])if(!wet(x+fx*T.len*k,y+fy*T.len*k))return false;
+  const rx=Math.cos(b.h),ry=Math.sin(b.h);if(T.wid>3&&(!wet(x+rx*T.wid*.5,y+ry*T.wid*.5)||!wet(x-rx*T.wid*.5,y-ry*T.wid*.5)))return false;return true;}
+function boatStep(dt){const b=BOAT.b;if(!b){BOAT.on=false;return;}const T=b.T;
+  const thr=clamp((input.jy||0)+(input.gas?1:0)-(input.brake?1:0),-1,1),st=clamp(input.jx||0,-1,1);
+  const tgt=thr>=0?thr*T.top:thr*T.top*.3;b.s+=clamp(tgt-b.s,-T.acc*1.4*dt,T.acc*dt);b.s*=Math.exp(-dt*.08);
+  BOAT.steer+=(st-BOAT.steer)*Math.min(1,dt*4);
+  b.h+=BOAT.steer*T.turn*dt*clamp(Math.abs(b.s)/4,.25,1)*(b.s<0?-1:1)+(Math.abs(b.s)<.3?BOAT.steer*T.turn*.3*dt:0);
+  const fx=Math.sin(b.h),fy=-Math.cos(b.h);const nx=b.x+fx*b.s*dt,ny=b.y+fy*b.s*dt;
+  if(boatSolidAt(b,nx,ny)&&!BOATS.some(o=>o!==b&&Math.hypot(o.x-nx,o.y-ny)<(o.T.len+T.len)*.35)){b.x=nx;b.y=ny;}
+  else{if(Math.abs(b.s)>3){Snd.thud&&Snd.thud(.6);CAM.shake=Math.max(CAM.shake||0,Math.abs(b.s)*.05);Hap.pothole&&Hap.pothole(.6);}b.s*=-.25;}
+  P.x=b.x;P.y=b.y;P.h=b.h;P.s=b.s;P.vx=fx*b.s;P.vy=fy*b.s;P.elev=0;LIFE.z=0;SWIM.on=false;
+  const sp=Math.abs(b.s)/T.top;try{Snd.engine(.25+sp*.75,Math.abs(thr));}catch(e){}
+  M4.model(P.M,P.x,0,P.y,-P.h,0,0);
+  CAM.yaw+=angDiff(CAM.yaw,b.h)*Math.min(1,dt*3);}
+function boardBoat(b){
+  if(BOAT.on)return;BOAT.on=true;BOAT.b=b;BOAT.steer=0;b.s=0;SWIM.on=false;
+  CAM.mode=settings.cam==='hood'?'chase':(settings.cam||'chase');CAM.yaw=b.h;
+  try{Snd.startEngine({base:55,range:110,wave:'sawtooth',putt:.3,gears:1,vol:.8},'bus');}catch(e){}
+  toast(`You took the ${b.T.name}. Joystick up = throttle, down = reverse, left/right = steer`,'gold','boat',3800);
+  if(Math.random()<.3&&nearCop(80))crime('theft',1);}
+function leaveBoat(){
+  const b=BOAT.b;if(!b)return;BOAT.on=false;BOAT.b=null;b.s=0;Snd.stopEngine&&Snd.stopEngine();
+  /* step onto the nearest dry ground beside the boat, or slip into the water */
+  let best=null,bd=1e9;const T=b.T;
+  for(let r=T.wid/2+.8;r<T.wid/2+9&&!best;r+=.8)for(let k=0;k<24;k++){const a=k/24*TAU;const x=b.x+Math.cos(a)*r,y=b.y+Math.sin(a)*r;if(!wet(x,y)&&!inBuilding(x,y)){const d=r;if(d<bd){bd=d;best=[x,y];}}}
+  if(best){P.x=best[0];P.y=best[1];}else{const rx=Math.cos(b.h),ry=Math.sin(b.h);P.x=b.x+rx*(T.wid/2+1);P.y=b.y+ry*(T.wid/2+1);}
+  P.s=0;P.vx=P.vy=0;M4.model(P.M,P.x,0,P.y,-P.h,0,0);camApply();}
+/* boarding and leaving through the action button */
+{const _fc=findContext;findContext=function(){
+  if(BOAT.on&&FOOT.on)return {k:'item',it:{fn:leaveBoat},label:'Get off the '+BOAT.b.T.name};
+  if(FOOT.on&&!INT.on&&!FOOT.ride&&state==='play'){let best=null,bd=1e9;for(const b of BOATS){const d=Math.hypot(b.x-P.x,b.y-P.y);if(d<b.T.len/2+3.5&&d<bd){bd=d;best=b;}}
+    if(best)return {k:'item',it:{fn:()=>boardBoat(best)},label:'Take the '+best.T.name};}
+  return _fc.apply(this,arguments);};}
+/* Tony is drawn at the helm instead of standing on the water */
+{const _dfp=drawFootPlayer;drawFootPlayer=function(fv,A,night){if(BOAT.on)return;return _dfp(fv,A,night);};}
+/* the camera treats a boat like a vehicle: it follows the heading and sits back by the hull length */
+{const _sc=setupCamera;setupCamera=function(dt,p,V,model){
+  if(BOAT.on&&BOAT.b){const T=BOAT.b.T;const fr=FOOT.ride;FOOT.ride=FOOT.ride||{boat:1};
+    const mdl={len:T.len,wid:T.wid,eye:T.ck,cab:0};const v={top:T.top*3.6,cat:'car'};
+    try{return _sc(dt,p,v,mdl);}finally{FOOT.ride=fr;}}
+  return _sc(dt,p,V,model);};}
+RLAYERS.push(()=>{const ex=CAM.eye[0],ez=CAM.eye[2];
+  for(const b of BOATS){if(Math.hypot(b.x-ex,b.y-ez)>(b.kind==='ship'?900:450))continue;const T=b.T;
+    const bob=Math.sin(GT*1.3+b.bob)*.06*(1+T.w),roll=Math.sin(GT*1.1+b.bob)*.03*(1+T.w*2)-(b===BOAT.b?BOAT.steer*Math.min(1,Math.abs(b.s)/T.top)*.12:0);
+    const pitch=(b===BOAT.b?-Math.min(1,Math.abs(b.s)/T.top)*.07:0)+Math.sin(GT*.9+b.bob)*.015;
+    M4.model(TM,b.x,bob,b.y,-b.h,pitch,roll);drawLit(boatMesh(b.kind,b.v),TM,{emiK:.35+TOD.night*.4});
+    if(b===BOAT.b&&CAM.mode!=='cockpit'){const lx=T.helm[0],lz=T.helm[2];const wx=b.x+Math.cos(b.h)*lx-Math.sin(b.h)*lz,wy=b.y+Math.sin(b.h)*lx+Math.cos(b.h)*lz;
+      const PM2=new Float32Array(16);M4.model(PM2,wx,bob+T.helm[1]-.45,wy,-b.h,pitch,roll);drawPlayerRig(PM2,'seat',null);}}});
+{const _lu=lifeUpdate;lifeUpdate=function(dt){_lu(dt);try{if(state==='play'&&!INT.on)boatsTick(dt);}catch(e){}};}
+/* the map shows moored boats when zoomed in */
+{const _me=mapExtras;mapExtras=function(m,dot,k,s,lab){_me(m,dot,k,s,lab);if(s>.12)for(const b of BOATS)dot(b.x,b.y,b===BOAT.b?'#FFC72C':'#1565C0',b.kind==='ship'?8:6,'⛵');};}
+/* dying or being arrested on a boat puts Tony back on land */
+{const _hs=hospital;hospital=function(){if(BOAT.on){BOAT.on=false;BOAT.b=null;}SWIM.on=false;return _hs.apply(this,arguments);};}
+
+Object.assign(window.__oosht||{},{wet,overWater,BOATS,BOAT,SWIM,SINKS,boardBoat,leaveBoat,boatSpot,boatsTick,updateFootW:dt=>updateFoot(dt),updatePlayerW:dt=>updatePlayer(dt)});
+
+/* ================= GTA 69: up and down. Tony climbs any building wall, walks the rooftops, jumps or falls off
+   and gets hurt or killed by the fall. Apartment and office blocks have stairs and a working lift to every floor
+   and up to the roof ================= */
+
+/* ---------- poses for climbing and falling ---------- */
+{const _rp=rigPose;rigPose=function(n){
+  if(n==='climb0')return{lL:.75,kL:1.1,lR:-.05,kR:.3,aL:2.95,aR:2.25,bend:-.05};
+  if(n==='climb1')return{lL:-.05,kL:.3,lR:.75,kR:1.1,aL:2.25,aR:2.95,bend:-.05};
+  if(n==='fall')return{lL:.45,kL:.5,lR:-.3,kR:.7,aL:2.5,aR:2.1,bend:-.25};
+  return _rp(n);};}
+
+const CLIMB={on:false,b:null,y:0,dir:1,t:0,fx:0,fy:0};
+const BR={on:false,b:null};
+const FALL={on:false,y:0,vy:0,peak:0,vx:0,vy2:0};
+function vBusy(){return CLIMB.on||BR.on||FALL.on;}
+function roofH(b){return Math.max(2.6,b.h||3);}
+function placeTony(y){P.elev=y;LIFE.z=0;LIFE.vz=0;M4.model(P.M,P.x,y,P.y,-P.h,0,0);}
+
+/* ---------- climbing a wall ---------- */
+function wallAhead(){const fx=Math.sin(P.h),fy=-Math.cos(P.h);for(let d=.2;d<=1.15;d+=.05){const b=inBuilding(P.x+fx*d,P.y+fy*d);if(b&&!b.hide)return {b,d,fx,fy};}return null;}
+function startClimb(w){CLIMB.on=true;CLIMB.b=w.b;CLIMB.y=P.elev||0;CLIMB.dir=1;CLIMB.t=0;CLIMB.fx=w.fx;CLIMB.fy=w.fy;BR.on=false;FALL.on=false;
+  P.x+=w.fx*(w.d-.34);P.y+=w.fy*(w.d-.34);P.s=0;CAM.yaw=hAng(w.fx,w.fy);CAM.pitch=.35;P.vx=P.vy=0;placeTony(CLIMB.y);Snd.thud&&Snd.thud(.2);
+  toast('Climbing · push the joystick down to climb down, JUMP to let go','', 'climb',2600);}
+function climbStep(dt){const b=CLIMB.b,top=roofH(b);const jy=input.jy||0;
+  if(input.jump){input.jump=0;CLIMB.on=false;P.x-=CLIMB.fx*.7;P.y-=CLIMB.fy*.7;startFall(CLIMB.y,1.5,-CLIMB.fx*2,-CLIMB.fy*2);return;}
+  let v=CLIMB.dir>0?(jy<-.35?-2.4:jy>.35?3.2:2.2):(jy>.35?2.2:-2.6);
+  CLIMB.y=clamp(CLIMB.y+v*dt,0,top);CLIMB.t+=Math.abs(v)*dt;P.s=0;
+  if(CLIMB.y>=top-.02&&v>0){/* pull up over the edge onto the roof */
+    CLIMB.on=false;let x=P.x+CLIMB.fx*1.0,y=P.y+CLIMB.fy*1.0;if(inBuilding(x,y)!==b){x=P.x+CLIMB.fx*.6;y=P.y+CLIMB.fy*.6;}
+    P.x=x;P.y=y;BR.on=true;BR.b=b;placeTony(top);Snd.thud&&Snd.thud(.3);toast(`On the roof · ${Math.round(top)} m up`,'', 'climb',1800);return;}
+  if(CLIMB.y<=0&&v<0){CLIMB.on=false;P.x-=CLIMB.fx*.2;P.y-=CLIMB.fy*.2;placeTony(0);P.elev=0;return;}
+  P.h=hAng(CLIMB.fx,CLIMB.fy);placeTony(CLIMB.y);CAM.yaw+=angDiff(CAM.yaw,P.h)*Math.min(1,dt*1.5);
+  const sp=Math.floor(CLIMB.t*2.2)%2;FOOT.pose=sp;}
+
+/* ---------- walking on rooftops ---------- */
+function roofStep(dt){const b=BR.b,h=P.elev;
+  if(input.jump&&FOOT.stam>4){input.jump=0;FOOT.stam-=4;startFall(h,5.4,P.vx||0,P.vy||0,true);return;}
+  const jx=input.jx||0,jy=input.jy||0,jm=Math.hypot(jx,jy);let sp=0;
+  if(jm>.15){const tgt=(CAM.free?CAM.yaw:P.h)+Math.atan2(jx,jy);P.h+=angDiff(P.h,tgt)*Math.min(1,dt*10);sp=jm>.92?5.2:jm*2.6;}
+  P.s+=clamp(sp-P.s,-10*dt,8*dt);const fx=Math.sin(P.h),fy=-Math.cos(P.h);P.vx=fx*P.s;P.vy=fy*P.s;
+  const nx=P.x+fx*P.s*dt,ny=P.y+fy*P.s*dt;const b2=inBuilding(nx,ny);
+  if(b2&&Math.abs(roofH(b2)-h)<.9){P.x=nx;P.y=ny;if(b2!==b){BR.b=b2;}placeTony(roofH(b2));}
+  else if(b2&&roofH(b2)>h){P.s=0;}/* a taller block: climb it from here */
+  else{P.x=nx;P.y=ny;BR.on=false;startFall(h,0,P.vx,P.vy,true);toast('Falling!','bad','climb',900);return;}
+  FOOT.pt=(FOOT.pt||0)+dt*(P.s>.3?Math.min(P.s,5)/1.2:0);if(FOOT.pt>.33){FOOT.pt=0;FOOT.pose^=1;}}
+function roofEdge(){/* the nearest point where the roof ends, for climbing back down */
+  const b=BR.b,h=P.elev;let best=null;for(let k=0;k<16;k++){const a=k/16*TAU,fx=Math.sin(a),fy=-Math.cos(a);
+    for(let d=.4;d<=2;d+=.2){const x=P.x+fx*d,y=P.y+fy*d,b2=inBuilding(x,y);if(!b2||roofH(b2)<h-.9){if(!best||d<best.d)best={d,fx,fy,x,y};break;}}}
+  return best;}
+function climbDown(){const e=roofEdge();if(!e)return;const b=BR.b;BR.on=false;
+  P.x=e.x+e.fx*.36;P.y=e.y+e.fy*.36;CLIMB.on=true;CLIMB.b=b;CLIMB.y=P.elev;CLIMB.dir=-1;CLIMB.t=0;CLIMB.fx=-e.fx;CLIMB.fy=-e.fy;P.h=hAng(-e.fx,-e.fy);placeTony(CLIMB.y);}
+
+/* ---------- falling: the longer the drop, the worse the landing ---------- */
+function startFall(y,vy,vx,vz,fromRoof){FALL.on=true;FALL.y=y;FALL.vy=vy;FALL.peak=y;FALL.vx=vx||0;FALL.vy2=vz||0;BR.on=false;CLIMB.on=false;FALL.t=0;}
+function groundUnder(x,y){const b=inBuilding(x,y);return b?roofH(b):0;}
+function fallStep(dt){FALL.t+=dt;
+  const ox=P.x,oy=P.y;let nx=P.x+FALL.vx*dt,ny=P.y+FALL.vy2*dt;
+  /* walls stop sideways drift */
+  const bn=inBuilding(nx,ny);if(bn&&roofH(bn)>FALL.y+.2){nx=ox;ny=oy;FALL.vx*=-.2;FALL.vy2*=-.2;}
+  /* a little air control */
+  const jx=input.jx||0,jy=input.jy||0;if(Math.hypot(jx,jy)>.2){const a=(CAM.free?CAM.yaw:P.h)+Math.atan2(jx,jy);FALL.vx+=Math.sin(a)*3*dt;FALL.vy2+=-Math.cos(a)*3*dt;}
+  P.x=nx;P.y=ny;FALL.vy-=13*dt;FALL.y+=FALL.vy*dt;FALL.peak=Math.max(FALL.peak,FALL.y);
+  const g=groundUnder(P.x,P.y);
+  if(FALL.y<=g){FALL.on=false;const drop=FALL.peak-g;landFall(drop,g);return;}
+  placeTony(FALL.y);P.s=Math.hypot(FALL.vx,FALL.vy2);FOOT.pose=0;}
+function landFall(drop,g){
+  const b=g>0?inBuilding(P.x,P.y):null;
+  if(b){BR.on=true;BR.b=b;placeTony(g);}else{placeTony(0);P.elev=0;}
+  P.s=0;P.vx=P.vy=0;
+  if(!b&&typeof overWater==='function'&&overWater(P.x,P.y,true)){Snd.splash&&Snd.splash(Math.min(1,drop/10));if(drop>25){lfDamage(40,'fall');}return;}
+  if(drop<3.2){if(drop>1)Snd.thud&&Snd.thud(.25);return;}
+  Snd.thud&&Snd.thud(Math.min(1,.3+drop/15));CAM.shake=Math.max(CAM.shake||0,Math.min(2.5,drop*.12));Hap.crash&&Hap.crash();
+  if(drop>=17){bleed&&bleed(P.x,P.y,1.4);toast(`Fell ${Math.round(drop)} m`,'bad','climb',1500);lfDamage(999,'fall');return;}
+  const dmg=Math.round((drop-3)*8.5);bleed&&drop>7&&bleed(P.x,P.y,.8);
+  LIFE.downT=Math.max(LIFE.downT||0,drop>6?2.2:drop>4.5?1.2:0);
+  toast(drop>9?`Bad fall · ${Math.round(drop)} m`:`Hard landing · ${Math.round(drop)} m`,'bad','climb',1500);lfDamage(dmg,'fall');}
+
+/* ---------- wiring: movement, contexts, drawing, and the anti-stuck rescues stand down while Tony is up high ---------- */
+{const _uf=updateFoot;updateFoot=function(dt){
+  if(INT.on||!FOOT.on||FOOT.ride){CLIMB.on=BR.on=FALL.on=false;return _uf(dt);}
+  if(CLIMB.on){climbStep(dt);return;}
+  if(FALL.on){fallStep(dt);return;}
+  if(BR.on){roofStep(dt);return;}
+  /* a jump from a vehicle roof, a metro deck or a stair that ends higher than 3 m still hurts */
+  const e0=(P.elev||0)+(LIFE.z||0);_uf(dt);const e1=(P.elev||0)+(LIFE.z||0);
+  if(e0>3.5&&e1<.3&&!(typeof METRO!=='undefined'&&METRO.ride)&&!(typeof ROOF!=='undefined'&&ROOF.a))landFall(e0,0);};}
+{const _te=tonyEmbedded;tonyEmbedded=function(){if(vBusy())return false;return _te();};}
+{const _fc=findContext;findContext=function(){
+  if(FOOT.on&&!INT.on){
+    if(FALL.on)return null;
+    if(CLIMB.on)return {k:'item',it:{fn:()=>{CLIMB.on=false;P.x-=CLIMB.fx*.7;P.y-=CLIMB.fy*.7;startFall(CLIMB.y,1.5,-CLIMB.fx*2,-CLIMB.fy*2);}},label:'Let go'};
+    if(BR.on){const b=BR.b;
+      if(b&&doorOf(b)&&/apartment|office/.test(kindOf(b))&&Math.hypot(P.x-b.cx,P.y-b.cy)<Math.max(4,Math.sqrt(b.area||40)*.35))return {k:'item',it:{fn:()=>roofToStairs(b)},label:'Take the stairs down'};
+      const e=roofEdge();if(e&&e.d<1.3)return {k:'item',it:{fn:climbDown},label:'Climb down'};
+      return null;}
+    const c=_fc.apply(this,arguments);if(c)return c;
+    if(!(typeof SWIM!=='undefined'&&SWIM.on)&&!(typeof BOAT!=='undefined'&&BOAT.on)&&(P.elev||0)<.5&&LIFE.z<.1&&!(LIFE.downT>0)){const w=wallAhead();
+      if(w&&roofH(w.b)>2.4)return {k:'item',it:{fn:()=>startClimb(w)},label:`Climb the building · ${Math.round(roofH(w.b))} m`};}
+    return null;}
+  return _fc.apply(this,arguments);};}
+{const _dr=drawPlayerRig;drawPlayerRig=function(M,pose,wk){
+  if(FOOT.on&&!INT.on){if(CLIMB.on)return _dr(M,FOOT.pose?'climb1':'climb0',null);if(FALL.on)return _dr(M,'fall',null);}
+  return _dr(M,pose,wk);};}
+/* the camera keeps clear of the wall Tony is climbing and looks up the building */
+/* respawn or arrest resets everything */
+{const _hs=hospital;hospital=function(){CLIMB.on=BR.on=FALL.on=false;P.elev=0;return _hs.apply(this,arguments);};}
+
+/* ---------- apartment and office floors, the lift, and the roof ---------- */
+function floorsOf(b){return Math.max(1,Math.min(40,Math.floor(roofH(b)/3.2)-1));}
+function stairsMesh(){const mb=new MB();const Wd=INT.W,D=INT.D;const sx=Wd/2-.75,sz=D-2.2;const a=-hAng(INT.f[0],INT.f[1]);
+  const at=(ix,iz,fn)=>{const p=IL(ix,iz);mb.save();mb.tr(p[0],0,p[1]);mb.rotY(a);fn(mb);mb.restore();};
+  for(let i=0;i<8;i++)at(sx,sz+i*.26,m=>m.box(0,.11+i*.22,0,1.2,.22+i*.44,.26,[.7,.7,.72]));
+  at(sx-.62,sz+1,m=>{m.box(0,1.75,0,.05,.05,2.3,[.4,.4,.45]);for(let i=0;i<5;i++)m.box(0,1.2+i*.12,-1+i*.5,.04,1,.04,[.4,.4,.45]);});
+  at(sx,D-.08,m=>m.box(0,2.45,0,.8,.25,.03,[.15,.7,.3],1.2));
+  if(INT.kind==='apartment'||INT.kind==='office')at(-1.2,D-.06,m=>{m.box(0,1.1,0,1.3,2.2,.04,[.72,.74,.78],.1);m.box(.4,1.2,-.03,.04,.4,.04,[.9,.5,.1],.8);});
+  INT.obst.push([sx,sz+1,.85]);return mb.mesh();}
+function addFloorItems(){const b=INT.b,top=floorsOf(b),n=INT.floor||0,Wd=INT.W,D=INT.D;const sx=Wd/2-.75,sz=D-2.2;
+  INT.items=INT.items.filter(i=>!/Call the lift|Take the lift|stairs|the roof/.test(i.label));
+  INT.items.push({ix:sx,iz:sz-.6,label:n<top?`Take the stairs up · floor ${n+1}`:'Take the stairs up to the roof',fn:()=>{if(n<top)goFloor(n+1);else interiorToRoof();}});
+  if(n>0)INT.items.push({ix:sx-1.5,iz:sz-.2,label:`Take the stairs down · ${n===1?'lobby':'floor '+(n-1)}`,fn:()=>goFloor(n-1)});
+  INT.items.push({ix:-1.2,iz:D-.8,label:n===0?`Take the lift · top floor (${top})`:'Take the lift · lobby',fn:()=>{Snd.tone([660,880],.1,'sine',.04);goFloor(n===0?top:0);}});
+  if(INT.stairM)freeMesh(INT.stairM);INT.stairM=stairsMesh();}
+function goFloor(n){const b=INT.b,k=INT.kind;if(!b)return;
+  freeMesh(INT.mesh);freeMesh(INT.fan);INT.mesh=INT.fan=null;LIFE.seated=null;
+  INT.floor=n;INT.obst=[];INT.npcs=[];INT.items=[];INT.lights=[];INT.tables=[];INT.fanAt=null;
+  const r=mulberry32((hash2(Math.round(b.cx),Math.round(b.cy))+n*7919)>>>0);
+  if(n===0){[INT.W,INT.D,INT.H]=k==='office'?[14,12,3.2]:[11,9,4];buildInterior(k,r,INT.posh);}
+  else if(k==='apartment'){[INT.W,INT.D,INT.H]=[9,10,3];buildInterior('house',r,INT.posh);}
+  else{[INT.W,INT.D,INT.H]=[14,12,3.2];buildInterior('office',r,INT.posh);}
+  for(const i of INT.items)if(/almirah/i.test(i.label))i.label='Search the closet';
+  addFloorItems();
+  const p=IL(INT.W/2-2.2,INT.D-2.6);P.x=p[0];P.y=p[1];P.h=hAng(-INT.f[0],-INT.f[1]);P.s=0;M4.model(P.M,P.x,0,P.y,-P.h,0,0);CAM.yaw=P.h;
+  Snd.tone([520,620],.08,'triangle',.03);toast(n===0?'Lobby':`Floor ${n}${n===floorsOf(b)?' · top floor':''}${k==='apartment'&&n>0?' · a flat':''}`,'',null,1400);}
+function interiorToRoof(){const b=INT.b;leaveBuilding();
+  let x=b.cx,y=b.cy;if(inBuilding(x,y)!==b){const p=b.pts;x=(p[0]+p[4%p.length])/2;y=(p[1]+p[5%p.length])/2;if(inBuilding(x,y)!==b){x=p[0]*.9+b.cx*.1;y=p[1]*.9+b.cy*.1;}}
+  P.x=x;P.y=y;BR.on=true;BR.b=b;placeTony(roofH(b));CAM.yaw=P.h;toast(`On the roof · ${Math.round(roofH(b))} m up`,'', 'climb',1800);}
+function roofToStairs(b){BR.on=false;P.elev=0;enterBuilding(b);if(INT.on)goFloor(floorsOf(b));}
+{const _eb=enterBuilding;enterBuilding=function(b){_eb(b);if(!INT.on)return;INT.floor=0;if(/apartment|office/.test(INT.kind))addFloorItems();else{if(INT.stairM)freeMesh(INT.stairM);INT.stairM=null;}};}
+{const _ri=renderInterior;renderInterior=function(dt){const r=_ri(dt);if(INT.stairM){try{drawLit(INT.stairM,null,{emiK:1});}catch(e){}}return r;};}
+{const _ic=interiorContext;interiorContext=function(){const c=_ic.apply(this,arguments);
+  if(c&&c.k==='exitb'&&(INT.floor||0)>0)return {k:'item',it:{fn:()=>goFloor(0)},label:'Leave the flat · down to the lobby'};return c;};}
+{const _lb=leaveBuilding;leaveBuilding=function(){if(INT.stairM){freeMesh(INT.stairM);INT.stairM=null;}INT.floor=0;return _lb.apply(this,arguments);};}
+
+Object.assign(window.__oosht||{},{CLIMB,BR,FALL,startClimb,wallAhead,climbDown,roofEdge,startFall,landFall,goFloor,floorsOf,interiorToRoof,roofToStairs,findContextV:()=>findContext(),updateFootV:dt=>updateFoot(dt),interiorContextV:()=>interiorContext(),enterBuildingV:b=>enterBuilding(b)});
 
 })();
 </script>

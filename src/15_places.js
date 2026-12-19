@@ -118,7 +118,7 @@ function buildInterior(k,r,posh){
     put(-Wd/2+.4,-5.6,m=>{m.box(0,1,0,.6,2,1,[.6,.62,.65]);});obst(-Wd/2+.4,5.6,.6);
     fan.save();fan.box(0,0,0,1.4,.02,.14,[.85,.85,.85]);fan.box(0,0,0,.14,.02,1.4,[.85,.85,.85]);fan.restore();INT.fanAt=IL(0,4);
     npc(.8,8.6,L(3),'pose',0);npc(-2.6,2.6,L(6),'seat',Math.PI);npc(1.5,2.2,L(16),'walk0',1.2);
-    INT.items.push({ix:-Wd/2+.9,iz:5.6,label:'Search the almirah',fn:()=>{const amt=Math.round(500+r()*4500);profile.wallet+=amt;saveProfile();toast(`Found ₹${fmtINR(amt)} in the almirah`,'gold');say('help','woman',true);crime('theft',2);INT.items=INT.items.filter(i=>i.label!=='Search the almirah');}},
+    INT.items.push({ix:-Wd/2+.9,iz:5.6,label:'Search the closet',fn:()=>{const amt=Math.round(500+r()*4500);profile.wallet+=amt;saveProfile();toast(`Found ₹${fmtINR(amt)} in the closet`,'gold');say('help','woman',true);crime('theft',2);INT.items=INT.items.filter(i=>i.label!=='Search the almirah');}},
       {ix:1.5,iz:D-1,label:'Grab a snack from the fridge',fn:()=>{LIFE.hp=Math.min(100,LIFE.hp+10);toast('+10 health','good');}},
       {ix:2,iz:4.6,label:'Sit at the table',fn:()=>sitAt(INT.tables[0])});
   }else if(k==='apartment'||k==='office'){
@@ -226,7 +226,7 @@ MENUS.bar=[['Draught beer (pint)',320,{hp:5,drunk:45,f:'drink',drink:1}],['Old M
 VSUB.restaurant='Restaurant · Meals';VCOL.restaurant=['#8B1A1A','#FFE082'];
 for(const k of['hotel','restaurant','cafe','bar','arms','gym','juice'])if(MENUS[k])MENUS[k].forEach(it=>{if(!it._base)it._base=it[1];});
 const _openVenue=openVenue;
-openVenue=function(v){const posh=poshAt(P.x,P.y)>.5||INT.posh;for(const k in MENUS)for(const it of MENUS[k]){if(it._base==null)it._base=it[1];it[1]=Math.round(it._base*(posh&&k!=='arms'?1.6:1)/5)*5;}_openVenue(v);$('#vnTitle').textContent=v.name+' · Menu';};
+openVenue=function(v){const posh=poshAt(P.x,P.y)>.5||INT.posh;for(const k in MENUS)for(const it of MENUS[k]){if(it._base==null)it._base=it[1];{const x=it._base*(posh&&k!=='arms'?1.6:1);it[1]=x<25?Math.max(1,Math.round(x)):Math.round(x/5)*5;}}_openVenue(v);$('#vnTitle').textContent=v.name+' · Menu';};
 const _applyEffect=applyEffect;
 applyEffect=function(e,v){
   if(e.f&&!e.wpn&&!e.ammo&&!e.armor&&!e.gym){startEat(e);return;}
