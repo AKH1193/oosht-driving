@@ -5,15 +5,15 @@ const bmc=$('#bigMap'),bmx=bmc.getContext('2d');
 
 function openMap(){
   if(state!=='play')return;state='map';releaseAll();BM.cx=WP.on?(P.x+WP.x)/2:P.x;BM.cy=WP.on?(P.y+WP.y)/2:P.y;
-  BM.s=WP.on?clamp(Math.min(innerWidth,innerHeight)*.7/Math.max(80,Math.hypot(WP.x-P.x,WP.y-P.y)),.08,3):.6;
+  BM.s=WP.on?clamp(Math.min(innerWidth,innerHeight)*.7/Math.max(80,Math.hypot(WP.x-P.x,WP.y-P.y)),.004,3):.6;
   show('mapScr');mapInfo();BM.dirty=true;drawBigMap();}
 function closeMap(){state='play';show('play');if(FOOT.on&&!FOOT.ride)footHud(true);else if(!FOOT.on&&!FLY.on)Snd.startEngine(VEH[P.type].engine,P.type);BM.ptrs.clear();}
 $('#mini').addEventListener('click',openMap);
 $('#mapClose').addEventListener('click',closeMap);
 $('#mapClear').addEventListener('click',()=>{clearPin();mapInfo();BM.dirty=true;});
 $('#mapMe').addEventListener('click',()=>{BM.cx=P.x;BM.cy=P.y;BM.dirty=true;});
-$('#mapZin').addEventListener('click',()=>{BM.s=clamp(BM.s*1.5,.05,6);BM.dirty=true;});
-$('#mapZout').addEventListener('click',()=>{BM.s=clamp(BM.s/1.5,.05,6);BM.dirty=true;});
+$('#mapZin').addEventListener('click',()=>{BM.s=clamp(BM.s*1.5,.004,6);BM.dirty=true;});
+$('#mapZout').addEventListener('click',()=>{BM.s=clamp(BM.s/1.5,.004,6);BM.dirty=true;});
 window.addEventListener('keydown',e=>{if((e.key==='m'||e.key==='M')&&!e.repeat){if(state==='play')openMap();else if(state==='map')closeMap();}});
 
 const toWorld=(sx,sy)=>{const r=bmc.getBoundingClientRect();return [BM.cx+(sx-r.left-r.width/2)/BM.s,BM.cy+(sy-r.top-r.height/2)/BM.s];};
@@ -21,12 +21,12 @@ bmc.addEventListener('pointerdown',e=>{e.preventDefault();try{bmc.setPointerCapt
   if(BM.ptrs.size===1){BM.down=[e.clientX,e.clientY];BM.moved=0;}else{const p=[...BM.ptrs.values()];BM.pinch=Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1]);BM.moved=99;}});
 bmc.addEventListener('pointermove',e=>{const old=BM.ptrs.get(e.pointerId);if(!old)return;const nw=[e.clientX,e.clientY];BM.ptrs.set(e.pointerId,nw);
   if(BM.ptrs.size===1){BM.cx-=(nw[0]-old[0])/BM.s;BM.cy-=(nw[1]-old[1])/BM.s;BM.moved+=Math.abs(nw[0]-old[0])+Math.abs(nw[1]-old[1]);}
-  else{const p=[...BM.ptrs.values()];const d=Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1]);if(BM.pinch>0)BM.s=clamp(BM.s*d/BM.pinch,.05,6);BM.pinch=d;}
+  else{const p=[...BM.ptrs.values()];const d=Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1]);if(BM.pinch>0)BM.s=clamp(BM.s*d/BM.pinch,.004,6);BM.pinch=d;}
   BM.dirty=true;});
 const bmUp=e=>{if(!BM.ptrs.has(e.pointerId))return;BM.ptrs.delete(e.pointerId);
   if(!BM.ptrs.size&&BM.moved<10&&BM.down){const w=toWorld(BM.down[0],BM.down[1]);setPin(w[0],w[1]);}if(!BM.ptrs.size)BM.down=null;};
 bmc.addEventListener('pointerup',bmUp);bmc.addEventListener('pointercancel',bmUp);
-bmc.addEventListener('wheel',e=>{e.preventDefault();BM.s=clamp(BM.s*(e.deltaY<0?1.15:1/1.15),.05,6);BM.dirty=true;},{passive:false});
+bmc.addEventListener('wheel',e=>{e.preventDefault();BM.s=clamp(BM.s*(e.deltaY<0?1.15:1/1.15),.004,6);BM.dirty=true;},{passive:false});
 
 /* ---------- the pin and its route ---------- */
 function pinName(x,y){const n=nearestSeg(x,y,60);if(n.seg&&n.seg.w.name)return n.seg.w.name;let nm=null,bd=1500;for(const pl of W.places){const d=Math.hypot(pl.x-x,pl.y-y);if(d<bd){bd=d;nm=pl.name;}}return nm||'Dropped pin';}

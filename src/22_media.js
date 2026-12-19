@@ -99,7 +99,7 @@ function introSound(k){const c=Snd.ctx;if(!c||c.state!=='running')return;const t
   else if(k==='boom'){const o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(70,t);o.frequency.exponentialRampToValueAtTime(28,t+1.4);o.connect(g);g.connect(Snd.master);env(g,t,.01,.9,.4,.3,1.4);o.start(t);o.stop(t+2);Snd.burst(1.2,500,.6,.3,'lowpass');
     for(const[m,d]of[[62,0],[69,.05],[74,.1]]){const o2=c.createOscillator(),g2=c.createGain();o2.type='sawtooth';o2.frequency.value=mtof(m);const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1400;o2.connect(lp);lp.connect(g2);g2.connect(Snd.master);env(g2,t+d,.6,.06,1,.5,1.6);o2.start(t+d);o2.stop(t+d+3.3);}}}
 function introRun(){
-  const cv=$('#intro'),c=cv.getContext('2d');const dpr=Math.min(2,devicePixelRatio||1);const w=cv.clientWidth*dpr,h=cv.clientHeight*dpr;cv.width=w;cv.height=h;
+  const cv=$('#intro'),c=cv.getContext('2d');const dpr=Math.min(3,devicePixelRatio||1);const w=cv.clientWidth*dpr,h=cv.clientHeight*dpr;cv.width=w;cv.height=h;
   MOV.started=false;INTRO.t0=performance.now();
   let w2=w,h2=h;const go=()=>{INTRO.t0=performance.now();MOV.started=false;const frame=()=>{if(INTRO.done)return;const nw=cv.clientWidth*dpr,nh=cv.clientHeight*dpr;if(nw&&nh&&(nw!==w2||nh!==h2)){w2=nw;h2=nh;cv.width=nw;cv.height=nh;}const t=(performance.now()-INTRO.t0)/1000;let end=false;try{end=introFilm(c,w2,h2,dpr,t);}catch(e){console.error(e);end=true;}if(end){introEnd();return;}requestAnimationFrame(frame);};requestAnimationFrame(frame);};
   /* wait (briefly) for the game fonts so the first titles never flash in a fallback face */

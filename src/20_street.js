@@ -121,8 +121,7 @@ function intNpcAt(range,cone){const[ix,iz]=intLocal();const fh=P.h-hAng(INT.f[0]
 {const _ui=updateInterior;updateInterior=function(dt){_ui(dt);const[ix,iz]=intLocal();
   for(const n of INT.npcs){if(n.down)continue;if(n.anim==='flee'){n.t=(n.t||0)+dt;const dx=n.ix-ix,dz=n.iz-iz,d=Math.hypot(dx,dz)||1;n.ix=clamp(n.ix+dx/d*2.4*dt,-INT.W/2+.4,INT.W/2-.4);n.iz=clamp(n.iz+dz/d*2.4*dt,.6,INT.D-.4);n.h=Math.atan2(dx,dz);n.pose=Math.floor(n.t*5)%2?'run1':'run0';}}};}
 {const _ic=interiorContext;interiorContext=function(){const c=_ic();if(c&&c.k==='exitb')return c;if(c)return c;
-  const n=intNpcAt(1.4,0);if(n&&INT.kind!=='mall')return {k:'item',it:{fn:()=>{const L=HOMELINES[Math.floor(Math.random()*HOMELINES.length)];const kn=ttsLang()==='kn';say('man','man',false);toast(`"${L[1]}"`,'',null,2500);
-    try{if(window.OoshtNative&&OoshtNative.speak)OoshtNative.speak(kn?L[0]:L[1],n.look&&n.look.female?1.3:.9,1);}catch(e){}n.h=Math.atan2(ix0()-n.ix,iz0()-n.iz);}},label:INT.kind==='police'?'Talk to the constable':INT.kind==='house'||INT.kind==='apartment'?'Talk to the family':'Talk'};return null;};}
+  const n=intNpcAt(1.4,0);if(n&&INT.kind!=='mall')return {k:'item',it:{fn:()=>{const L=HOMELINES[Math.floor(Math.random()*HOMELINES.length)];const kn=ttsLang()==='kn';const fem=!!(n.look&&n.look.female),sd=(n.ix*97+n.iz*31)|0;vSpeak(L[1],'en',fem?'f':'m',Math.abs(sd),fem?1.08:.9,1,false);n.h=Math.atan2(ix0()-n.ix,iz0()-n.iz);}},label:INT.kind==='police'?'Talk to the constable':INT.kind==='house'||INT.kind==='apartment'?'Talk to the family':'Talk'};return null;};}
 const ix0=()=>intLocal()[0],iz0=()=>intLocal()[1];
 /* knocked-down people lie on the floor */
 {const _ri=renderInterior;renderInterior=function(dt){const keep=INT.npcs;const up=keep.filter(n=>!n.down);INT.npcs=up;_ri(dt);INT.npcs=keep;

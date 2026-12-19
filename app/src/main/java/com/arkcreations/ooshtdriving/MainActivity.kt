@@ -180,6 +180,13 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun hideSystemBars() {
+        if (android.os.Build.VERSION.SDK_INT >= 28) {
+            val lp = window.attributes
+            lp.layoutInDisplayCutoutMode = if (android.os.Build.VERSION.SDK_INT >= 30)
+                android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+            else android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+            window.attributes = lp
+        }
         WindowCompat.setDecorFitsSystemWindows(window, false)
         WindowInsetsControllerCompat(window, window.decorView).apply {
             hide(WindowInsetsCompat.Type.systemBars())
@@ -368,6 +375,49 @@ class MainActivity : AppCompatActivity() {
                 } catch (_: Exception) {}
             }
         }
+
+        /* a voice per speaker: language (BCP-47), gender ("m"/"f"), a seed to pick one of several voices,
+           and queue=true to play right after the current line (used for Tony's replies).
+           Returns false when the language has no voice installed, so the game can fall back to English. */
+        @JavascriptInterface
+        fun speakVoice(text: String, lang: String, gender: String, seed: Int, pitch: Double, rate: Double, queue: Boolean): Boolean {
+            val t = tts ?: return false
+            if (!ttsReady) return false
+            val loc = try { Locale.forLanguageTag(lang) } catch (_: Exception) { Locale.US }
+            val avail = try { t.isLanguageAvailable(loc) } catch (_: Exception) { TextToSpeech.LANG_NOT_SUPPORTED }
+            if (avail < TextToSpeech.LANG_AVAILABLE) return false
+            runOnUiThread {
+                try {
+                    val all = (t.voices ?: emptySet()).filter { v ->
+                        v.locale.language == loc.language && (loc.country.isEmpty() || v.locale.country.isEmpty() || v.locale.country == loc.country) &&
+                        !(v.features?.contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED) ?: false)
+                    }.sortedBy { it.name }
+                    val local = all.filter { !it.isNetworkConnectionRequired }.ifEmpty { all }
+                    val g = if (gender == "f") 'f' else 'm'
+                    val pool = local.filter { voiceGender(it.name) == g }
+                    val use = pool.ifEmpty { local }
+                    if (use.isNotEmpty()) t.voice = use[Math.floorMod(seed, use.size)] else t.language = loc
+                    val shift = if (pool.isEmpty()) (if (g == 'f') 1.18f else 0.86f) else 1f
+                    t.setPitch((pitch.toFloat() * shift).coerceIn(0.5f, 2f))
+                    t.setSpeechRate(rate.toFloat().coerceIn(0.5f, 1.8f))
+                    t.speak(text, if (queue) TextToSpeech.QUEUE_ADD else TextToSpeech.QUEUE_FLUSH, null, "wv" + System.nanoTime())
+                } catch (_: Exception) {}
+            }
+            return true
+        }
+
+        private val femCodes = setOf("sfg","iob","iog","tpc","tpf","sfb","esf","eea","eec","eef","afs","pte","fra","frc","vlf","ccc","dsb","ism","jfs","kob","rue","rud","cfn","fsb","hfs")
+        private val malCodes = setOf("tpd","iol","iom","esd","eed","ptd","frb","frd","ccd","jmd","ruc","ruf","dfc","dsc","kod")
+        private fun voiceGender(name: String): Char? {
+            val n = name.lowercase()
+            if (n.contains("female") || n.contains("smtf") || n.contains("#female")) return 'f'
+            if (n.contains("male") || n.contains("smtm")) return 'm'
+            val code = Regex("-x-([a-z]{3})").find(n)?.groupValues?.get(1) ?: return null
+            return if (femCodes.contains(code)) 'f' else if (malCodes.contains(code)) 'm' else null
+        }
+
+        @JavascriptInterface
+        fun ttsBusy(): Boolean = try { tts?.isSpeaking ?: false } catch (_: Exception) { false }
 
         @JavascriptInterface
         fun speak(text: String, pitch: Double, rate: Double) {
